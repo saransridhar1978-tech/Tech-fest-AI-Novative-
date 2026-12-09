@@ -255,6 +255,130 @@ CREATE INDEX IF NOT EXISTS idx_team_progress_team ON team_progress(team_id);
 CREATE INDEX IF NOT EXISTS idx_riddle_stages_order ON riddle_stages(stage_order);
 `;
 
+export interface SafeDbDiagnostics {
+  mode: "postgresql" | "pglite_local";
+  user: string | null;
+  host: string | null;
+  port: number | null;
+  database: string | null;
+  has_project_ref_in_user: boolean;
+  pw_length: number;
+  pw_wrapped_in_brackets: boolean;
+  parse_error: string | null;
+}
+
+interface ParsedPgConfig {
+  user: string;
+  password: string;
+  host: string;
+  port: number;
+  database: string;
+  rawPassword: string;
+}
+
+function parsePostgresUrl(rawUrl: string): {
+  config: ParsedPgConfig | null;
+  error: string | null;
+} {
+  const clean = rawUrl.trim().replace(/^["']|["']$/g, "").trim();
+  if (!/^postgres(?:ql)?:\/\//i.test(clean)) {
+    return { config: null, error: "URL must start with postgresql:// or postgres://" };
+  }
+
+  const withoutScheme = clean.replace(/^postgres(?:ql)?:\/\//i, "");
+  const lastAt = withoutScheme.lastIndexOf("@");
+  if (lastAt === -1) {
+    return { config: null, error: "Missing @ separator between credentials and host" };
+  }
+
+  const authPart = withoutScheme.slice(0, lastAt);
+  const targetPart = withoutScheme.slice(lastAt + 1);
+
+  const firstColon = authPart.indexOf(":");
+  if (firstColon === -1) {
+    return { config: null, error: "Missing : separator between user and password" };
+  }
+
+  const rawUser = authPart.slice(0, firstColon);
+  const rawPassword = authPart.slice(firstColon + 1);
+
+  let user = rawUser;
+  try {
+    user = decodeURIComponent(rawUser);
+  } catch {
+    user = rawUser;
+  }
+
+  let password = rawPassword;
+  try {
+    password = decodeURIComponent(rawPassword);
+  } catch {
+    password = rawPassword;
+  }
+
+  const [pathSection] = targetPart.split("?");
+  const firstSlash = pathSection.indexOf("/");
+  const hostPort = firstSlash === -1 ? pathSection : pathSection.slice(0, firstSlash);
+  const dbPart = firstSlash === -1 ? "postgres" : pathSection.slice(firstSlash + 1) || "postgres";
+
+  const colonInHost = hostPort.lastIndexOf(":");
+  const host = colonInHost === -1 ? hostPort : hostPort.slice(0, colonInHost);
+  const port = colonInHost === -1 ? 5432 : Number(hostPort.slice(colonInHost + 1) || 5432);
+
+  if (!host || !user || Number.isNaN(port)) {
+    return { config: null, error: "Invalid host, user, or port in DATABASE_URL" };
+  }
+
+  return {
+    config: { user, password, host, port, database: dbPart, rawPassword },
+    error: null,
+  };
+}
+
+export function getSafeDbDiagnostics(): SafeDbDiagnostics {
+  const raw = process.env.DATABASE_URL?.trim().replace(/^["']|["']$/g, "").trim();
+  if (!raw) {
+    return {
+      mode: "pglite_local",
+      user: null,
+      host: null,
+      port: null,
+      database: null,
+      has_project_ref_in_user: false,
+      pw_length: 0,
+      pw_wrapped_in_brackets: false,
+      parse_error: null,
+    };
+  }
+  const parsed = parsePostgresUrl(raw);
+  if (!parsed.config) {
+    return {
+      mode: "postgresql",
+      user: null,
+      host: null,
+      port: null,
+      database: null,
+      has_project_ref_in_user: false,
+      pw_length: 0,
+      pw_wrapped_in_brackets: false,
+      parse_error: parsed.error,
+    };
+  }
+  return {
+    mode: "postgresql",
+    user: parsed.config.user,
+    host: parsed.config.host,
+    port: parsed.config.port,
+    database: parsed.config.database,
+    has_project_ref_in_user: parsed.config.user.includes("."),
+    pw_length: parsed.config.password.length,
+    pw_wrapped_in_brackets:
+      parsed.config.rawPassword.startsWith("[") &&
+      parsed.config.rawPassword.endsWith("]"),
+    parse_error: null,
+  };
+}
+
 async function createAdapter(): Promise<DbAdapter> {
   if (globalThis.__aiArenaDbAdapter) {
     return globalThis.__aiArenaDbAdapter;
@@ -275,15 +399,25 @@ async function createAdapter(): Promise<DbAdapter> {
   }
 
   if (databaseUrl) {
+    const parsed = parsePostgresUrl(databaseUrl);
+    if (!parsed.config) {
+      throw new Error(`Invalid DATABASE_URL format: ${parsed.error}`);
+    }
+
+    const { host, port, user, password, database } = parsed.config;
+    const isLocalHost = host === "localhost" || host === "127.0.0.1";
+
     const { Pool } = await import("pg");
     const pool: PgPoolType = new Pool({
-      connectionString: databaseUrl,
+      host,
+      port,
+      user,
+      password,
+      database,
       max: 5,
       idleTimeoutMillis: 20000,
       connectionTimeoutMillis: 10000,
-      ssl: databaseUrl.includes("localhost") || databaseUrl.includes("127.0.0.1")
-        ? false
-        : { rejectUnauthorized: false },
+      ssl: isLocalHost ? false : { rejectUnauthorized: false },
     });
 
     const adapter: DbAdapter = {
