@@ -197,6 +197,7 @@ export function EscapeRoomPanel({
             serverNow={serverNow}
             size="lg"
             label="Escape Room Countdown"
+            onZero={onProgressUpdated}
           />
         </div>
       </div>

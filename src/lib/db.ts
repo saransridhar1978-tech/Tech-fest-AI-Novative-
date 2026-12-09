@@ -297,7 +297,12 @@ async function createAdapter(): Promise<DbAdapter> {
       },
     };
 
-    await adapter.exec(SCHEMA_SQL);
+    const tableCheck = await adapter.query<{ tbl: string | null }>(
+      `SELECT to_regclass('public.event_settings')::text AS tbl`
+    );
+    if (!tableCheck.rows[0]?.tbl) {
+      await adapter.exec(SCHEMA_SQL);
+    }
     globalThis.__aiArenaDbAdapter = adapter;
     const { ensureDatabaseSeeded } = await import("./seed");
     await ensureDatabaseSeeded(adapter);

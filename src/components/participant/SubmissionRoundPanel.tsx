@@ -229,6 +229,7 @@ export function SubmissionRoundPanel({
             serverNow={serverNow}
             size="lg"
             label={`Round ${round.round_number} Timer`}
+            onZero={onSubmitted}
           />
           <div className="grid grid-cols-2 gap-2 text-xs text-slate-300">
             <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-3">

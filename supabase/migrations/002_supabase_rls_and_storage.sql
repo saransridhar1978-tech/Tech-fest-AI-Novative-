@@ -33,11 +33,13 @@ ALTER TABLE event_settings ENABLE ROW LEVEL SECURITY;
 -- and enforce fine-grained RBAC + Team ownership in server middleware.
 -- Deny anonymous direct client table access by default (no anon SELECT policies on sensitive tables).
 
+DROP POLICY IF EXISTS "Public read event_settings" ON event_settings;
 CREATE POLICY "Public read event_settings"
   ON event_settings FOR SELECT
   TO anon, authenticated
   USING (true);
 
+DROP POLICY IF EXISTS "Public read rounds metadata" ON rounds;
 CREATE POLICY "Public read rounds metadata"
   ON rounds FOR SELECT
   TO anon, authenticated
