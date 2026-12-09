@@ -51,10 +51,25 @@ const DEFAULT_PROMPT_CHALLENGE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" wi
 </svg>`;
 
 export async function ensureDatabaseSeeded(db: MinimalDb): Promise<void> {
-  const existingAdmins = await db.query<{ count: string }>(
-    "SELECT COUNT(*)::text AS count FROM admin_users"
+  const counts = await db.query<{
+    admins: string;
+    rounds: string;
+    settings: string;
+    stages: string;
+  }>(
+    `SELECT
+      (SELECT COUNT(*)::text FROM admin_users) AS admins,
+      (SELECT COUNT(*)::text FROM rounds) AS rounds,
+      (SELECT COUNT(*)::text FROM event_settings) AS settings,
+      (SELECT COUNT(*)::text FROM riddle_stages) AS stages`
   );
-  if (Number(existingAdmins.rows[0]?.count ?? 0) > 0) {
+  const c = counts.rows[0];
+  if (
+    Number(c?.admins ?? 0) > 0 &&
+    Number(c?.rounds ?? 0) > 0 &&
+    Number(c?.settings ?? 0) > 0 &&
+    Number(c?.stages ?? 0) > 0
+  ) {
     return;
   }
 
@@ -269,6 +284,7 @@ export async function ensureDatabaseSeeded(db: MinimalDb): Promise<void> {
         is_enabled, is_active, submissions_open, allow_resubmission,
         duration_seconds, max_file_size_mb, allowed_formats, video_duration_limit_sec, max_score
       ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14::jsonb,$15,$16)
+      ON CONFLICT (round_number) DO UPDATE SET round_number = EXCLUDED.round_number
       RETURNING id`,
       [
         r.round_number,
@@ -292,57 +308,69 @@ export async function ensureDatabaseSeeded(db: MinimalDb): Promise<void> {
     const roundId = rRes.rows[0].id;
     roundIdMap.set(r.round_number, roundId);
 
-    for (let i = 0; i < r.instructions.length; i++) {
-      await db.query(
-        `INSERT INTO round_instructions (round_id, step_order, title, content)
-         VALUES ($1, $2, $3, $4)`,
-        [roundId, i + 1, r.instructions[i].title, r.instructions[i].content]
-      );
+    const existingInst = await db.query<{ count: string }>(
+      `SELECT COUNT(*)::text AS count FROM round_instructions WHERE round_id = $1`,
+      [roundId]
+    );
+    if (Number(existingInst.rows[0]?.count ?? 0) === 0) {
+      for (let i = 0; i < r.instructions.length; i++) {
+        await db.query(
+          `INSERT INTO round_instructions (round_id, step_order, title, content)
+           VALUES ($1, $2, $3, $4)`,
+          [roundId, i + 1, r.instructions[i].title, r.instructions[i].content]
+        );
+      }
     }
 
     await db.query(
       `INSERT INTO timers (round_id, status, duration_seconds, remaining_seconds, auto_buzzer)
-       VALUES ($1, 'idle', $2, $2, TRUE)`,
+       VALUES ($1, 'idle', $2, $2, TRUE)
+       ON CONFLICT (round_id) DO NOTHING`,
       [roundId, r.duration_seconds]
     );
   }
 
   // 5. Default Reference Assets (Supabase Storage in production, .storage/ locally)
-  const memeRefPath = await ensureReferenceAsset(
-    "reference-assets/round-1/sample-meme-guide.svg",
-    Buffer.from(DEFAULT_MEME_REF_SVG, "utf-8"),
-    "image/svg+xml"
+  const existingRefs = await db.query<{ count: string }>(
+    `SELECT COUNT(*)::text AS count FROM reference_images`
   );
-  await db.query(
-    `INSERT INTO reference_images (round_id, title, caption, asset_type, storage_path, mime_type, file_size, is_active, uploaded_by)
-     VALUES ($1, $2, $3, 'example_meme', $4, 'image/svg+xml', $5, TRUE, $6)`,
-    [
-      roundIdMap.get(1)!,
-      "Sample AI Meme Layout",
-      "Example meme demonstrating punchy top/bottom framing for the AI Hallucinations theme.",
-      memeRefPath,
-      Buffer.byteLength(DEFAULT_MEME_REF_SVG),
-      superAdminId,
-    ]
-  );
+  if (Number(existingRefs.rows[0]?.count ?? 0) === 0) {
+    const memeRefPath = await ensureReferenceAsset(
+      "reference-assets/round-1/sample-meme-guide.svg",
+      Buffer.from(DEFAULT_MEME_REF_SVG, "utf-8"),
+      "image/svg+xml"
+    );
+    await db.query(
+      `INSERT INTO reference_images (round_id, title, caption, asset_type, storage_path, mime_type, file_size, is_active, uploaded_by)
+       VALUES ($1, $2, $3, 'example_meme', $4, 'image/svg+xml', $5, TRUE, $6)`,
+      [
+        roundIdMap.get(1)!,
+        "Sample AI Meme Layout",
+        "Example meme demonstrating punchy top/bottom framing for the AI Hallucinations theme.",
+        memeRefPath,
+        Buffer.byteLength(DEFAULT_MEME_REF_SVG),
+        superAdminId,
+      ]
+    );
 
-  const promptRefPath = await ensureReferenceAsset(
-    "reference-assets/round-3/target-sentinel.svg",
-    Buffer.from(DEFAULT_PROMPT_CHALLENGE_SVG, "utf-8"),
-    "image/svg+xml"
-  );
-  await db.query(
-    `INSERT INTO reference_images (round_id, title, caption, asset_type, storage_path, mime_type, file_size, is_active, uploaded_by)
-     VALUES ($1, $2, $3, 'image', $4, 'image/svg+xml', $5, TRUE, $6)`,
-    [
-      roundIdMap.get(3)!,
-      "Target Visual #01 — Cybernetic Sentinel",
-      "Recreate the glowing cyan-purple silhouette, twin geometric peaks, and neon horizon.",
-      promptRefPath,
-      Buffer.byteLength(DEFAULT_PROMPT_CHALLENGE_SVG),
-      superAdminId,
-    ]
-  );
+    const promptRefPath = await ensureReferenceAsset(
+      "reference-assets/round-3/target-sentinel.svg",
+      Buffer.from(DEFAULT_PROMPT_CHALLENGE_SVG, "utf-8"),
+      "image/svg+xml"
+    );
+    await db.query(
+      `INSERT INTO reference_images (round_id, title, caption, asset_type, storage_path, mime_type, file_size, is_active, uploaded_by)
+       VALUES ($1, $2, $3, 'image', $4, 'image/svg+xml', $5, TRUE, $6)`,
+      [
+        roundIdMap.get(3)!,
+        "Target Visual #01 — Cybernetic Sentinel",
+        "Recreate the glowing cyan-purple silhouette, twin geometric peaks, and neon horizon.",
+        promptRefPath,
+        Buffer.byteLength(DEFAULT_PROMPT_CHALLENGE_SVG),
+        superAdminId,
+      ]
+    );
+  }
 
   // 6. Round 4 Escape Room Stages (5 configurable stages)
   const stagesSeed = [
@@ -423,39 +451,44 @@ export async function ensureDatabaseSeeded(db: MinimalDb): Promise<void> {
     },
   ];
 
-  const stageIds: string[] = [];
-  for (const st of stagesSeed) {
-    const sRes = await db.query<{ id: string }>(
-      `INSERT INTO riddle_stages (
-        stage_order, title, activity_type, description, points,
-        time_limit_seconds, is_locked_by_admin, is_enabled, requires_admin_approval
-      ) VALUES ($1,$2,$3,$4,$5,$6,FALSE,TRUE,$7)
-      RETURNING id`,
-      [
-        st.stage_order,
-        st.title,
-        st.activity_type,
-        st.description,
-        st.points,
-        st.time_limit_seconds,
-        st.requires_admin_approval,
-      ]
-    );
-    const stageId = sRes.rows[0].id;
-    stageIds.push(stageId);
+  const existingStages = await db.query<{ id: string }>(
+    `SELECT id FROM riddle_stages ORDER BY stage_order ASC`
+  );
+  const stageIds: string[] = existingStages.rows.map((r) => r.id);
+  if (stageIds.length === 0) {
+    for (const st of stagesSeed) {
+      const sRes = await db.query<{ id: string }>(
+        `INSERT INTO riddle_stages (
+          stage_order, title, activity_type, description, points,
+          time_limit_seconds, is_locked_by_admin, is_enabled, requires_admin_approval
+        ) VALUES ($1,$2,$3,$4,$5,$6,FALSE,TRUE,$7)
+        RETURNING id`,
+        [
+          st.stage_order,
+          st.title,
+          st.activity_type,
+          st.description,
+          st.points,
+          st.time_limit_seconds,
+          st.requires_admin_approval,
+        ]
+      );
+      const stageId = sRes.rows[0].id;
+      stageIds.push(stageId);
 
-    await db.query(
-      `INSERT INTO riddles (stage_id, prompt, options, correct_answer, hint_text, hint_enabled, hint_penalty)
-       VALUES ($1, $2, $3::jsonb, $4, $5, TRUE, $6)`,
-      [
-        stageId,
-        st.prompt,
-        JSON.stringify(st.options),
-        st.correct_answer,
-        st.hint_text,
-        st.hint_penalty,
-      ]
-    );
+      await db.query(
+        `INSERT INTO riddles (stage_id, prompt, options, correct_answer, hint_text, hint_enabled, hint_penalty)
+         VALUES ($1, $2, $3::jsonb, $4, $5, TRUE, $6)`,
+        [
+          stageId,
+          st.prompt,
+          JSON.stringify(st.options),
+          st.correct_answer,
+          st.hint_text,
+          st.hint_penalty,
+        ]
+      );
+    }
   }
 
   // 7. Sample Teams & Participants (only seeded in local dev or when SEED_DEMO_DATA=true)

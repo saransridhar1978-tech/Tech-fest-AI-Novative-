@@ -260,7 +260,10 @@ async function createAdapter(): Promise<DbAdapter> {
     return globalThis.__aiArenaDbAdapter;
   }
 
-  const databaseUrl = process.env.DATABASE_URL?.trim();
+  const databaseUrl = process.env.DATABASE_URL
+    ?.trim()
+    .replace(/^["']|["']$/g, "")
+    .trim();
   const isStrictProduction =
     process.env.VERCEL === "1" ||
     process.env.REQUIRE_EXTERNAL_SERVICES === "true";
