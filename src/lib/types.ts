@@ -1,0 +1,240 @@
+export type AdminRole = "super_admin" | "admin" | "evaluator";
+
+export interface Room {
+  id: string;
+  room_number: string;
+  name: string;
+  building: string;
+  capacity: number;
+  created_at: string;
+}
+
+export interface AdminUser {
+  id: string;
+  email: string;
+  name: string;
+  role: AdminRole;
+  assigned_room_id: string | null;
+  is_active: boolean;
+  created_at: string;
+}
+
+export interface Participant {
+  id: string;
+  team_id: string;
+  full_name: string;
+  email: string | null;
+  phone: string | null;
+  department: string | null;
+  is_leader: boolean;
+  created_at: string;
+}
+
+export interface Team {
+  id: string;
+  team_code: string;
+  team_name: string;
+  leader_name: string;
+  leader_email: string | null;
+  leader_phone: string | null;
+  room_id: string | null;
+  room_number?: string;
+  room_name?: string;
+  is_active: boolean;
+  current_round_number: number;
+  escape_started_at: string | null;
+  escape_completed_at: string | null;
+  notes: string | null;
+  created_at: string;
+  updated_at: string;
+  participants?: Participant[];
+}
+
+export interface RoundInstruction {
+  id: string;
+  round_id: string;
+  step_order: number;
+  title: string;
+  content: string;
+}
+
+export interface ReferenceAsset {
+  id: string;
+  round_id: string;
+  title: string;
+  caption: string | null;
+  asset_type: "image" | "video" | "example_meme";
+  storage_path: string;
+  mime_type: string;
+  file_size: number;
+  is_active: boolean;
+  created_at: string;
+}
+
+export interface TimerState {
+  id: string;
+  round_id: string;
+  round_number?: number;
+  status: "idle" | "running" | "paused" | "ended";
+  duration_seconds: number;
+  remaining_seconds: number;
+  computed_remaining_seconds: number;
+  started_at: string | null;
+  paused_at: string | null;
+  ends_at: string | null;
+  buzzer_triggered_at: string | null;
+  buzzer_count: number;
+  auto_buzzer: boolean;
+  buzzer_message: string | null;
+  server_now: string;
+  updated_at: string;
+}
+
+export interface Round {
+  id: string;
+  round_number: number;
+  slug: string;
+  title: string;
+  subtitle: string | null;
+  theme: string | null;
+  topic: string | null;
+  description: string | null;
+  is_enabled: boolean;
+  is_active: boolean;
+  submissions_open: boolean;
+  allow_resubmission: boolean;
+  duration_seconds: number;
+  max_file_size_mb: number;
+  allowed_formats: string[];
+  video_duration_limit_sec: number | null;
+  max_score: number;
+  instructions?: RoundInstruction[];
+  reference_assets?: ReferenceAsset[];
+  timer?: TimerState | null;
+}
+
+export interface Submission {
+  id: string;
+  team_id: string;
+  team_name?: string;
+  team_code?: string;
+  room_number?: string;
+  round_id: string;
+  round_number?: number;
+  round_title?: string;
+  title: string | null;
+  prompt_text: string | null;
+  explanation: string | null;
+  file_path: string;
+  file_name: string;
+  mime_type: string;
+  file_size: number;
+  status: "pending" | "accepted" | "rejected";
+  evaluator_comment: string | null;
+  score: number;
+  marks_released: boolean;
+  allow_resubmit_override: boolean;
+  submitted_at: string;
+  evaluated_at: string | null;
+}
+
+export type EscapeActivityType =
+  | "technical_quiz"
+  | "logical_riddle"
+  | "physical_activity"
+  | "comedy_challenge"
+  | "final_mystery";
+
+export interface RiddleStagePublic {
+  id: string;
+  stage_order: number;
+  title: string;
+  activity_type: EscapeActivityType;
+  description: string;
+  points: number;
+  time_limit_seconds: number;
+  is_locked_by_admin: boolean;
+  is_enabled: boolean;
+  requires_admin_approval: boolean;
+  prompt: string | null;
+  options: string[];
+  hint_enabled: boolean;
+  hint_penalty: number;
+  hint_text: string | null;
+  progress_status: "locked" | "unlocked" | "awaiting_approval" | "completed";
+  attempts: number;
+  hint_used: boolean;
+  points_earned: number;
+  unlocked_at: string | null;
+  completed_at: string | null;
+}
+
+export interface RiddleStageAdmin extends RiddleStagePublic {
+  correct_answer: string;
+  explanation: string | null;
+}
+
+export interface LeaderboardEntry {
+  id: string;
+  team_id: string;
+  team_code: string;
+  team_name: string;
+  leader_name: string;
+  room_number: string | null;
+  round1_score: number;
+  round2_score: number;
+  round3_score: number;
+  round4_score: number;
+  total_score: number;
+  escape_completed: boolean;
+  escape_time_seconds: number | null;
+  rank_position: number;
+  is_winner: boolean;
+  winner_title: string | null;
+  updated_at: string;
+}
+
+export interface ScheduleItem {
+  time: string;
+  title: string;
+  description: string;
+  round?: number;
+}
+
+export interface ContactInfo {
+  coordinator_name: string;
+  email: string;
+  phone: string;
+  venue: string;
+  department: string;
+}
+
+export interface EventSettings {
+  id: number;
+  event_name: string;
+  tagline: string;
+  intro_text: string;
+  results_published: boolean;
+  winners_announced: boolean;
+  announcement_message: string | null;
+  current_active_round: number | null;
+  schedule: ScheduleItem[];
+  rules: string[];
+  contact_info: ContactInfo;
+  updated_at: string;
+}
+
+export interface RealtimeEvent {
+  type:
+    | "connected"
+    | "timer_updated"
+    | "buzzer_triggered"
+    | "round_updated"
+    | "submission_updated"
+    | "escape_progress_updated"
+    | "leaderboard_updated"
+    | "team_updated"
+    | "event_settings_updated";
+  payload?: Record<string, unknown>;
+  timestamp: string;
+}

@@ -1,0 +1,294 @@
+import { NextRequest, NextResponse } from "next/server";
+import { getAuthenticatedParticipant } from "@/lib/auth";
+import { dbExecute, dbQueryOne } from "@/lib/db";
+import { computeLiveTimer, publishRealtimeEvent } from "@/lib/realtime";
+import { deleteStoredFile, saveUploadedFile } from "@/lib/storage";
+
+const ROUND_MIMES: Record<number, Set<string>> = {
+  1: new Set(["image/png", "image/jpeg", "image/jpg", "image/webp"]),
+  2: new Set(["video/mp4", "video/webm", "video/quicktime"]),
+  3: new Set(["image/png", "image/jpeg", "image/jpg", "image/webp"]),
+};
+
+const ROUND_EXTS: Record<number, Set<string>> = {
+  1: new Set(["png", "jpg", "jpeg", "webp"]),
+  2: new Set(["mp4", "webm", "mov"]),
+  3: new Set(["png", "jpg", "jpeg", "webp"]),
+};
+
+export async function POST(req: NextRequest) {
+  const team = await getAuthenticatedParticipant();
+  if (!team) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  try {
+    const contentType = req.headers.get("content-type") || "";
+    const isJson = contentType.includes("application/json");
+
+    let roundNumber = 0;
+    let title = "";
+    let promptText = "";
+    let explanation = "";
+    let file: File | null = null;
+    let preuploadedPath = "";
+    let preuploadedName = "";
+    let preuploadedMime = "";
+    let preuploadedSize = 0;
+
+    if (isJson) {
+      const body = await req.json();
+      roundNumber = Number(body.roundNumber || 0);
+      title = String(body.title || "").trim();
+      promptText = String(body.promptText || "").trim();
+      explanation = String(body.explanation || "").trim();
+      preuploadedPath = String(body.storagePath || "").trim();
+      preuploadedName = String(body.fileName || "").trim();
+      preuploadedMime = String(body.mimeType || "application/octet-stream").trim();
+      preuploadedSize = Number(body.fileSize || 0);
+    } else {
+      const formData = await req.formData();
+      roundNumber = Number(formData.get("roundNumber") || 0);
+      title = String(formData.get("title") || "").trim();
+      promptText = String(formData.get("promptText") || "").trim();
+      explanation = String(formData.get("explanation") || "").trim();
+      const rawFile = formData.get("file");
+      file = rawFile instanceof File ? rawFile : null;
+    }
+
+    if (![1, 2, 3].includes(roundNumber)) {
+      return NextResponse.json(
+        { error: "Invalid submission round." },
+        { status: 400 }
+      );
+    }
+
+    if (!isJson && !file) {
+      return NextResponse.json(
+        { error: "Please attach a file to submit." },
+        { status: 400 }
+      );
+    }
+    if (isJson && (!preuploadedPath || !preuploadedName)) {
+      return NextResponse.json(
+        { error: "Missing uploaded storagePath or fileName." },
+        { status: 400 }
+      );
+    }
+    if (
+      isJson &&
+      !preuploadedPath.startsWith(`submissions/round-${roundNumber}/${team.team_code}/`)
+    ) {
+      return NextResponse.json(
+        { error: "Invalid submission storage path for this team." },
+        { status: 403 }
+      );
+    }
+
+    const round = await dbQueryOne<{
+      id: string;
+      round_number: number;
+      is_enabled: boolean;
+      submissions_open: boolean;
+      allow_resubmission: boolean;
+      max_file_size_mb: number;
+    }>(
+      `SELECT id, round_number, is_enabled, submissions_open, allow_resubmission, max_file_size_mb
+       FROM rounds WHERE round_number = $1`,
+      [roundNumber]
+    );
+
+    if (!round || !round.is_enabled) {
+      return NextResponse.json(
+        { error: "This round is currently disabled." },
+        { status: 403 }
+      );
+    }
+
+    const timerRow = await dbQueryOne<{
+      id: string;
+      round_id: string;
+      status: "idle" | "running" | "paused" | "ended";
+      duration_seconds: number;
+      remaining_seconds: number;
+      started_at: string | null;
+      paused_at: string | null;
+      ends_at: string | null;
+      buzzer_triggered_at: string | null;
+      buzzer_count: number;
+      auto_buzzer: boolean;
+      buzzer_message: string | null;
+      updated_at: string;
+    }>(`SELECT * FROM timers WHERE round_id = $1`, [round.id]);
+
+    if (timerRow) {
+      const liveTimer = computeLiveTimer(timerRow);
+      if (
+        timerRow.status === "ended" ||
+        (timerRow.status === "running" && liveTimer.computed_remaining_seconds <= 0)
+      ) {
+        await dbExecute(
+          `UPDATE timers SET status = 'ended', remaining_seconds = 0, updated_at = NOW() WHERE id = $1`,
+          [timerRow.id]
+        );
+        await dbExecute(
+          `UPDATE rounds SET submissions_open = FALSE, updated_at = NOW() WHERE id = $1`,
+          [round.id]
+        );
+        return NextResponse.json(
+          { error: "Time has expired! Submissions are automatically closed." },
+          { status: 403 }
+        );
+      }
+    }
+
+    if (!round.submissions_open) {
+      return NextResponse.json(
+        { error: "Submissions are currently closed by the Arena Admin." },
+        { status: 403 }
+      );
+    }
+
+    if (roundNumber === 2 && !title) {
+      return NextResponse.json(
+        { error: "Please enter a Video Title for Round 2." },
+        { status: 400 }
+      );
+    }
+    if (roundNumber === 3 && !promptText) {
+      return NextResponse.json(
+        { error: "Please submit your exact AI Prompt along with the image." },
+        { status: 400 }
+      );
+    }
+
+    const fileName = isJson ? preuploadedName : file!.name;
+    const fileMime = (isJson ? preuploadedMime : file!.type).toLowerCase();
+    const fileSize = isJson ? preuploadedSize : file!.size;
+
+    const ext = fileName.split(".").pop()?.toLowerCase() || "";
+    const validMime = ROUND_MIMES[roundNumber].has(fileMime);
+    const validExt = ROUND_EXTS[roundNumber].has(ext);
+
+    if (!validMime && !validExt) {
+      return NextResponse.json(
+        {
+          error: `Unsupported file format. Allowed formats: ${Array.from(
+            ROUND_EXTS[roundNumber]
+          )
+            .join(", ")
+            .toUpperCase()}`,
+        },
+        { status: 400 }
+      );
+    }
+
+    const maxBytes = (round.max_file_size_mb || 25) * 1024 * 1024;
+    if (fileSize <= 0 || fileSize > maxBytes) {
+      return NextResponse.json(
+        { error: `File exceeds maximum limit of ${round.max_file_size_mb} MB.` },
+        { status: 400 }
+      );
+    }
+
+    const existing = await dbQueryOne<{
+      id: string;
+      file_path: string;
+      allow_resubmit_override: boolean;
+    }>(
+      `SELECT id, file_path, allow_resubmit_override
+       FROM submissions
+       WHERE team_id = $1 AND round_id = $2
+       ORDER BY submitted_at DESC LIMIT 1`,
+      [team.id, round.id]
+    );
+
+    if (
+      existing &&
+      !round.allow_resubmission &&
+      !existing.allow_resubmit_override
+    ) {
+      return NextResponse.json(
+        {
+          error:
+            "Your team has already submitted for this round. Contact an Admin to enable resubmission.",
+        },
+        { status: 409 }
+      );
+    }
+
+    const storagePath = isJson
+      ? preuploadedPath
+      : await saveUploadedFile({
+          bucket: "submissions",
+          subFolder: `round-${roundNumber}/${team.team_code}`,
+          originalName: fileName,
+          mimeType: fileMime || "application/octet-stream",
+          buffer: Buffer.from(await file!.arrayBuffer()),
+        });
+
+    if (existing) {
+      await dbExecute(
+        `UPDATE submissions
+         SET title = $2,
+             prompt_text = $3,
+             explanation = $4,
+             file_path = $5,
+             file_name = $6,
+             mime_type = $7,
+             file_size = $8,
+             status = 'pending',
+             allow_resubmit_override = FALSE,
+             submitted_at = NOW()
+         WHERE id = $1`,
+        [
+          existing.id,
+          title || null,
+          promptText || null,
+          explanation || null,
+          storagePath,
+          fileName,
+          fileMime || "application/octet-stream",
+          fileSize,
+        ]
+      );
+      if (existing.file_path !== storagePath) {
+        await deleteStoredFile(existing.file_path);
+      }
+    } else {
+      await dbExecute(
+        `INSERT INTO submissions
+          (team_id, round_id, title, prompt_text, explanation, file_path, file_name, mime_type, file_size, status)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, 'pending')`,
+        [
+          team.id,
+          round.id,
+          title || null,
+          promptText || null,
+          explanation || null,
+          storagePath,
+          fileName,
+          fileMime || "application/octet-stream",
+          fileSize,
+        ]
+      );
+    }
+
+    publishRealtimeEvent("submission_updated", {
+      team_id: team.id,
+      round_id: round.id,
+      round_number: roundNumber,
+    });
+
+    return NextResponse.json({
+      ok: true,
+      message: "Submission uploaded and recorded securely!",
+    });
+  } catch (error) {
+    console.error("Participant submission error:", error);
+    return NextResponse.json(
+      { error: "Failed to upload submission." },
+      { status: 500 }
+    );
+  }
+}

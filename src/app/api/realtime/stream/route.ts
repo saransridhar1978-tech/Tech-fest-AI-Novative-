@@ -1,0 +1,132 @@
+import { dbQueryOne } from "@/lib/db";
+import { subscribeRealtimeEvents } from "@/lib/realtime";
+
+export const dynamic = "force-dynamic";
+export const maxDuration = 60;
+
+type DbFingerprint = {
+  timers_ts: string | null;
+  buzzer_sum: string | null;
+  rounds_ts: string | null;
+  submissions_ts: string | null;
+  submissions_count: string | null;
+  progress_ts: string | null;
+  leaderboard_ts: string | null;
+  teams_ts: string | null;
+  teams_count: string | null;
+  settings_ts: string | null;
+};
+
+async function fetchDbFingerprint(): Promise<DbFingerprint | null> {
+  try {
+    return await dbQueryOne<DbFingerprint>(`
+      SELECT
+        (SELECT MAX(updated_at)::text FROM timers) AS timers_ts,
+        (SELECT COALESCE(SUM(buzzer_count), 0)::text FROM timers) AS buzzer_sum,
+        (SELECT MAX(updated_at)::text FROM rounds) AS rounds_ts,
+        (SELECT MAX(COALESCE(evaluated_at, submitted_at))::text FROM submissions) AS submissions_ts,
+        (SELECT COUNT(*)::text FROM submissions) AS submissions_count,
+        (SELECT MAX(updated_at)::text FROM team_progress) AS progress_ts,
+        (SELECT MAX(updated_at)::text FROM leaderboards) AS leaderboard_ts,
+        (SELECT MAX(updated_at)::text FROM teams) AS teams_ts,
+        (SELECT COUNT(*)::text FROM teams) AS teams_count,
+        (SELECT updated_at::text FROM event_settings WHERE id = 1) AS settings_ts
+    `);
+  } catch {
+    return null;
+  }
+}
+
+export async function GET() {
+  const encoder = new TextEncoder();
+  let cleanup: (() => void) | null = null;
+  let heartbeat: ReturnType<typeof setInterval> | null = null;
+  let dbPoller: ReturnType<typeof setInterval> | null = null;
+
+  const stream = new ReadableStream({
+    async start(controller) {
+      const send = (data: unknown) => {
+        try {
+          controller.enqueue(
+            encoder.encode(`data: ${JSON.stringify(data)}\n\n`)
+          );
+        } catch {
+          // Stream closed
+        }
+      };
+
+      send({
+        type: "connected",
+        payload: { server_now: new Date().toISOString() },
+        timestamp: new Date().toISOString(),
+      });
+
+      cleanup = subscribeRealtimeEvents((event) => {
+        send(event);
+      });
+
+      // Cross-isolate PostgreSQL change detection for Vercel Serverless
+      let prev = await fetchDbFingerprint();
+      dbPoller = setInterval(async () => {
+        const next = await fetchDbFingerprint();
+        if (!next || !prev) {
+          prev = next;
+          return;
+        }
+        const nowIso = new Date().toISOString();
+        if (next.buzzer_sum !== prev.buzzer_sum) {
+          send({ type: "buzzer_triggered", timestamp: nowIso });
+        }
+        if (next.timers_ts !== prev.timers_ts) {
+          send({ type: "timer_updated", timestamp: nowIso });
+        }
+        if (next.rounds_ts !== prev.rounds_ts) {
+          send({ type: "round_updated", timestamp: nowIso });
+        }
+        if (
+          next.submissions_ts !== prev.submissions_ts ||
+          next.submissions_count !== prev.submissions_count
+        ) {
+          send({ type: "submission_updated", timestamp: nowIso });
+        }
+        if (next.progress_ts !== prev.progress_ts) {
+          send({ type: "escape_progress_updated", timestamp: nowIso });
+        }
+        if (next.leaderboard_ts !== prev.leaderboard_ts) {
+          send({ type: "leaderboard_updated", timestamp: nowIso });
+        }
+        if (
+          next.teams_ts !== prev.teams_ts ||
+          next.teams_count !== prev.teams_count
+        ) {
+          send({ type: "team_updated", timestamp: nowIso });
+        }
+        if (next.settings_ts !== prev.settings_ts) {
+          send({ type: "event_settings_updated", timestamp: nowIso });
+        }
+        prev = next;
+      }, 2000);
+
+      heartbeat = setInterval(() => {
+        send({
+          type: "connected",
+          payload: { heartbeat: true, server_now: new Date().toISOString() },
+          timestamp: new Date().toISOString(),
+        });
+      }, 15000);
+    },
+    cancel() {
+      if (heartbeat) clearInterval(heartbeat);
+      if (dbPoller) clearInterval(dbPoller);
+      if (cleanup) cleanup();
+    },
+  });
+
+  return new Response(stream, {
+    headers: {
+      "Content-Type": "text/event-stream",
+      "Cache-Control": "no-cache, no-transform",
+      Connection: "keep-alive",
+    },
+  });
+}
