@@ -208,21 +208,53 @@ export async function GET() {
       (t) => Boolean(t.escape_completed_at)
     ).length;
 
+    const eventKeys = await dbQuery(
+      `SELECT ek.*, t.team_code, t.team_name, r.title AS round_title
+       FROM event_keys ek
+       JOIN teams t ON t.id = ek.team_id
+       JOIN rounds r ON r.id = ek.round_id
+       ORDER BY ek.round_number ASC, t.team_code ASC`
+    );
+
+    const activityLogs = await dbQuery(
+      `SELECT * FROM activity_logs ORDER BY created_at DESC LIMIT 60`
+    );
+
+    const activeTimer = activeRound ? timerMap.get(activeRound.id) : null;
+    const completedRoundsCount = timers.filter((t) => t.status === "ended").length;
+    const eventStatus =
+      settings?.winners_announced
+        ? "Winners Announced"
+        : activeTimer?.status === "running"
+        ? `Round ${activeRound?.round_number} Live`
+        : activeTimer?.status === "paused"
+        ? `Round ${activeRound?.round_number} Paused`
+        : activeRound
+        ? `Round ${activeRound.round_number} Ready`
+        : "Standby";
+
     return NextResponse.json({
       admin,
       overview: {
         total_teams: teams.length,
+        total_participants: participants.length,
         active_teams: teams.filter((t) => t.is_active).length,
         completed_teams: completedTeamsCount,
+        completed_rounds: completedRoundsCount,
         current_active_round: activeRound?.round_number ?? null,
         pending_submissions: pendingSubmissionsCount,
         total_submissions: submissions.length,
+        event_status: eventStatus,
       },
       rooms,
       teams: teams.map((t) => ({
         ...t,
         participants: participantsByTeam.get(t.id) || [],
+        event_keys: eventKeys.filter((ek: Record<string, unknown>) => ek.team_id === t.id),
       })),
+      participants,
+      event_keys: eventKeys,
+      activity_logs: activityLogs,
       rounds: rounds.map((r) => ({
         ...r,
         instructions: instructions.filter((i) => i.round_id === r.id),

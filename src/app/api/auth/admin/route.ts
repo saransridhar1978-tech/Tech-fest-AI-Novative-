@@ -6,13 +6,24 @@ import {
   verifyPassword,
   getAuthenticatedAdmin,
 } from "@/lib/auth";
+import { logActivity } from "@/lib/activity";
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import type { AdminRole } from "@/lib/types";
 
 export async function POST(req: NextRequest) {
   try {
+    const ip = getClientIp(req.headers);
     const body = await req.json();
     const email = String(body.email || "").trim().toLowerCase();
     const password = String(body.password || "");
+
+    const rl = checkRateLimit(`admin-login:${ip}:${email}`, 25, 60_000);
+    if (!rl.allowed) {
+      return NextResponse.json(
+        { error: `Too many login attempts. Retry in ${rl.retryAfterSec}s.` },
+        { status: 429 }
+      );
+    }
 
     if (!email || !password) {
       return NextResponse.json(
@@ -36,6 +47,13 @@ export async function POST(req: NextRequest) {
     );
 
     if (!admin || !admin.is_active) {
+      await logActivity({
+        actor_type: "admin",
+        actor_identity: email,
+        activity_type: "ADMIN_LOGIN_FAILED",
+        status: "failed",
+        details: { reason: "unknown_or_inactive", ip },
+      });
       return NextResponse.json(
         { error: "Invalid administrator credentials or inactive account." },
         { status: 401 }
@@ -44,6 +62,13 @@ export async function POST(req: NextRequest) {
 
     const valid = await verifyPassword(password, admin.password_hash);
     if (!valid) {
+      await logActivity({
+        actor_type: "admin",
+        actor_identity: admin.email,
+        activity_type: "ADMIN_LOGIN_FAILED",
+        status: "failed",
+        details: { reason: "invalid_password", ip },
+      });
       return NextResponse.json(
         { error: "Invalid administrator credentials." },
         { status: 401 }
@@ -55,6 +80,14 @@ export async function POST(req: NextRequest) {
       email: admin.email,
       name: admin.name,
       role: admin.role,
+    });
+
+    await logActivity({
+      actor_type: "admin",
+      actor_identity: admin.email,
+      activity_type: "ADMIN_LOGIN_SUCCESS",
+      status: "success",
+      details: { role: admin.role, ip },
     });
 
     const res = NextResponse.json({

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAuthenticatedParticipant } from "@/lib/auth";
 import { dbExecute, dbQuery, dbQueryOne } from "@/lib/db";
+import { logActivity } from "@/lib/activity";
 import { recalculateLeaderboard } from "@/lib/leaderboard";
 import { publishRealtimeEvent } from "@/lib/realtime";
 
@@ -26,8 +27,9 @@ export async function POST(req: NextRequest) {
     const round4 = await dbQueryOne<{
       id: string;
       is_enabled: boolean;
+      is_active: boolean;
       max_score: number;
-    }>(`SELECT id, is_enabled, max_score FROM rounds WHERE round_number = 4`);
+    }>(`SELECT id, is_enabled, is_active, max_score FROM rounds WHERE round_number = 4`);
 
     if (!round4 || !round4.is_enabled) {
       return NextResponse.json(
@@ -35,10 +37,17 @@ export async function POST(req: NextRequest) {
         { status: 403 }
       );
     }
+    if (!round4.is_active || team.authorized_round !== 4) {
+      return NextResponse.json(
+        { error: "Enter a valid Round 4 Event Key to access THE LAST HUMAN PROTOCOL." },
+        { status: 403 }
+      );
+    }
 
     const stages = await dbQuery<{
       id: string;
       stage_order: number;
+      title: string;
       activity_type: string;
       points: number;
       is_locked_by_admin: boolean;
@@ -47,10 +56,11 @@ export async function POST(req: NextRequest) {
       hint_text: string | null;
       hint_enabled: boolean;
       hint_penalty: number;
+      explanation: string | null;
     }>(
-      `SELECT rs.id, rs.stage_order, rs.activity_type, rs.points,
+      `SELECT rs.id, rs.stage_order, rs.title, rs.activity_type, rs.points,
               rs.is_locked_by_admin, rs.requires_admin_approval,
-              rd.correct_answer, rd.hint_text, rd.hint_enabled, rd.hint_penalty
+              rd.correct_answer, rd.hint_text, rd.hint_enabled, rd.hint_penalty, rd.explanation
        FROM riddle_stages rs
        JOIN riddles rd ON rd.stage_id = rs.id
        WHERE rs.is_enabled = TRUE
@@ -206,6 +216,17 @@ export async function POST(req: NextRequest) {
          WHERE id = $1`,
         [progress.id, answer]
       );
+      await logActivity({
+        team_id: team.id,
+        team_code: team.team_code,
+        team_name: team.team_name,
+        actor_type: "participant",
+        actor_identity: team.leader_name,
+        activity_type: "ESCAPE_STAGE_ATTEMPT",
+        round_number: 4,
+        status: "failed",
+        details: { stage_order: stage.stage_order, stage_title: stage.title },
+      });
       publishRealtimeEvent("escape_progress_updated", {
         team_id: team.id,
         stage_id: stage.id,
@@ -213,7 +234,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({
         correct: false,
         attempts: progress.attempts + 1,
-        message: "Access Denied! Incorrect decryption key. Try again.",
+        message: "NEXUS Barrier Held: Incorrect key or sequence. Check the clue carefully or request a hint.",
       });
     }
 
@@ -254,7 +275,30 @@ export async function POST(req: NextRequest) {
         `UPDATE teams SET escape_completed_at = COALESCE(escape_completed_at, NOW()), updated_at = NOW() WHERE id = $1`,
         [team.id]
       );
+      await dbExecute(
+        `UPDATE team_round_access
+         SET status = 'completed', completed_at = COALESCE(completed_at, NOW())
+         WHERE team_id = $1 AND round_number = 4`,
+        [team.id]
+      );
     }
+
+    await logActivity({
+      team_id: team.id,
+      team_code: team.team_code,
+      team_name: team.team_name,
+      actor_type: "participant",
+      actor_identity: team.leader_name,
+      activity_type: missionCompleted ? "ESCAPE_MISSION_COMPLETED" : "ESCAPE_STAGE_SOLVED",
+      round_number: 4,
+      status: "success",
+      details: {
+        stage_order: stage.stage_order,
+        stage_title: stage.title,
+        points_earned: earned,
+        revealed_clue: stage.explanation ?? null,
+      },
+    });
 
     // Update Round 4 score in scores table & recalculate leaderboard
     const totalPts = await dbQueryOne<{ total: string }>(
@@ -280,11 +324,12 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({
       correct: true,
       points_earned: earned,
+      revealed_clue: stage.explanation ?? null,
       mission_completed: missionCompleted,
       next_stage_id: nextStage?.id ?? null,
       message: missionCompleted
-        ? "MISSION COMPLETED!"
-        : "Gate Unlocked! Proceeding to next stage.",
+        ? "MISSION COMPLETED! HUMAN CONTROL RESTORED!"
+        : "Security Layer Breached! Clue revealed for the next stage.",
     });
   } catch (error) {
     console.error("Escape submit error:", error);

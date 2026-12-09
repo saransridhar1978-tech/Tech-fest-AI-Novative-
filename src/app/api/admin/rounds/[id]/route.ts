@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAuthenticatedAdmin } from "@/lib/auth";
 import { dbExecute, dbQueryOne } from "@/lib/db";
+import { logActivity } from "@/lib/activity";
 import { publishRealtimeEvent } from "@/lib/realtime";
 
 export async function PATCH(
@@ -100,6 +101,18 @@ export async function PATCH(
         );
       }
     }
+
+    await logActivity({
+      actor_type: "admin",
+      actor_identity: admin.email,
+      activity_type: "ROUND_UPDATED",
+      round_number: round.round_number,
+      status: "success",
+      details: {
+        is_active: body.is_active ?? undefined,
+        submissions_open: body.submissions_open ?? undefined,
+      },
+    });
 
     publishRealtimeEvent("round_updated", {
       round_id: id,

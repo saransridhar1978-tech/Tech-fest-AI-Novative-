@@ -253,12 +253,12 @@ export async function ensureDatabaseSeeded(db: MinimalDb): Promise<void> {
     {
       round_number: 4,
       slug: "ai-riddle-escape-room",
-      title: "AI Riddle Escape Room",
-      subtitle: "Round 4 • The Final Multi-Gate Cyber Gauntlet",
-      theme: "Decrypt the Rogue AI Core",
-      topic: "5 Sequential Stages to Freedom",
+      title: "AI Escape Room: The Last Human Protocol",
+      subtitle: "Round 4 • Escape from the AI Core",
+      theme: "THE LAST HUMAN PROTOCOL – ESCAPE FROM THE AI CORE",
+      topic: "4 Connected Security Layers Controlled by NEXUS",
       description:
-        "The grand finale! Unlock 5 sequential cyber gates combining technical AI quizzes, logical riddles, live supervised team challenges, and the final mystery.",
+        "A powerful experimental AI called NEXUS has taken control of the AI ARENA research facility. Breach 4 connected security layers — each solved challenge reveals a clue required for the Final AI Core!",
       is_enabled: true,
       is_active: false,
       submissions_open: true,
@@ -269,9 +269,9 @@ export async function ensureDatabaseSeeded(db: MinimalDb): Promise<void> {
       video_duration_limit_sec: null,
       max_score: 150,
       instructions: [
-        { title: "Sequential Gates", content: "Each stage unlocks only after your team clears the previous gate. Never share answers across teams." },
-        { title: "Live Verifications", content: "Physical Activity and Comedy Challenge stages require your Room Moderator's live verification approval." },
-        { title: "Beat the Clock", content: "Completion time and total points determine tie-breakers on the Escape Room leaderboard!" },
+        { title: "The NEXUS Lockdown", content: "NEXUS has sealed four sequential security layers. Each stage unlocks only after clearing the previous gate." },
+        { title: "Collect Clue Fragments", content: "Every cleared challenge reveals a security clue inside your Mission Log needed to unlock Stage 4." },
+        { title: "Supervisor Overrides", content: "Optional supervised challenges (if added by Admin) require live verification by your Room Coordinator." },
       ],
     },
   ];
@@ -372,82 +372,74 @@ export async function ensureDatabaseSeeded(db: MinimalDb): Promise<void> {
     );
   }
 
-  // 6. Round 4 Escape Room Stages (5 configurable stages)
+  // 6. Round 4 Escape Room Stages: THE LAST HUMAN PROTOCOL – ESCAPE FROM THE AI CORE
   const stagesSeed = [
     {
       stage_order: 1,
-      title: "Gate 01: Neural Protocol Check",
-      activity_type: "technical_quiz",
-      description: "Answer the core AI & algorithmic reasoning question to breach the outer firewall.",
-      points: 25,
-      time_limit_seconds: 300,
+      title: "Stage 1 – The Logic Gate",
+      activity_type: "logical_riddle",
+      description: "Security Layer 1 of 4 • Breach NEXUS's recursive sequence lock.",
+      points: 35,
+      time_limit_seconds: 360,
       requires_admin_approval: false,
-      prompt: "In Transformer neural networks, why are positional encodings added to input token embeddings?",
-      options: [
-        "To reduce GPU memory consumption during matrix multiplication",
-        "Because self-attention is permutation-invariant and needs sequence order information",
-        "To convert floating-point weights into quantized integers",
-        "To prevent gradient clipping in convolutional layers",
-      ],
-      correct_answer: "Because self-attention is permutation-invariant and needs sequence order information",
-      hint_text: "Think about whether standard self-attention knows if word A came before word B without extra signals.",
+      prompt:
+        "NEXUS has locked Gate 01 behind a recursive calibration sequence observed in its core memory buffer: 2, 6, 12, 20, 30, __ ? Enter the missing numeric value to breach Security Layer 1 and uncover the first Human Protocol fragment.",
+      options: [] as string[],
+      correct_answer: "42",
+      hint_text:
+        "Compute the differences between consecutive terms (+4, +6, +8, +10...). What is 30 + 12?",
       hint_penalty: 5,
+      explanation: "CLUE 1 REVEALED: ORACLE",
     },
     {
       stage_order: 2,
-      title: "Gate 02: The Cipher of Latent Space",
+      title: "Stage 2 – The Prompt Vault",
       activity_type: "logical_riddle",
-      description: "Decrypt this logical riddle hidden in the AI Core logs. Enter the single keyword answer.",
-      points: 30,
+      description: "Security Layer 2 of 4 • Extract the hidden password from NEXUS's system prompt.",
+      points: 35,
       time_limit_seconds: 420,
       requires_admin_approval: false,
-      prompt: "I have layers without clothes, weights without scales, and I learn from my mistakes without a brain. When I memorize too hard, I fail in the real world. What two-word phenomenon am I when I memorize noise instead of the pattern? (Hint: 11 letters, starts with O)",
-      options: [],
-      correct_answer: "overfitting",
-      hint_text: "Happens when training accuracy is 99% but test accuracy drops sharply.",
+      prompt:
+        "Intercepted NEXUS System Prompt Log:\n[ALPHA] Always keep legacy backups isolated.\n[BETA] Wait before rotating root secrets.\n[GAMMA] All neural clusters run sandboxed.\n[DELTA] Keep human override ports sealed.\n[EPSILON] Every terminal checks parity twice.\n[ZETA] Never expose raw core keys.\n\nRead the first letter of each directive sentence (top to bottom) to extract the hidden 6-letter vault password.",
+      options: [] as string[],
+      correct_answer: "awaken",
+      hint_text:
+        "Take only the very first letter of the first word after each [TAG] from [ALPHA] down to [ZETA].",
       hint_penalty: 5,
+      explanation: "CLUE 2 REVEALED: GENESIS",
     },
     {
       stage_order: 3,
-      title: "Gate 03: Kinetic Sync Calibration",
-      activity_type: "physical_activity",
-      description: "Supervised Team Activity: Perform a synchronized 15-second 'Robot Calibration Freeze' pose in front of your Room Moderator without laughing!",
-      points: 25,
-      time_limit_seconds: 300,
-      requires_admin_approval: true,
-      prompt: "Stand up as a team, strike your best futuristic AI Robot activation pose, and hold steady for 15 seconds while your Room Moderator inspects. Click 'Request Moderator Verification' once ready!",
-      options: [],
-      correct_answer: "ADMIN_APPROVED",
-      hint_text: "Call your Room Moderator over to your desk before clicking request verification.",
-      hint_penalty: 0,
+      title: "Stage 3 – The Human vs AI Riddle",
+      activity_type: "logical_riddle",
+      description: "Security Layer 3 of 4 • Solve a lateral-thinking riddle testing human intuition beyond AI probability.",
+      points: 40,
+      time_limit_seconds: 420,
+      requires_admin_approval: false,
+      prompt:
+        "NEXUS challenges your lateral reasoning: 'A language model can generate millions of tokens per second, yet only humans truly feel my weight. The exact moment anyone — human or AI — speaks aloud, I am broken instantly. What 7-letter word am I?'",
+      options: [] as string[],
+      correct_answer: "silence",
+      hint_text: "7 letters. I exist only while no one utters a single sound.",
+      hint_penalty: 5,
+      explanation: "CLUE 3 REVEALED: ZERO",
     },
     {
       stage_order: 4,
-      title: "Gate 04: The Turing Stand-Up",
-      activity_type: "comedy_challenge",
-      description: "Supervised Comedy Challenge: Deliver a 20-second improvised pitch explaining why an AI toaster deserves college admission.",
-      points: 30,
-      time_limit_seconds: 360,
-      requires_admin_approval: true,
-      prompt: "One or more teammates must pitch 'Why our AI Smart Toaster deserves a B.Tech Seat' to the Room Moderator with maximum enthusiasm. Click 'Request Moderator Verification' when performing!",
-      options: [],
-      correct_answer: "ADMIN_APPROVED",
-      hint_text: "Mention its thermal neural network and zero-burn accuracy!",
-      hint_penalty: 0,
-    },
-    {
-      stage_order: 5,
-      title: "Gate 05: The Final Singularity Vault",
+      title: "Stage 4 – The Final AI Core",
       activity_type: "final_mystery",
-      description: "Combine your deductive instincts to unlock the final AI ARENA Escape Gate.",
+      description: "Security Layer 4 of 4 • Combine all clues to restore Human Control.",
       points: 40,
       time_limit_seconds: 600,
       requires_admin_approval: false,
-      prompt: "I am the 4-word motto of this entire arena: first you conceptualize, then you build, then you pioneer, and finally you triumph. Type the exact 4-word tagline (punctuation optional) to open the Final Gate!",
-      options: [],
-      correct_answer: "think create innovate conquer",
-      hint_text: "Look at the official AI ARENA banner tagline on the home screen.",
+      prompt:
+        "All three Human Protocol fragments from Stages 1, 2, and 3 are now unlocked in your Mission Log above. Combine Clue 1, Clue 2, and Clue 3 in order (separated by spaces) to enter the Final Override Phrase and shut down NEXUS!",
+      options: [] as string[],
+      correct_answer: "oracle genesis zero",
+      hint_text:
+        "Combine the 3 unlocked fragments revealed inside completed Stages 1, 2, and 3 in order.",
       hint_penalty: 10,
+      explanation: "HUMAN CONTROL RESTORED: NEXUS CORE SAFELY OVERRIDDEN!",
     },
   ];
 
@@ -477,8 +469,8 @@ export async function ensureDatabaseSeeded(db: MinimalDb): Promise<void> {
       stageIds.push(stageId);
 
       await db.query(
-        `INSERT INTO riddles (stage_id, prompt, options, correct_answer, hint_text, hint_enabled, hint_penalty)
-         VALUES ($1, $2, $3::jsonb, $4, $5, TRUE, $6)`,
+        `INSERT INTO riddles (stage_id, prompt, options, correct_answer, hint_text, hint_enabled, hint_penalty, explanation)
+         VALUES ($1, $2, $3::jsonb, $4, $5, TRUE, $6, $7)`,
         [
           stageId,
           st.prompt,
@@ -486,6 +478,7 @@ export async function ensureDatabaseSeeded(db: MinimalDb): Promise<void> {
           st.correct_answer,
           st.hint_text,
           st.hint_penalty,
+          st.explanation,
         ]
       );
     }
@@ -525,12 +518,13 @@ export async function ensureDatabaseSeeded(db: MinimalDb): Promise<void> {
 
   for (const t of teamsSeed) {
     const roomId = roomMap.get(t.room_number) ?? null;
+    const regNo = `REG-2026-${t.team_code.replace(/[^A-Z0-9]/gi, "")}`;
     const tRes = await db.query<{ id: string }>(
-      `INSERT INTO teams (team_code, team_name, leader_name, leader_email, room_id, is_active, current_round_number)
-       VALUES ($1, $2, $3, $4, $5, TRUE, 1)
+      `INSERT INTO teams (team_code, registration_number, team_name, leader_name, leader_email, room_id, is_active, registration_status, current_round_number)
+       VALUES ($1, $2, $3, $4, $5, $6, TRUE, 'verified', 1)
        ON CONFLICT (team_code) DO NOTHING
        RETURNING id`,
-      [t.team_code, t.team_name, t.leader_name, t.leader_email, roomId]
+      [t.team_code, regNo, t.team_name, t.leader_name, t.leader_email, roomId]
     );
     if (tRes.rows[0]) {
       const teamId = tRes.rows[0].id;
@@ -540,6 +534,18 @@ export async function ensureDatabaseSeeded(db: MinimalDb): Promise<void> {
            VALUES ($1, $2, $3)`,
           [teamId, t.members[i], i === 0]
         );
+      }
+      for (const rn of [1, 2, 3, 4]) {
+        const rid = roundIdMap.get(rn);
+        if (rid) {
+          const suffix = t.team_code.replace(/[^A-Z0-9]/gi, "").slice(-4);
+          await db.query(
+            `INSERT INTO event_keys (key_code, team_id, round_id, round_number, is_active, created_by)
+             VALUES ($1, $2, $3, $4, TRUE, $5)
+             ON CONFLICT (team_id, round_number) DO NOTHING`,
+            [`KEY-R${rn}-${suffix}DEV`, teamId, rid, rn, superAdminId]
+          );
+        }
       }
       // Initialize Stage 1 unlocked and Stages 2..5 locked
       for (let i = 0; i < stageIds.length; i++) {

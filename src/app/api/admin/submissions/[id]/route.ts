@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAuthenticatedAdmin } from "@/lib/auth";
 import { dbExecute, dbQueryOne } from "@/lib/db";
+import { logActivity } from "@/lib/activity";
 import { recalculateLeaderboard } from "@/lib/leaderboard";
 import { publishRealtimeEvent } from "@/lib/realtime";
 
@@ -22,10 +23,14 @@ export async function PATCH(
       team_id: string;
       round_id: string;
       max_score: number;
+      round_number: number;
+      team_code: string;
+      team_name: string;
     }>(
-      `SELECT s.id, s.team_id, s.round_id, r.max_score
+      `SELECT s.id, s.team_id, s.round_id, r.max_score, r.round_number, t.team_code, t.team_name
        FROM submissions s
        JOIN rounds r ON r.id = s.round_id
+       JOIN teams t ON t.id = s.team_id
        WHERE s.id = $1`,
       [id]
     );
@@ -103,6 +108,18 @@ export async function PATCH(
       }
       await recalculateLeaderboard();
     }
+
+    await logActivity({
+      team_id: sub.team_id,
+      team_code: sub.team_code,
+      team_name: sub.team_name,
+      actor_type: "admin",
+      actor_identity: admin.email,
+      activity_type: "SUBMISSION_EVALUATED",
+      round_number: sub.round_number,
+      status: status || "info",
+      details: { score, marks_released: body.marks_released },
+    });
 
     publishRealtimeEvent("submission_updated", {
       submission_id: id,

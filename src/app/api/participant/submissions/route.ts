@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAuthenticatedParticipant } from "@/lib/auth";
 import { dbExecute, dbQueryOne } from "@/lib/db";
+import { logActivity } from "@/lib/activity";
 import { computeLiveTimer, publishRealtimeEvent } from "@/lib/realtime";
 import { deleteStoredFile, saveUploadedFile } from "@/lib/storage";
 
@@ -89,11 +90,12 @@ export async function POST(req: NextRequest) {
       id: string;
       round_number: number;
       is_enabled: boolean;
+      is_active: boolean;
       submissions_open: boolean;
       allow_resubmission: boolean;
       max_file_size_mb: number;
     }>(
-      `SELECT id, round_number, is_enabled, submissions_open, allow_resubmission, max_file_size_mb
+      `SELECT id, round_number, is_enabled, is_active, submissions_open, allow_resubmission, max_file_size_mb
        FROM rounds WHERE round_number = $1`,
       [roundNumber]
     );
@@ -101,6 +103,15 @@ export async function POST(req: NextRequest) {
     if (!round || !round.is_enabled) {
       return NextResponse.json(
         { error: "This round is currently disabled." },
+        { status: 403 }
+      );
+    }
+
+    if (!round.is_active || team.authorized_round !== roundNumber) {
+      return NextResponse.json(
+        {
+          error: `Your session is not authorized with a Round ${roundNumber} Event Key or Round ${roundNumber} is not active.`,
+        },
         { status: 403 }
       );
     }
@@ -155,9 +166,9 @@ export async function POST(req: NextRequest) {
         { status: 400 }
       );
     }
-    if (roundNumber === 3 && !promptText) {
+    if ([1, 2, 3].includes(roundNumber) && !promptText) {
       return NextResponse.json(
-        { error: "Please submit your exact AI Prompt along with the image." },
+        { error: `Please enter the original AI Prompt used for Round ${roundNumber}.` },
         { status: 400 }
       );
     }
@@ -273,6 +284,25 @@ export async function POST(req: NextRequest) {
         ]
       );
     }
+
+    await dbExecute(
+      `UPDATE team_round_access
+       SET status = 'submitted', completed_at = COALESCE(completed_at, NOW())
+       WHERE team_id = $1 AND round_number = $2`,
+      [team.id, roundNumber]
+    );
+
+    await logActivity({
+      team_id: team.id,
+      team_code: team.team_code,
+      team_name: team.team_name,
+      actor_type: "participant",
+      actor_identity: team.leader_name,
+      activity_type: existing ? "SUBMISSION_UPDATED" : "SUBMISSION_UPLOADED",
+      round_number: roundNumber,
+      status: "success",
+      details: { file_name: fileName, file_size: fileSize, title: title || null },
+    });
 
     publishRealtimeEvent("submission_updated", {
       team_id: team.id,

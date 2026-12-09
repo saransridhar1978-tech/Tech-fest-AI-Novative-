@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAuthenticatedAdmin } from "@/lib/auth";
 import { dbExecute, dbQueryOne } from "@/lib/db";
+import { logActivity } from "@/lib/activity";
 import { computeLiveTimer, publishRealtimeEvent } from "@/lib/realtime";
 
 export async function POST(req: NextRequest) {
@@ -181,6 +182,15 @@ export async function POST(req: NextRequest) {
       [timer.id]
     );
     const liveUpdated = updated ? computeLiveTimer(updated) : null;
+
+    await logActivity({
+      actor_type: "admin",
+      actor_identity: admin.email,
+      activity_type: action === "trigger_buzzer" ? "BUZZER_TRIGGERED" : "TIMER_UPDATED",
+      round_number: timer.round_number,
+      status: "success",
+      details: { action, status: liveUpdated?.status, message: body.buzzerMessage ?? undefined },
+    });
 
     publishRealtimeEvent("timer_updated", {
       round_id: roundId,

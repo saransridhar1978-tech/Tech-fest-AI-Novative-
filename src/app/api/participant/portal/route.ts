@@ -166,7 +166,7 @@ export async function GET() {
       hint_penalty: number;
       hint_text: string | null;
     }>(
-      `SELECT rs.*, rd.prompt, rd.options, rd.hint_enabled, rd.hint_penalty, rd.hint_text
+      `SELECT rs.*, rd.prompt, rd.options, rd.hint_enabled, rd.hint_penalty, rd.hint_text, rd.explanation
        FROM riddle_stages rs
        LEFT JOIN riddles rd ON rd.stage_id = rs.id
        WHERE rs.is_enabled = TRUE
@@ -214,6 +214,7 @@ export async function GET() {
         hint_enabled: st.hint_enabled,
         hint_penalty: st.hint_penalty,
         hint_text: canViewContent && prog?.hint_used ? st.hint_text : null,
+        revealed_clue: prog?.status === "completed" ? (st as { explanation?: string | null }).explanation ?? null : null,
         progress_status: effectiveStatus,
         attempts: prog?.attempts ?? 0,
         hint_used: prog?.hint_used ?? false,
@@ -244,15 +245,74 @@ export async function GET() {
       );
     }
 
+    const activeRound = rounds.find((r) => r.is_active) ?? null;
+    const requiresNewRoundKey = Boolean(
+      activeRound && team.authorized_round !== activeRound.round_number
+    );
+
+    const activeKeyInfo = await dbQueryOne<{
+      id: string;
+      key_code: string;
+      round_number: number;
+      is_active: boolean;
+      expires_at: string | null;
+      usage_count: number;
+      last_used_at: string | null;
+    }>(
+      `SELECT id, key_code, round_number, is_active, expires_at, usage_count, last_used_at
+       FROM event_keys
+       WHERE team_id = $1 AND round_number = $2`,
+      [team.id, team.authorized_round]
+    );
+
+    const roundAccess = await dbQuery(
+      `SELECT round_number, entered_at, completed_at, status
+       FROM team_round_access WHERE team_id = $1 ORDER BY round_number ASC`,
+      [team.id]
+    );
+
     return NextResponse.json({
       team: { ...team, participants },
+      authorized_round: team.authorized_round,
+      requires_new_round_key: requiresNewRoundKey,
+      active_round_number: activeRound?.round_number ?? null,
+      active_round_title: activeRound?.title ?? null,
+      current_key_status: activeKeyInfo
+        ? {
+            round_number: activeKeyInfo.round_number,
+            key_masked: `${activeKeyInfo.key_code.slice(0, 8)}****`,
+            is_active: activeKeyInfo.is_active,
+            expires_at: activeKeyInfo.expires_at,
+            usage_count: activeKeyInfo.usage_count,
+            last_used_at: activeKeyInfo.last_used_at,
+          }
+        : null,
+      team_round_access: roundAccess,
       settings,
-      rounds: rounds.map((r) => ({
-        ...r,
-        instructions: instructions.filter((i) => i.round_id === r.id),
-        reference_assets: activeAssets.filter((a) => a.round_id === r.id),
-        timer: timerMap.get(r.id) ?? null,
-      })),
+      // Expose round availability + deadline + buzzer alerts ONLY; never expose participant countdown duration controls
+      rounds: rounds.map((r) => {
+        const t = timerMap.get(r.id);
+        return {
+          ...r,
+          instructions: instructions.filter((i) => i.round_id === r.id),
+          reference_assets: activeAssets.filter((a) => a.round_id === r.id),
+          timer: t
+            ? {
+                id: t.id,
+                round_id: t.round_id,
+                round_number: t.round_number,
+                status: t.status,
+                ends_at: t.ends_at,
+                buzzer_triggered_at: t.buzzer_triggered_at,
+                buzzer_count: t.buzzer_count,
+                auto_buzzer: t.auto_buzzer,
+                buzzer_message: t.buzzer_message,
+                server_now: t.server_now,
+                updated_at: t.updated_at,
+              }
+            : null,
+        };
+      }),
       submissions,
       escape_stages: escapeStages,
       released_scores: releasedScores,

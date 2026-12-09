@@ -43,11 +43,12 @@ export async function POST(req: NextRequest) {
       id: string;
       round_number: number;
       is_enabled: boolean;
+      is_active: boolean;
       submissions_open: boolean;
       allow_resubmission: boolean;
       max_file_size_mb: number;
     }>(
-      `SELECT id, round_number, is_enabled, submissions_open, allow_resubmission, max_file_size_mb
+      `SELECT id, round_number, is_enabled, is_active, submissions_open, allow_resubmission, max_file_size_mb
        FROM rounds WHERE round_number = $1`,
       [roundNumber]
     );
@@ -55,6 +56,15 @@ export async function POST(req: NextRequest) {
     if (!round || !round.is_enabled) {
       return NextResponse.json(
         { error: "This round is currently disabled." },
+        { status: 403 }
+      );
+    }
+
+    if (!round.is_active || team.authorized_round !== roundNumber) {
+      return NextResponse.json(
+        {
+          error: `Your Event Key session is not authorized for Round ${roundNumber} or Round ${roundNumber} is not active.`,
+        },
         { status: 403 }
       );
     }

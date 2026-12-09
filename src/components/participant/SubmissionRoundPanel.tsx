@@ -10,19 +10,19 @@ import {
   Sparkles,
   AlertCircle,
   Clock,
+  ShieldCheck,
 } from "lucide-react";
-import { SyncedCountdown } from "@/components/SyncedCountdown";
+import { formatISTDateTime } from "@/lib/time";
 import type { Round, Submission } from "@/lib/types";
 
 export function SubmissionRoundPanel({
   round,
   existingSubmission,
-  serverNow,
   onSubmitted,
 }: {
   round: Round;
   existingSubmission: Submission | null;
-  serverNow: string;
+  serverNow?: string;
   onSubmitted: () => void;
 }) {
   const [title, setTitle] = useState(existingSubmission?.title || "");
@@ -43,10 +43,7 @@ export function SubmissionRoundPanel({
     round.allow_resubmission ||
     existingSubmission.allow_resubmit_override;
 
-  const isTimerEnded =
-    round.timer?.status === "ended" ||
-    (round.timer?.status === "running" &&
-      round.timer.computed_remaining_seconds <= 0);
+  const isTimerEnded = round.timer?.status === "ended";
 
   const submissionsClosed =
     !round.is_enabled || !round.submissions_open || isTimerEnded;
@@ -224,13 +221,43 @@ export function SubmissionRoundPanel({
         </div>
 
         <div className="lg:col-span-5 glass-card rounded-3xl p-6 flex flex-col justify-between space-y-4">
-          <SyncedCountdown
-            timer={round.timer}
-            serverNow={serverNow}
-            size="lg"
-            label={`Round ${round.round_number} Timer`}
-            onZero={onSubmitted}
-          />
+          <div className="rounded-2xl border border-cyan-500/30 bg-slate-950/80 p-4 space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-cyan-300">
+                <ShieldCheck className="h-4 w-4 text-purple-400" />
+                Round Availability
+              </span>
+              <span
+                className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase ${
+                  submissionsClosed
+                    ? "bg-rose-500/20 text-rose-300 border border-rose-500/30"
+                    : round.timer?.status === "paused"
+                    ? "bg-amber-500/20 text-amber-300 border border-amber-500/30"
+                    : "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"
+                }`}
+              >
+                {submissionsClosed
+                  ? "Closed"
+                  : round.timer?.status === "paused"
+                  ? "Paused by Admin"
+                  : "Open"}
+              </span>
+            </div>
+            <p className="text-xs text-slate-300">
+              {round.timer?.ends_at && round.timer.status === "running" ? (
+                <>
+                  Submission Window Closes:{" "}
+                  <strong className="text-white font-mono-tech">
+                    {formatISTDateTime(round.timer.ends_at)}
+                  </strong>
+                </>
+              ) : submissionsClosed ? (
+                "Submission window is closed. Wait for an Arena Administrator update."
+              ) : (
+                "Round deadline and timer are synchronized centrally by Arena Command."
+              )}
+            </p>
+          </div>
           <div className="grid grid-cols-2 gap-2 text-xs text-slate-300">
             <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-3">
               <span className="text-slate-400 block">Allowed Formats</span>
@@ -361,7 +388,7 @@ export function SubmissionRoundPanel({
                   </strong>
                 </span>
                 <span>
-                  {new Date(existingSubmission.submitted_at).toLocaleString()}
+                  {formatISTDateTime(existingSubmission.submitted_at)}
                 </span>
               </div>
               {existingSubmission.mime_type.startsWith("video/") ? (
@@ -431,21 +458,19 @@ export function SubmissionRoundPanel({
                 </div>
               )}
 
-              {round.round_number === 3 && (
-                <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
-                    Your Original AI Image Prompt *
-                  </label>
-                  <textarea
-                    rows={4}
-                    required
-                    value={promptText}
-                    onChange={(e) => setPromptText(e.target.value)}
-                    placeholder="Paste the exact prompt you used to generate this image..."
-                    className="w-full rounded-xl border border-slate-700 bg-slate-950/80 px-3.5 py-2.5 text-sm text-white focus:border-cyan-400 focus:outline-none"
-                  />
-                </div>
-              )}
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
+                  Your Original AI Prompt *
+                </label>
+                <textarea
+                  rows={4}
+                  required
+                  value={promptText}
+                  onChange={(e) => setPromptText(e.target.value)}
+                  placeholder="Paste the exact prompt you used to generate this AI creation..."
+                  className="w-full rounded-xl border border-slate-700 bg-slate-950/80 px-3.5 py-2.5 text-sm text-white focus:border-cyan-400 focus:outline-none"
+                />
+              </div>
 
               <div>
                 <label className="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">

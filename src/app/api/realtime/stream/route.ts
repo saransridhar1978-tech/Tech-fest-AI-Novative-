@@ -17,9 +17,22 @@ type DbFingerprint = {
   settings_ts: string | null;
 };
 
+declare global {
+  var __aiArenaFingerprintCache:
+    | { data: DbFingerprint | null; expiresAt: number }
+    | undefined;
+}
+
 async function fetchDbFingerprint(): Promise<DbFingerprint | null> {
+  const now = Date.now();
+  if (
+    globalThis.__aiArenaFingerprintCache &&
+    globalThis.__aiArenaFingerprintCache.expiresAt > now
+  ) {
+    return globalThis.__aiArenaFingerprintCache.data;
+  }
   try {
-    return await dbQueryOne<DbFingerprint>(`
+    const data = await dbQueryOne<DbFingerprint>(`
       SELECT
         (SELECT MAX(updated_at)::text FROM timers) AS timers_ts,
         (SELECT COALESCE(SUM(buzzer_count), 0)::text FROM timers) AS buzzer_sum,
@@ -32,6 +45,8 @@ async function fetchDbFingerprint(): Promise<DbFingerprint | null> {
         (SELECT COUNT(*)::text FROM teams) AS teams_count,
         (SELECT updated_at::text FROM event_settings WHERE id = 1) AS settings_ts
     `);
+    globalThis.__aiArenaFingerprintCache = { data, expiresAt: now + 1500 };
+    return data;
   } catch {
     return null;
   }

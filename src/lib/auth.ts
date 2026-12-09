@@ -56,6 +56,8 @@ export interface ParticipantSessionPayload {
   team_code: string;
   team_name: string;
   leader_name: string;
+  authorized_round: number;
+  event_key_id: string;
   kind: "participant";
 }
 
@@ -134,13 +136,17 @@ export async function getAuthenticatedAdmin(
 export interface VerifiedParticipantTeam {
   id: string;
   team_code: string;
+  registration_number: string | null;
   team_name: string;
   leader_name: string;
   room_id: string | null;
   room_number: string | null;
   room_name: string | null;
   is_active: boolean;
+  registration_status: string;
   current_round_number: number;
+  authorized_round: number;
+  event_key_id: string;
   escape_started_at: string | null;
   escape_completed_at: string | null;
 }
@@ -156,18 +162,20 @@ export async function getAuthenticatedParticipant(): Promise<VerifiedParticipant
   const team = await dbQueryOne<{
     id: string;
     team_code: string;
+    registration_number: string | null;
     team_name: string;
     leader_name: string;
     room_id: string | null;
     room_number: string | null;
     room_name: string | null;
     is_active: boolean;
+    registration_status: string;
     current_round_number: number;
     escape_started_at: string | null;
     escape_completed_at: string | null;
   }>(
-    `SELECT t.id, t.team_code, t.team_name, t.leader_name, t.room_id,
-            r.room_number, r.name AS room_name, t.is_active,
+    `SELECT t.id, t.team_code, t.registration_number, t.team_name, t.leader_name, t.room_id,
+            r.room_number, r.name AS room_name, t.is_active, t.registration_status,
             t.current_round_number, t.escape_started_at, t.escape_completed_at
      FROM teams t
      LEFT JOIN rooms r ON r.id = t.room_id
@@ -175,6 +183,35 @@ export async function getAuthenticatedParticipant(): Promise<VerifiedParticipant
     [payload.sub]
   );
 
-  if (!team || !team.is_active) return null;
-  return team;
+  if (!team || !team.is_active || team.registration_status === "suspended") {
+    return null;
+  }
+
+  // Verify the authorized Event Key for this session is still active & unexpired
+  const authorizedRound = Number(payload.authorized_round || team.current_round_number || 1);
+  if (payload.event_key_id) {
+    const keyRow = await dbQueryOne<{
+      id: string;
+      is_active: boolean;
+      expires_at: string | null;
+      round_number: number;
+    }>(
+      `SELECT id, is_active, expires_at, round_number
+       FROM event_keys WHERE id = $1 AND team_id = $2`,
+      [payload.event_key_id, team.id]
+    );
+    if (
+      !keyRow ||
+      !keyRow.is_active ||
+      (keyRow.expires_at && new Date(keyRow.expires_at).getTime() <= Date.now())
+    ) {
+      return null;
+    }
+  }
+
+  return {
+    ...team,
+    authorized_round: authorizedRound,
+    event_key_id: payload.event_key_id || "",
+  };
 }

@@ -33,6 +33,7 @@ export interface Participant {
 export interface Team {
   id: string;
   team_code: string;
+  registration_number: string | null;
   team_name: string;
   leader_name: string;
   leader_email: string | null;
@@ -41,13 +42,48 @@ export interface Team {
   room_number?: string;
   room_name?: string;
   is_active: boolean;
+  registration_status: "registered" | "verified" | "suspended" | "checked_in";
   current_round_number: number;
+  last_login_at: string | null;
   escape_started_at: string | null;
   escape_completed_at: string | null;
   notes: string | null;
   created_at: string;
   updated_at: string;
   participants?: Participant[];
+  event_keys?: EventKey[];
+}
+
+export interface EventKey {
+  id: string;
+  key_code: string;
+  team_id: string;
+  team_code?: string;
+  team_name?: string;
+  round_id: string;
+  round_number: number;
+  round_title?: string;
+  is_active: boolean;
+  expires_at: string | null;
+  usage_count: number;
+  last_used_at: string | null;
+  last_used_by: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ActivityLog {
+  id: string;
+  team_id: string | null;
+  team_code: string | null;
+  team_name: string | null;
+  actor_type: "admin" | "participant" | "system";
+  actor_identity: string;
+  activity_type: string;
+  round_number: number | null;
+  status: string;
+  details: Record<string, unknown>;
+  created_at: string;
 }
 
 export interface RoundInstruction {
@@ -164,6 +200,7 @@ export interface RiddleStagePublic {
   progress_status: "locked" | "unlocked" | "awaiting_approval" | "completed";
   attempts: number;
   hint_used: boolean;
+  revealed_clue?: string | null;
   points_earned: number;
   unlocked_at: string | null;
   completed_at: string | null;

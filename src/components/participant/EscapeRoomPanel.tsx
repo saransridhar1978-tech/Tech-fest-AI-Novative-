@@ -13,20 +13,19 @@ import {
   ShieldCheck,
   AlertTriangle,
 } from "lucide-react";
-import { SyncedCountdown } from "@/components/SyncedCountdown";
+import { formatISTDateTime } from "@/lib/time";
 import type { RiddleStagePublic, Round } from "@/lib/types";
 
 export function EscapeRoomPanel({
   round,
   stages,
   escapeCompletedAt,
-  serverNow,
   onProgressUpdated,
 }: {
   round: Round;
   stages: RiddleStagePublic[];
   escapeCompletedAt: string | null;
-  serverNow: string;
+  serverNow?: string;
   onProgressUpdated: () => void;
 }) {
   const firstActiveIdx = stages.findIndex(
@@ -191,19 +190,70 @@ export function EscapeRoomPanel({
           </div>
         </div>
 
-        <div className="lg:col-span-5 glass-card rounded-3xl p-6">
-          <SyncedCountdown
-            timer={round.timer}
-            serverNow={serverNow}
-            size="lg"
-            label="Escape Room Countdown"
-            onZero={onProgressUpdated}
-          />
+        <div className="lg:col-span-5 glass-card rounded-3xl p-6 flex flex-col justify-between space-y-3">
+          <div className="flex items-center justify-between">
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-cyan-300">
+              <ShieldCheck className="h-4 w-4 text-purple-400" />
+              NEXUS Protocol Status
+            </span>
+            <span
+              className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase ${
+                round.timer?.status === "ended"
+                  ? "bg-rose-500/20 text-rose-300 border border-rose-500/30"
+                  : round.timer?.status === "paused"
+                  ? "bg-amber-500/20 text-amber-300 border border-amber-500/30"
+                  : "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"
+              }`}
+            >
+              {round.timer?.status === "ended"
+                ? "Lockdown Ended"
+                : round.timer?.status === "paused"
+                ? "Paused"
+                : "Protocol Active"}
+            </span>
+          </div>
+          <p className="text-xs text-slate-300 leading-relaxed">
+            {round.timer?.ends_at && round.timer.status === "running" ? (
+              <>
+                Escape Window Closes:{" "}
+                <strong className="text-white font-mono-tech">
+                  {formatISTDateTime(round.timer.ends_at)}
+                </strong>
+              </>
+            ) : (
+              "Solve all 4 connected security layers in sequence. Each cleared layer reveals a clue fragment for the Final AI Core."
+            )}
+          </p>
         </div>
       </div>
 
+      {/* Collected Clue Fragments Banner */}
+      {stages.some((s) => s.revealed_clue) && (
+        <div className="glass-card rounded-2xl border border-cyan-500/35 bg-cyan-950/20 p-4 space-y-2">
+          <p className="text-xs font-bold uppercase tracking-widest text-cyan-300">
+            Decrypted Security Clues (Required for Final AI Core)
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {stages
+              .filter((s) => s.revealed_clue)
+              .map((s) => (
+                <span
+                  key={s.id}
+                  className="rounded-xl border border-emerald-500/40 bg-emerald-950/40 px-3 py-1.5 text-xs font-mono-tech font-bold text-emerald-200"
+                >
+                  Gate {s.stage_order}: {s.revealed_clue}
+                </span>
+              ))}
+          </div>
+        </div>
+      )}
+
       {/* Animated Progress Path / Gate Nodes */}
-      <div className="grid gap-3 grid-cols-2 sm:grid-cols-3 lg:grid-cols-5">
+      <div
+        className={`grid gap-3 grid-cols-2 ${
+          stages.length <= 4 ? "sm:grid-cols-4" : "sm:grid-cols-3 lg:grid-cols-5"
+        }`}
+      >
         {stages.map((st, idx) => {
           const isSelected = idx === selectedIdx;
           const status = st.progress_status;
@@ -301,7 +351,7 @@ export function EscapeRoomPanel({
                 <p className="text-xs font-bold uppercase tracking-widest text-cyan-300">
                   Mission Challenge
                 </p>
-                <p className="text-base sm:text-lg font-medium text-white leading-relaxed">
+                <p className="whitespace-pre-line text-base sm:text-lg font-medium text-white leading-relaxed">
                   {currentStage.prompt}
                 </p>
               </div>
@@ -356,16 +406,21 @@ export function EscapeRoomPanel({
               )}
 
               {currentStage.progress_status === "completed" ? (
-                <div className="rounded-2xl border border-emerald-500/40 bg-emerald-950/30 p-5 flex items-center justify-between">
+                <div className="rounded-2xl border border-emerald-500/40 bg-emerald-950/30 p-5 flex flex-wrap items-center justify-between gap-3">
                   <div className="flex items-center gap-3">
                     <CheckCircle2 className="h-6 w-6 text-emerald-400" />
                     <div>
-                      <p className="font-bold text-white">Gate Decrypted!</p>
+                      <p className="font-bold text-white">Security Layer Cleared!</p>
                       <p className="text-xs text-emerald-200">
                         Earned {currentStage.points_earned} points
                       </p>
                     </div>
                   </div>
+                  {currentStage.revealed_clue && (
+                    <span className="rounded-xl border border-cyan-400/40 bg-cyan-950/50 px-3 py-1.5 font-mono-tech text-xs font-bold text-cyan-200">
+                      {currentStage.revealed_clue}
+                    </span>
+                  )}
                 </div>
               ) : currentStage.progress_status === "awaiting_approval" ? (
                 <div className="rounded-2xl border border-amber-400/50 bg-amber-950/30 p-5 flex items-center gap-3">

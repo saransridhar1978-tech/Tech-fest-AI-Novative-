@@ -7,13 +7,17 @@ export interface QueryResultRow {
   [key: string]: unknown;
 }
 
-interface DbAdapter {
-  kind: "pg" | "pglite";
+interface DbTx {
   query<T extends QueryResultRow = QueryResultRow>(
     sql: string,
     params?: unknown[]
   ): Promise<{ rows: T[]; rowCount: number }>;
   exec(sql: string): Promise<void>;
+}
+
+interface DbAdapter extends DbTx {
+  kind: "pg" | "pglite";
+  transaction<T>(fn: (tx: DbTx) => Promise<T>): Promise<T>;
 }
 
 declare global {
@@ -46,19 +50,26 @@ CREATE TABLE IF NOT EXISTS admin_users (
 CREATE TABLE IF NOT EXISTS teams (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   team_code VARCHAR(40) NOT NULL UNIQUE,
+  registration_number VARCHAR(60) UNIQUE,
   team_name VARCHAR(150) NOT NULL UNIQUE,
   leader_name VARCHAR(150) NOT NULL,
   leader_email VARCHAR(255),
   leader_phone VARCHAR(40),
   room_id UUID REFERENCES rooms(id) ON DELETE SET NULL,
   is_active BOOLEAN NOT NULL DEFAULT TRUE,
+  registration_status VARCHAR(30) NOT NULL DEFAULT 'registered' CHECK (registration_status IN ('registered', 'verified', 'suspended', 'checked_in')),
   current_round_number INTEGER NOT NULL DEFAULT 1,
+  last_login_at TIMESTAMPTZ,
   escape_started_at TIMESTAMPTZ,
   escape_completed_at TIMESTAMPTZ,
   notes TEXT,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+ALTER TABLE teams ADD COLUMN IF NOT EXISTS registration_number VARCHAR(60) UNIQUE;
+ALTER TABLE teams ADD COLUMN IF NOT EXISTS registration_status VARCHAR(30) NOT NULL DEFAULT 'registered';
+ALTER TABLE teams ADD COLUMN IF NOT EXISTS last_login_at TIMESTAMPTZ;
 
 CREATE TABLE IF NOT EXISTS participants (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -245,14 +256,65 @@ CREATE TABLE IF NOT EXISTS event_settings (
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
+CREATE TABLE IF NOT EXISTS event_keys (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  key_code VARCHAR(64) NOT NULL UNIQUE,
+  team_id UUID NOT NULL REFERENCES teams(id) ON DELETE CASCADE,
+  round_id UUID NOT NULL REFERENCES rounds(id) ON DELETE CASCADE,
+  round_number INTEGER NOT NULL CHECK (round_number BETWEEN 1 AND 4),
+  is_active BOOLEAN NOT NULL DEFAULT TRUE,
+  expires_at TIMESTAMPTZ,
+  usage_count INTEGER NOT NULL DEFAULT 0,
+  last_used_at TIMESTAMPTZ,
+  last_used_by VARCHAR(150),
+  created_by UUID REFERENCES admin_users(id) ON DELETE SET NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  UNIQUE (team_id, round_number)
+);
+
+CREATE TABLE IF NOT EXISTS team_round_access (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  team_id UUID NOT NULL REFERENCES teams(id) ON DELETE CASCADE,
+  round_number INTEGER NOT NULL CHECK (round_number BETWEEN 1 AND 4),
+  event_key_id UUID REFERENCES event_keys(id) ON DELETE SET NULL,
+  entered_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  completed_at TIMESTAMPTZ,
+  status VARCHAR(30) NOT NULL DEFAULT 'entered' CHECK (status IN ('entered', 'submitted', 'completed')),
+  UNIQUE (team_id, round_number)
+);
+
+CREATE TABLE IF NOT EXISTS activity_logs (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  team_id UUID REFERENCES teams(id) ON DELETE SET NULL,
+  team_code VARCHAR(40),
+  team_name VARCHAR(150),
+  actor_type VARCHAR(20) NOT NULL CHECK (actor_type IN ('admin', 'participant', 'system')),
+  actor_identity VARCHAR(255) NOT NULL,
+  activity_type VARCHAR(60) NOT NULL,
+  round_number INTEGER,
+  status VARCHAR(30) NOT NULL DEFAULT 'success',
+  details JSONB NOT NULL DEFAULT '{}'::jsonb,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
 CREATE INDEX IF NOT EXISTS idx_teams_room ON teams(room_id);
 CREATE INDEX IF NOT EXISTS idx_teams_code ON teams(team_code);
+CREATE INDEX IF NOT EXISTS idx_teams_name_lower ON teams(LOWER(TRIM(team_name)));
 CREATE INDEX IF NOT EXISTS idx_participants_team ON participants(team_id);
 CREATE INDEX IF NOT EXISTS idx_submissions_team_round ON submissions(team_id, round_id);
 CREATE INDEX IF NOT EXISTS idx_submissions_status ON submissions(status);
 CREATE INDEX IF NOT EXISTS idx_scores_team ON scores(team_id);
 CREATE INDEX IF NOT EXISTS idx_team_progress_team ON team_progress(team_id);
 CREATE INDEX IF NOT EXISTS idx_riddle_stages_order ON riddle_stages(stage_order);
+CREATE INDEX IF NOT EXISTS idx_event_keys_code_upper ON event_keys(UPPER(TRIM(key_code)));
+CREATE INDEX IF NOT EXISTS idx_event_keys_round_id ON event_keys(round_id);
+CREATE INDEX IF NOT EXISTS idx_event_keys_created_by ON event_keys(created_by);
+CREATE INDEX IF NOT EXISTS idx_team_round_access_event_key ON team_round_access(event_key_id);
+CREATE INDEX IF NOT EXISTS idx_activity_logs_created_at ON activity_logs(created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_activity_logs_team_id ON activity_logs(team_id);
+CREATE INDEX IF NOT EXISTS idx_activity_logs_type_created ON activity_logs(activity_type, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_activity_logs_round_num ON activity_logs(round_number);
 `;
 
 export interface SafeDbDiagnostics {
@@ -414,9 +476,9 @@ async function createAdapter(): Promise<DbAdapter> {
       user,
       password,
       database,
-      max: 5,
+      max: 15,
       idleTimeoutMillis: 20000,
-      connectionTimeoutMillis: 10000,
+      connectionTimeoutMillis: 15000,
       ssl: isLocalHost ? false : { rejectUnauthorized: false },
     });
 
@@ -431,6 +493,32 @@ async function createAdapter(): Promise<DbAdapter> {
       },
       async exec(sql: string) {
         await pool.query(sql);
+      },
+      async transaction<T>(fn: (tx: DbTx) => Promise<T>): Promise<T> {
+        const client = await pool.connect();
+        try {
+          await client.query("BEGIN");
+          const tx: DbTx = {
+            async query<R extends QueryResultRow = QueryResultRow>(
+              sql: string,
+              params: unknown[] = []
+            ) {
+              const res = await client.query<R>(sql, params);
+              return { rows: res.rows, rowCount: res.rowCount ?? res.rows.length };
+            },
+            async exec(sql: string) {
+              await client.query(sql);
+            },
+          };
+          const out = await fn(tx);
+          await client.query("COMMIT");
+          return out;
+        } catch (err) {
+          await client.query("ROLLBACK").catch(() => {});
+          throw err;
+        } finally {
+          client.release();
+        }
       },
     };
 
@@ -451,10 +539,13 @@ async function createAdapter(): Promise<DbAdapter> {
         async exec(sql: string) {
           await lockClient.query(sql);
         },
+        async transaction<T>(fn: (tx: DbTx) => Promise<T>): Promise<T> {
+          return fn(lockedAdapter);
+        },
       };
 
       const tableCheck = await lockedAdapter.query<{ tbl: string | null }>(
-        `SELECT to_regclass('public.event_settings')::text AS tbl`
+        `SELECT to_regclass('public.event_keys')::text AS tbl`
       );
       if (!tableCheck.rows[0]?.tbl) {
         await lockedAdapter.exec(SCHEMA_SQL);
@@ -496,6 +587,17 @@ async function createAdapter(): Promise<DbAdapter> {
     },
     async exec(sql: string) {
       await pglite.exec(sql);
+    },
+    async transaction<T>(fn: (tx: DbTx) => Promise<T>): Promise<T> {
+      await pglite.exec("BEGIN");
+      try {
+        const out = await fn(adapter);
+        await pglite.exec("COMMIT");
+        return out;
+      } catch (err) {
+        await pglite.exec("ROLLBACK").catch(() => {});
+        throw err;
+      }
     },
   };
 
@@ -543,4 +645,9 @@ export async function dbExecute(
   const db = await getDb();
   const res = await db.query(sql, params);
   return res.rowCount;
+}
+
+export async function dbTransaction<T>(fn: (tx: DbTx) => Promise<T>): Promise<T> {
+  const db = await getDb();
+  return db.transaction(fn);
 }

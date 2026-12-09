@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAuthenticatedAdmin } from "@/lib/auth";
 import { dbExecute, dbQueryOne } from "@/lib/db";
+import { logActivity } from "@/lib/activity";
 import { recalculateLeaderboard } from "@/lib/leaderboard";
 import { publishRealtimeEvent } from "@/lib/realtime";
 
@@ -63,6 +64,21 @@ export async function PATCH(req: NextRequest) {
         );
         await recalculateLeaderboard();
       }
+      const tRow = await dbQueryOne<{ team_code: string; team_name: string }>(
+        `SELECT team_code, team_name FROM teams WHERE id = $1`,
+        [body.team_id]
+      );
+      await logActivity({
+        team_id: body.team_id,
+        team_code: tRow?.team_code ?? null,
+        team_name: tRow?.team_name ?? null,
+        actor_type: "admin",
+        actor_identity: admin.email,
+        activity_type: "SCORE_UPDATED",
+        round_number: body.round_number,
+        status: "success",
+        details: { points: body.points },
+      });
     }
 
     // Mark winner / winner title

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAuthenticatedAdmin } from "@/lib/auth";
 import { dbExecute, dbQuery, dbQueryOne } from "@/lib/db";
+import { logActivity } from "@/lib/activity";
 import { recalculateLeaderboard } from "@/lib/leaderboard";
 import { publishRealtimeEvent } from "@/lib/realtime";
 
@@ -72,6 +73,14 @@ export async function POST(req: NextRequest) {
       }
       await syncRound4ScoreForTeam(teamId, admin.id);
       await recalculateLeaderboard();
+      await logActivity({
+        team_id: teamId,
+        actor_type: "admin",
+        actor_identity: admin.email,
+        activity_type: "ESCAPE_TEAM_RESET",
+        round_number: 4,
+        status: "info",
+      });
       publishRealtimeEvent("escape_progress_updated", { team_id: teamId });
       return NextResponse.json({ ok: true });
     }
@@ -152,6 +161,15 @@ export async function POST(req: NextRequest) {
 
       await syncRound4ScoreForTeam(teamId, admin.id);
       await recalculateLeaderboard();
+      await logActivity({
+        team_id: teamId,
+        actor_type: "admin",
+        actor_identity: admin.email,
+        activity_type: "ESCAPE_STAGE_APPROVED",
+        round_number: 4,
+        status: "approved",
+        details: { stage_id: stageId, earned },
+      });
       publishRealtimeEvent("escape_progress_updated", { team_id: teamId, stage_id: stageId });
       return NextResponse.json({ ok: true });
     }
