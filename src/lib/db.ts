@@ -522,42 +522,60 @@ async function createAdapter(): Promise<DbAdapter> {
       },
     };
 
-    const lockClient = await pool.connect();
+    let needsInit = false;
     try {
-      await lockClient.query("BEGIN");
-      await lockClient.query("SELECT pg_advisory_xact_lock(884422)");
+      const quickCheck = await adapter.query<{ ok: boolean }>(`
+        SELECT (
+          to_regclass('public.event_keys') IS NOT NULL
+          AND to_regclass('public.activity_logs') IS NOT NULL
+          AND EXISTS (SELECT 1 FROM event_settings WHERE id = 1)
+          AND (SELECT COUNT(*) FROM rounds) >= 4
+          AND (SELECT COUNT(*) FROM riddle_stages) >= 1
+        ) AS ok
+      `);
+      needsInit = !quickCheck.rows[0]?.ok;
+    } catch {
+      needsInit = true;
+    }
 
-      const lockedAdapter: DbAdapter = {
-        kind: "pg",
-        async query<T extends QueryResultRow = QueryResultRow>(
-          sql: string,
-          params: unknown[] = []
-        ) {
-          const res = await lockClient.query<T>(sql, params);
-          return { rows: res.rows, rowCount: res.rowCount ?? res.rows.length };
-        },
-        async exec(sql: string) {
-          await lockClient.query(sql);
-        },
-        async transaction<T>(fn: (tx: DbTx) => Promise<T>): Promise<T> {
-          return fn(lockedAdapter);
-        },
-      };
+    if (needsInit) {
+      const lockClient = await pool.connect();
+      try {
+        await lockClient.query("BEGIN");
+        await lockClient.query("SELECT pg_advisory_xact_lock(884422)");
 
-      const tableCheck = await lockedAdapter.query<{ tbl: string | null }>(
-        `SELECT to_regclass('public.event_keys')::text AS tbl`
-      );
-      if (!tableCheck.rows[0]?.tbl) {
-        await lockedAdapter.exec(SCHEMA_SQL);
+        const lockedAdapter: DbAdapter = {
+          kind: "pg",
+          async query<T extends QueryResultRow = QueryResultRow>(
+            sql: string,
+            params: unknown[] = []
+          ) {
+            const res = await lockClient.query<T>(sql, params);
+            return { rows: res.rows, rowCount: res.rowCount ?? res.rows.length };
+          },
+          async exec(sql: string) {
+            await lockClient.query(sql);
+          },
+          async transaction<T>(fn: (tx: DbTx) => Promise<T>): Promise<T> {
+            return fn(lockedAdapter);
+          },
+        };
+
+        const tableCheck = await lockedAdapter.query<{ tbl: string | null }>(
+          `SELECT to_regclass('public.event_keys')::text AS tbl`
+        );
+        if (!tableCheck.rows[0]?.tbl) {
+          await lockedAdapter.exec(SCHEMA_SQL);
+        }
+        const { ensureDatabaseSeeded } = await import("./seed");
+        await ensureDatabaseSeeded(lockedAdapter);
+        await lockClient.query("COMMIT");
+      } catch (err) {
+        await lockClient.query("ROLLBACK").catch(() => {});
+        throw err;
+      } finally {
+        lockClient.release();
       }
-      const { ensureDatabaseSeeded } = await import("./seed");
-      await ensureDatabaseSeeded(lockedAdapter);
-      await lockClient.query("COMMIT");
-    } catch (err) {
-      await lockClient.query("ROLLBACK").catch(() => {});
-      throw err;
-    } finally {
-      lockClient.release();
     }
     globalThis.__aiArenaDbAdapter = adapter;
     return adapter;

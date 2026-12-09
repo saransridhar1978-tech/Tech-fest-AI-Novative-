@@ -159,7 +159,7 @@ export async function getAuthenticatedParticipant(): Promise<VerifiedParticipant
   const payload = await verifySessionToken<ParticipantSessionPayload>(token);
   if (!payload || payload.kind !== "participant" || !payload.sub) return null;
 
-  const team = await dbQueryOne<{
+  const row = await dbQueryOne<{
     id: string;
     team_code: string;
     registration_number: string | null;
@@ -173,45 +173,50 @@ export async function getAuthenticatedParticipant(): Promise<VerifiedParticipant
     current_round_number: number;
     escape_started_at: string | null;
     escape_completed_at: string | null;
+    ek_id: string | null;
+    ek_active: boolean | null;
+    ek_expires_at: string | null;
   }>(
     `SELECT t.id, t.team_code, t.registration_number, t.team_name, t.leader_name, t.room_id,
             r.room_number, r.name AS room_name, t.is_active, t.registration_status,
-            t.current_round_number, t.escape_started_at, t.escape_completed_at
+            t.current_round_number, t.escape_started_at, t.escape_completed_at,
+            ek.id AS ek_id, ek.is_active AS ek_active, ek.expires_at::text AS ek_expires_at
      FROM teams t
      LEFT JOIN rooms r ON r.id = t.room_id
+     LEFT JOIN event_keys ek ON ek.id = $2 AND ek.team_id = t.id
      WHERE t.id = $1`,
-    [payload.sub]
+    [payload.sub, payload.event_key_id || null]
   );
 
-  if (!team || !team.is_active || team.registration_status === "suspended") {
+  if (!row || !row.is_active || row.registration_status === "suspended") {
     return null;
   }
 
-  // Verify the authorized Event Key for this session is still active & unexpired
-  const authorizedRound = Number(payload.authorized_round || team.current_round_number || 1);
   if (payload.event_key_id) {
-    const keyRow = await dbQueryOne<{
-      id: string;
-      is_active: boolean;
-      expires_at: string | null;
-      round_number: number;
-    }>(
-      `SELECT id, is_active, expires_at, round_number
-       FROM event_keys WHERE id = $1 AND team_id = $2`,
-      [payload.event_key_id, team.id]
-    );
     if (
-      !keyRow ||
-      !keyRow.is_active ||
-      (keyRow.expires_at && new Date(keyRow.expires_at).getTime() <= Date.now())
+      !row.ek_id ||
+      !row.ek_active ||
+      (row.ek_expires_at && new Date(row.ek_expires_at).getTime() <= Date.now())
     ) {
       return null;
     }
   }
 
   return {
-    ...team,
-    authorized_round: authorizedRound,
+    id: row.id,
+    team_code: row.team_code,
+    registration_number: row.registration_number,
+    team_name: row.team_name,
+    leader_name: row.leader_name,
+    room_id: row.room_id,
+    room_number: row.room_number,
+    room_name: row.room_name,
+    is_active: row.is_active,
+    registration_status: row.registration_status,
+    current_round_number: row.current_round_number,
+    authorized_round: Number(payload.authorized_round || row.current_round_number || 1),
     event_key_id: payload.event_key_id || "",
+    escape_started_at: row.escape_started_at,
+    escape_completed_at: row.escape_completed_at,
   };
 }

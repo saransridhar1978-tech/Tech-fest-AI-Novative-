@@ -2,12 +2,17 @@ import { dbExecute, dbQuery } from "./db";
 import { publishRealtimeEvent } from "./realtime";
 
 export async function recalculateLeaderboard(): Promise<void> {
-  // Ensure every team has a leaderboard row
-  await dbExecute(
-    `INSERT INTO leaderboards (team_id)
-     SELECT id FROM teams
-     ON CONFLICT (team_id) DO NOTHING`
-  );
+  // Ensure every existing team has a leaderboard row without failing on concurrent team deletes
+  try {
+    await dbExecute(
+      `INSERT INTO leaderboards (team_id)
+       SELECT id FROM teams
+       ON CONFLICT (team_id) DO NOTHING`
+    );
+  } catch (err) {
+    const code = (err as { code?: string })?.code;
+    if (code !== "23503") throw err;
+  }
 
   const teams = await dbQuery<{
     id: string;
