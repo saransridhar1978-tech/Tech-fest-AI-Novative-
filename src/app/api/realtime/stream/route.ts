@@ -42,18 +42,41 @@ export async function GET() {
   let cleanup: (() => void) | null = null;
   let heartbeat: ReturnType<typeof setInterval> | null = null;
   let dbPoller: ReturnType<typeof setInterval> | null = null;
+  let gracefulCloseTimer: ReturnType<typeof setTimeout> | null = null;
+  let closed = false;
+
+  const stopTimers = () => {
+    if (heartbeat) clearInterval(heartbeat);
+    if (dbPoller) clearInterval(dbPoller);
+    if (gracefulCloseTimer) clearTimeout(gracefulCloseTimer);
+    if (cleanup) cleanup();
+    heartbeat = null;
+    dbPoller = null;
+    gracefulCloseTimer = null;
+    cleanup = null;
+  };
 
   const stream = new ReadableStream({
     async start(controller) {
       const send = (data: unknown) => {
+        if (closed) return;
         try {
           controller.enqueue(
             encoder.encode(`data: ${JSON.stringify(data)}\n\n`)
           );
         } catch {
-          // Stream closed
+          closed = true;
+          stopTimers();
         }
       };
+
+      // Instruct EventSource clients to reconnect after 1s when stream rotates
+      try {
+        controller.enqueue(encoder.encode("retry: 1000\n\n"));
+      } catch {
+        closed = true;
+        return;
+      }
 
       send({
         type: "connected",
@@ -68,6 +91,7 @@ export async function GET() {
       // Cross-isolate PostgreSQL change detection for Vercel Serverless
       let prev = await fetchDbFingerprint();
       dbPoller = setInterval(async () => {
+        if (closed) return;
         const next = await fetchDbFingerprint();
         if (!next || !prev) {
           prev = next;
@@ -114,11 +138,21 @@ export async function GET() {
           timestamp: new Date().toISOString(),
         });
       }, 15000);
+
+      // Rotate stream gracefully at 50s before Vercel's 60s serverless function timeout
+      gracefulCloseTimer = setTimeout(() => {
+        closed = true;
+        stopTimers();
+        try {
+          controller.close();
+        } catch {
+          // already closed
+        }
+      }, 50000);
     },
     cancel() {
-      if (heartbeat) clearInterval(heartbeat);
-      if (dbPoller) clearInterval(dbPoller);
-      if (cleanup) cleanup();
+      closed = true;
+      stopTimers();
     },
   });
 
