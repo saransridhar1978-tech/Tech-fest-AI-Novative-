@@ -40,6 +40,150 @@ async function syncExpiredTimers() {
   }
 }
 
+type PortalDbBundle = {
+  participants: Array<{
+    id: string;
+    full_name: string;
+    email: string | null;
+    department: string | null;
+    is_leader: boolean;
+  }>;
+  settings: {
+    event_name: string;
+    tagline: string;
+    results_published: boolean;
+    winners_announced: boolean;
+    announcement_message: string | null;
+    current_active_round: number | null;
+  } | null;
+  rounds: Array<{
+    id: string;
+    round_number: number;
+    slug: string;
+    title: string;
+    subtitle: string | null;
+    theme: string | null;
+    topic: string | null;
+    description: string | null;
+    is_enabled: boolean;
+    is_active: boolean;
+    submissions_open: boolean;
+    allow_resubmission: boolean;
+    duration_seconds: number;
+    max_file_size_mb: number;
+    allowed_formats: string[];
+    video_duration_limit_sec: number | null;
+    max_score: number;
+  }>;
+  instructions: Array<{
+    id: string;
+    round_id: string;
+    step_order: number;
+    title: string;
+    content: string;
+  }>;
+  active_assets: Array<{
+    id: string;
+    round_id: string;
+    title: string;
+    caption: string | null;
+    asset_type: string;
+    storage_path: string;
+    mime_type: string;
+    file_size: number;
+    is_active: boolean;
+    created_at: string;
+  }>;
+  timers: Array<{
+    id: string;
+    round_id: string;
+    round_number: number;
+    status: "idle" | "running" | "paused" | "ended";
+    duration_seconds: number;
+    remaining_seconds: number;
+    started_at: string | null;
+    paused_at: string | null;
+    ends_at: string | null;
+    buzzer_triggered_at: string | null;
+    buzzer_count: number;
+    auto_buzzer: boolean;
+    buzzer_message: string | null;
+    updated_at: string;
+  }>;
+  raw_submissions: Array<{
+    id: string;
+    team_id: string;
+    round_id: string;
+    round_number: number;
+    round_title: string;
+    title: string | null;
+    prompt_text: string | null;
+    explanation: string | null;
+    file_path: string;
+    file_name: string;
+    mime_type: string;
+    file_size: number;
+    status: string;
+    evaluator_comment: string | null;
+    score: string;
+    marks_released: boolean;
+    allow_resubmit_override: boolean;
+    submitted_at: string;
+    evaluated_at: string | null;
+  }>;
+  stages: Array<{
+    id: string;
+    stage_order: number;
+    title: string;
+    activity_type: string;
+    description: string;
+    points: number;
+    time_limit_seconds: number;
+    is_locked_by_admin: boolean;
+    is_enabled: boolean;
+    requires_admin_approval: boolean;
+    prompt: string;
+    options: string[];
+    hint_enabled: boolean;
+    hint_penalty: number;
+    hint_text: string | null;
+    explanation: string | null;
+  }>;
+  progress_rows: Array<{
+    stage_id: string;
+    status: "locked" | "unlocked" | "awaiting_approval" | "completed";
+    attempts: number;
+    hint_used: boolean;
+    points_earned: number;
+    unlocked_at: string | null;
+    completed_at: string | null;
+  }>;
+  released_scores: Array<{
+    round_id: string;
+    round_number: number;
+    round_title: string;
+    points: number;
+    max_points: number;
+    remarks: string | null;
+  }>;
+  active_key_info: {
+    id: string;
+    key_code: string;
+    round_number: number;
+    is_active: boolean;
+    expires_at: string | null;
+    usage_count: number;
+    last_used_at: string | null;
+  } | null;
+  round_access: Array<{
+    round_number: number;
+    entered_at: string;
+    completed_at: string | null;
+    status: string;
+  }>;
+  leaderboard: unknown[];
+};
+
 export async function GET() {
   const team = await getAuthenticatedParticipant();
   if (!team) {
@@ -49,199 +193,129 @@ export async function GET() {
   try {
     await syncExpiredTimers();
 
-    const [
-      participants,
-      settings,
-      rounds,
-      instructions,
-      activeAssets,
-      timers,
-      rawSubmissions,
-      stages,
-      progressRows,
-      releasedScores,
-      activeKeyInfo,
-      roundAccess,
-    ] = await Promise.all([
-      dbQuery(
-        `SELECT id, full_name, email, department, is_leader
-         FROM participants WHERE team_id = $1 ORDER BY is_leader DESC, created_at ASC`,
-        [team.id]
-      ),
-      dbQueryOne<{
-        event_name: string;
-        tagline: string;
-        results_published: boolean;
-        winners_announced: boolean;
-        announcement_message: string | null;
-        current_active_round: number | null;
-      }>(
-        `SELECT event_name, tagline, results_published, winners_announced,
-                announcement_message, current_active_round
-         FROM event_settings WHERE id = 1`
-      ),
-      dbQuery<{
-        id: string;
-        round_number: number;
-        slug: string;
-        title: string;
-        subtitle: string | null;
-        theme: string | null;
-        topic: string | null;
-        description: string | null;
-        is_enabled: boolean;
-        is_active: boolean;
-        submissions_open: boolean;
-        allow_resubmission: boolean;
-        duration_seconds: number;
-        max_file_size_mb: number;
-        allowed_formats: string[];
-        video_duration_limit_sec: number | null;
-        max_score: number;
-      }>(`SELECT * FROM rounds ORDER BY round_number ASC`),
-      dbQuery<{
-        id: string;
-        round_id: string;
-        step_order: number;
-        title: string;
-        content: string;
-      }>(`SELECT * FROM round_instructions ORDER BY step_order ASC`),
-      dbQuery<{
-        id: string;
-        round_id: string;
-        title: string;
-        caption: string | null;
-        asset_type: string;
-        storage_path: string;
-        mime_type: string;
-        file_size: number;
-        is_active: boolean;
-        created_at: string;
-      }>(
-        `SELECT id, round_id, title, caption, asset_type, storage_path, mime_type, file_size, is_active, created_at
-         FROM reference_images WHERE is_active = TRUE ORDER BY created_at DESC`
-      ),
-      dbQuery<{
-        id: string;
-        round_id: string;
-        round_number: number;
-        status: "idle" | "running" | "paused" | "ended";
-        duration_seconds: number;
-        remaining_seconds: number;
-        started_at: string | null;
-        paused_at: string | null;
-        ends_at: string | null;
-        buzzer_triggered_at: string | null;
-        buzzer_count: number;
-        auto_buzzer: boolean;
-        buzzer_message: string | null;
-        updated_at: string;
-      }>(
-        `SELECT t.*, r.round_number FROM timers t JOIN rounds r ON r.id = t.round_id`
-      ),
-      dbQuery<{
-        id: string;
-        team_id: string;
-        round_id: string;
-        round_number: number;
-        round_title: string;
-        title: string | null;
-        prompt_text: string | null;
-        explanation: string | null;
-        file_path: string;
-        file_name: string;
-        mime_type: string;
-        file_size: number;
-        status: string;
-        evaluator_comment: string | null;
-        score: string;
-        marks_released: boolean;
-        allow_resubmit_override: boolean;
-        submitted_at: string;
-        evaluated_at: string | null;
-      }>(
-        `SELECT s.*, r.round_number, r.title AS round_title
-         FROM submissions s
-         JOIN rounds r ON r.id = s.round_id
-         WHERE s.team_id = $1
-         ORDER BY s.submitted_at DESC`,
-        [team.id]
-      ),
-      dbQuery<{
-        id: string;
-        stage_order: number;
-        title: string;
-        activity_type: string;
-        description: string;
-        points: number;
-        time_limit_seconds: number;
-        is_locked_by_admin: boolean;
-        is_enabled: boolean;
-        requires_admin_approval: boolean;
-        prompt: string;
-        options: string[];
-        hint_enabled: boolean;
-        hint_penalty: number;
-        hint_text: string | null;
-        explanation: string | null;
-      }>(
-        `SELECT rs.*, rd.prompt, rd.options, rd.hint_enabled, rd.hint_penalty, rd.hint_text, rd.explanation
-         FROM riddle_stages rs
-         LEFT JOIN riddles rd ON rd.stage_id = rs.id
-         WHERE rs.is_enabled = TRUE
-         ORDER BY rs.stage_order ASC`
-      ),
-      dbQuery<{
-        stage_id: string;
-        status: "locked" | "unlocked" | "awaiting_approval" | "completed";
-        attempts: number;
-        hint_used: boolean;
-        points_earned: number;
-        unlocked_at: string | null;
-        completed_at: string | null;
-      }>(
-        `SELECT stage_id, status, attempts, hint_used, points_earned, unlocked_at, completed_at
-         FROM team_progress WHERE team_id = $1`,
-        [team.id]
-      ),
-      dbQuery(
-        `SELECT sc.round_id, r.round_number, r.title AS round_title,
-                sc.points, sc.max_points, sc.remarks
-         FROM scores sc
-         JOIN rounds r ON r.id = sc.round_id
-         WHERE sc.team_id = $1 AND sc.is_released = TRUE
-         ORDER BY r.round_number ASC`,
-        [team.id]
-      ),
-      dbQueryOne<{
-        id: string;
-        key_code: string;
-        round_number: number;
-        is_active: boolean;
-        expires_at: string | null;
-        usage_count: number;
-        last_used_at: string | null;
-      }>(
-        `SELECT id, key_code, round_number, is_active, expires_at, usage_count, last_used_at
-         FROM event_keys
-         WHERE team_id = $1 AND round_number = $2`,
-        [team.id, team.authorized_round]
-      ),
-      dbQuery(
-        `SELECT round_number, entered_at, completed_at, status
-         FROM team_round_access WHERE team_id = $1 ORDER BY round_number ASC`,
-        [team.id]
-      ),
-    ]);
+    // Single-connection batched SQL query preventing EMAXCONN pool exhaustion at 100+ concurrent users
+    const bundle = await dbQueryOne<PortalDbBundle>(
+      `SELECT
+        COALESCE((
+          SELECT json_agg(row_to_json(p))
+          FROM (
+            SELECT id, full_name, email, department, is_leader
+            FROM participants WHERE team_id = $1
+            ORDER BY is_leader DESC, created_at ASC
+          ) p
+        ), '[]'::json) AS participants,
+        (
+          SELECT row_to_json(s)
+          FROM (
+            SELECT event_name, tagline, results_published, winners_announced,
+                   announcement_message, current_active_round
+            FROM event_settings WHERE id = 1
+          ) s
+        ) AS settings,
+        COALESCE((
+          SELECT json_agg(row_to_json(r))
+          FROM (SELECT * FROM rounds ORDER BY round_number ASC) r
+        ), '[]'::json) AS rounds,
+        COALESCE((
+          SELECT json_agg(row_to_json(ri))
+          FROM (SELECT * FROM round_instructions ORDER BY step_order ASC) ri
+        ), '[]'::json) AS instructions,
+        COALESCE((
+          SELECT json_agg(row_to_json(a))
+          FROM (
+            SELECT id, round_id, title, caption, asset_type, storage_path, mime_type, file_size, is_active, created_at
+            FROM reference_images WHERE is_active = TRUE ORDER BY created_at DESC
+          ) a
+        ), '[]'::json) AS active_assets,
+        COALESCE((
+          SELECT json_agg(row_to_json(tm))
+          FROM (
+            SELECT t.*, r.round_number FROM timers t JOIN rounds r ON r.id = t.round_id
+          ) tm
+        ), '[]'::json) AS timers,
+        COALESCE((
+          SELECT json_agg(row_to_json(sub))
+          FROM (
+            SELECT s.*, r.round_number, r.title AS round_title
+            FROM submissions s
+            JOIN rounds r ON r.id = s.round_id
+            WHERE s.team_id = $1
+            ORDER BY s.submitted_at DESC
+          ) sub
+        ), '[]'::json) AS raw_submissions,
+        COALESCE((
+          SELECT json_agg(row_to_json(st))
+          FROM (
+            SELECT rs.*, rd.prompt, rd.options, rd.hint_enabled, rd.hint_penalty, rd.hint_text, rd.explanation
+            FROM riddle_stages rs
+            LEFT JOIN riddles rd ON rd.stage_id = rs.id
+            WHERE rs.is_enabled = TRUE
+            ORDER BY rs.stage_order ASC
+          ) st
+        ), '[]'::json) AS stages,
+        COALESCE((
+          SELECT json_agg(row_to_json(tp))
+          FROM (
+            SELECT stage_id, status, attempts, hint_used, points_earned, unlocked_at, completed_at
+            FROM team_progress WHERE team_id = $1
+          ) tp
+        ), '[]'::json) AS progress_rows,
+        COALESCE((
+          SELECT json_agg(row_to_json(sc))
+          FROM (
+            SELECT sc.round_id, r.round_number, r.title AS round_title,
+                   sc.points, sc.max_points, sc.remarks
+            FROM scores sc
+            JOIN rounds r ON r.id = sc.round_id
+            WHERE sc.team_id = $1 AND sc.is_released = TRUE
+            ORDER BY r.round_number ASC
+          ) sc
+        ), '[]'::json) AS released_scores,
+        (
+          SELECT row_to_json(ek)
+          FROM (
+            SELECT id, key_code, round_number, is_active, expires_at, usage_count, last_used_at
+            FROM event_keys
+            WHERE team_id = $1 AND round_number = $2
+            LIMIT 1
+          ) ek
+        ) AS active_key_info,
+        COALESCE((
+          SELECT json_agg(row_to_json(tra))
+          FROM (
+            SELECT round_number, entered_at, completed_at, status
+            FROM team_round_access WHERE team_id = $1 ORDER BY round_number ASC
+          ) tra
+        ), '[]'::json) AS round_access,
+        CASE
+          WHEN COALESCE((SELECT results_published FROM event_settings WHERE id = 1), FALSE) THEN
+            COALESCE((
+              SELECT json_agg(row_to_json(lb))
+              FROM (
+                SELECT l.*, t.team_code, t.team_name, t.leader_name, rm.room_number
+                FROM leaderboards l
+                JOIN teams t ON t.id = l.team_id
+                LEFT JOIN rooms rm ON rm.id = t.room_id
+                ORDER BY l.rank_position ASC NULLS LAST, l.total_score DESC
+              ) lb
+            ), '[]'::json)
+          ELSE '[]'::json
+        END AS leaderboard`,
+      [team.id, team.authorized_round]
+    );
 
-    const timerMap = new Map(timers.map((t) => [t.round_id, computeLiveTimer(t)]));
-    const submissions = rawSubmissions.map((s) => ({
+    if (!bundle) {
+      return NextResponse.json({ error: "Failed to load portal data" }, { status: 500 });
+    }
+
+    const timerMap = new Map(bundle.timers.map((t) => [t.round_id, computeLiveTimer(t)]));
+    const submissions = bundle.raw_submissions.map((s) => ({
       ...s,
       score: s.marks_released ? Number(s.score) : null,
     }));
-    const progressMap = new Map(progressRows.map((p) => [p.stage_id, p]));
+    const progressMap = new Map(bundle.progress_rows.map((p) => [p.stage_id, p]));
 
-    const escapeStages = stages.map((st, idx) => {
+    const escapeStages = bundle.stages.map((st, idx) => {
       const prog = progressMap.get(st.id);
       const rawStatus =
         prog?.status ?? (idx === 0 ? "unlocked" : "locked");
@@ -276,47 +350,35 @@ export async function GET() {
       };
     });
 
-    let leaderboard: unknown[] = [];
-    if (settings?.results_published) {
-      leaderboard = await dbQuery(
-        `SELECT l.*, t.team_code, t.team_name, t.leader_name, rm.room_number
-         FROM leaderboards l
-         JOIN teams t ON t.id = l.team_id
-         LEFT JOIN rooms rm ON rm.id = t.room_id
-         ORDER BY l.rank_position ASC NULLS LAST, l.total_score DESC`
-      );
-    }
-
-    const activeRound = rounds.find((r) => r.is_active) ?? null;
+    const activeRound = bundle.rounds.find((r) => r.is_active) ?? null;
     const requiresNewRoundKey = Boolean(
       activeRound && team.authorized_round !== activeRound.round_number
     );
 
     return NextResponse.json({
-      team: { ...team, participants },
+      team: { ...team, participants: bundle.participants },
       authorized_round: team.authorized_round,
       requires_new_round_key: requiresNewRoundKey,
       active_round_number: activeRound?.round_number ?? null,
       active_round_title: activeRound?.title ?? null,
-      current_key_status: activeKeyInfo
+      current_key_status: bundle.active_key_info
         ? {
-            round_number: activeKeyInfo.round_number,
-            key_masked: `${activeKeyInfo.key_code.slice(0, 8)}****`,
-            is_active: activeKeyInfo.is_active,
-            expires_at: activeKeyInfo.expires_at,
-            usage_count: activeKeyInfo.usage_count,
-            last_used_at: activeKeyInfo.last_used_at,
+            round_number: bundle.active_key_info.round_number,
+            key_masked: `${bundle.active_key_info.key_code.slice(0, 8)}****`,
+            is_active: bundle.active_key_info.is_active,
+            expires_at: bundle.active_key_info.expires_at,
+            usage_count: bundle.active_key_info.usage_count,
+            last_used_at: bundle.active_key_info.last_used_at,
           }
         : null,
-      team_round_access: roundAccess,
-      settings,
-      // Expose round availability + deadline + buzzer alerts ONLY; never expose participant countdown duration controls
-      rounds: rounds.map((r) => {
+      team_round_access: bundle.round_access,
+      settings: bundle.settings,
+      rounds: bundle.rounds.map((r) => {
         const t = timerMap.get(r.id);
         return {
           ...r,
-          instructions: instructions.filter((i) => i.round_id === r.id),
-          reference_assets: activeAssets.filter((a) => a.round_id === r.id),
+          instructions: bundle.instructions.filter((i) => i.round_id === r.id),
+          reference_assets: bundle.active_assets.filter((a) => a.round_id === r.id),
           timer: t
             ? {
                 id: t.id,
@@ -336,8 +398,8 @@ export async function GET() {
       }),
       submissions,
       escape_stages: escapeStages,
-      released_scores: releasedScores,
-      leaderboard,
+      released_scores: bundle.released_scores,
+      leaderboard: bundle.leaderboard,
       server_now: new Date().toISOString(),
     });
   } catch (error) {

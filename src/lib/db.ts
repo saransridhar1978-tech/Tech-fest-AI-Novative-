@@ -470,15 +470,17 @@ async function createAdapter(): Promise<DbAdapter> {
     const isLocalHost = host === "localhost" || host === "127.0.0.1";
 
     const { Pool } = await import("pg");
+    const isServerless = process.env.VERCEL === "1";
     const pool: PgPoolType = new Pool({
       host,
       port,
       user,
       password,
       database,
-      max: 15,
-      idleTimeoutMillis: 20000,
+      max: isServerless ? 3 : 10,
+      idleTimeoutMillis: isServerless ? 5000 : 20000,
       connectionTimeoutMillis: 15000,
+      allowExitOnIdle: isServerless,
       ssl: isLocalHost ? false : { rejectUnauthorized: false },
     });
 
