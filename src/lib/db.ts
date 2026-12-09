@@ -434,15 +434,41 @@ async function createAdapter(): Promise<DbAdapter> {
       },
     };
 
-    const tableCheck = await adapter.query<{ tbl: string | null }>(
-      `SELECT to_regclass('public.event_settings')::text AS tbl`
-    );
-    if (!tableCheck.rows[0]?.tbl) {
-      await adapter.exec(SCHEMA_SQL);
+    const lockClient = await pool.connect();
+    try {
+      await lockClient.query("BEGIN");
+      await lockClient.query("SELECT pg_advisory_xact_lock(884422)");
+
+      const lockedAdapter: DbAdapter = {
+        kind: "pg",
+        async query<T extends QueryResultRow = QueryResultRow>(
+          sql: string,
+          params: unknown[] = []
+        ) {
+          const res = await lockClient.query<T>(sql, params);
+          return { rows: res.rows, rowCount: res.rowCount ?? res.rows.length };
+        },
+        async exec(sql: string) {
+          await lockClient.query(sql);
+        },
+      };
+
+      const tableCheck = await lockedAdapter.query<{ tbl: string | null }>(
+        `SELECT to_regclass('public.event_settings')::text AS tbl`
+      );
+      if (!tableCheck.rows[0]?.tbl) {
+        await lockedAdapter.exec(SCHEMA_SQL);
+      }
+      const { ensureDatabaseSeeded } = await import("./seed");
+      await ensureDatabaseSeeded(lockedAdapter);
+      await lockClient.query("COMMIT");
+    } catch (err) {
+      await lockClient.query("ROLLBACK").catch(() => {});
+      throw err;
+    } finally {
+      lockClient.release();
     }
     globalThis.__aiArenaDbAdapter = adapter;
-    const { ensureDatabaseSeeded } = await import("./seed");
-    await ensureDatabaseSeeded(adapter);
     return adapter;
   }
 
