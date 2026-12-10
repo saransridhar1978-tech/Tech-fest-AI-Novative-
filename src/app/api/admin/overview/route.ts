@@ -66,7 +66,10 @@ export async function GET() {
       created_at: string;
       updated_at: string;
     }>(
-      `SELECT t.*, rm.room_number, rm.name AS room_name
+      `SELECT t.id, t.team_code, t.registration_number, t.team_name, t.leader_name,
+              t.leader_email, t.leader_phone, t.room_id, t.is_active, t.registration_status,
+              t.current_round_number, t.last_login_at, t.escape_started_at, t.escape_completed_at,
+              t.notes, t.created_at, t.updated_at, rm.room_number, rm.name AS room_name
        FROM teams t
        LEFT JOIN rooms rm ON rm.id = t.room_id
        ORDER BY t.created_at ASC`
@@ -220,6 +223,21 @@ export async function GET() {
       `SELECT * FROM activity_logs ORDER BY created_at DESC LIMIT 60`
     );
 
+    const roomAccessRecords = await dbQuery(
+      `SELECT rar.*, t.team_name, t.team_code
+       FROM room_access_records rar
+       JOIN teams t ON t.id = rar.team_id
+       ORDER BY rar.verified_at DESC LIMIT 100`
+    );
+
+    const adminInvites =
+      admin.role === "super_admin"
+        ? await dbQuery(
+            `SELECT id, invite_code, role, is_active, expires_at, used_by, used_at, created_at
+             FROM admin_invites ORDER BY created_at DESC LIMIT 30`
+          )
+        : [];
+
     const activeTimer = activeRound ? timerMap.get(activeRound.id) : null;
     const completedRoundsCount = timers.filter((t) => t.status === "ended").length;
     const eventStatus =
@@ -255,6 +273,8 @@ export async function GET() {
       participants,
       event_keys: eventKeys,
       activity_logs: activityLogs,
+      room_access_records: roomAccessRecords,
+      admin_invites: adminInvites,
       rounds: rounds.map((r) => ({
         ...r,
         instructions: instructions.filter((i) => i.round_id === r.id),

@@ -6,6 +6,30 @@ export interface Room {
   name: string;
   building: string;
   capacity: number;
+  assigned_round_number: number;
+  is_active: boolean;
+  created_at: string;
+}
+
+export interface RoomAccessRecord {
+  id: string;
+  team_id: string;
+  team_name?: string;
+  team_code?: string;
+  room_id: string;
+  room_number: string;
+  round_number: number;
+  verified_at: string;
+}
+
+export interface AdminInvite {
+  id: string;
+  invite_code: string;
+  role: AdminRole;
+  is_active: boolean;
+  expires_at: string | null;
+  used_by: string | null;
+  used_at: string | null;
   created_at: string;
 }
 

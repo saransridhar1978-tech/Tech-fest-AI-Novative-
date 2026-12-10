@@ -37,9 +37,12 @@ export async function POST(req: NextRequest) {
         { status: 403 }
       );
     }
-    if (!round4.is_active || team.authorized_round !== 4) {
+    if (
+      team.authorized_round !== 4 ||
+      (!round4.is_active && !team.room_verified)
+    ) {
       return NextResponse.json(
-        { error: "Enter a valid Round 4 Event Key to access THE LAST HUMAN PROTOCOL." },
+        { error: "Enter a valid Round 4 Room ID or Event Key to access THE LAST HUMAN PROTOCOL." },
         { status: 403 }
       );
     }

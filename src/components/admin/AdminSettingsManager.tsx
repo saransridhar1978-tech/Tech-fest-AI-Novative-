@@ -1,18 +1,20 @@
 "use client";
 
 import { useState } from "react";
-import { Save, UserPlus, Shield } from "lucide-react";
-import type { AdminUser, EventSettings, Room } from "@/lib/types";
+import { Save, UserPlus, Shield, KeyRound, Copy, Check, Trash2 } from "lucide-react";
+import type { AdminInvite, AdminUser, EventSettings, Room } from "@/lib/types";
 
 export function AdminSettingsManager({
   settings,
   adminUsers,
+  adminInvites = [],
   currentAdminRole,
   rooms,
   onUpdated,
 }: {
   settings: EventSettings;
   adminUsers: (AdminUser & { assigned_room_number?: string | null })[];
+  adminInvites?: AdminInvite[];
   currentAdminRole: string;
   rooms: Room[];
   onUpdated: () => void;
@@ -29,6 +31,22 @@ export function AdminSettingsManager({
   const [newRole, setNewRole] = useState<"admin" | "evaluator">("evaluator");
   const [newRoomId, setNewRoomId] = useState("");
   const [userError, setUserError] = useState<string | null>(null);
+  const [inviteRole, setInviteRole] = useState<"admin" | "evaluator">("admin");
+  const [copiedInvite, setCopiedInvite] = useState<string | null>(null);
+
+  const createInvite = async () => {
+    const res = await fetch("/api/admin/invites", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ role: inviteRole, expires_hours: 48 }),
+    });
+    if (res.ok) onUpdated();
+  };
+
+  const revokeInvite = async (id: string) => {
+    await fetch(`/api/admin/invites?id=${id}`, { method: "DELETE" });
+    onUpdated();
+  };
 
   const saveSettings = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -251,6 +269,86 @@ export function AdminSettingsManager({
                   </span>
                 </div>
               ))}
+            </div>
+
+            {/* Invitation Codes for Secure Admin Registration */}
+            <div className="pt-4 border-t border-slate-800 space-y-2.5">
+              <div className="flex items-center justify-between">
+                <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-cyan-300">
+                  <KeyRound className="h-3.5 w-3.5" />
+                  Admin Invitation Codes
+                </span>
+                <div className="flex items-center gap-1.5">
+                  <select
+                    value={inviteRole}
+                    onChange={(e) => setInviteRole(e.target.value as "admin" | "evaluator")}
+                    className="rounded-lg border border-slate-700 bg-slate-950 px-2 py-1 text-[11px] text-white"
+                  >
+                    <option value="admin">Admin</option>
+                    <option value="evaluator">Evaluator</option>
+                  </select>
+                  <button
+                    type="button"
+                    onClick={createInvite}
+                    className="rounded-lg bg-cyan-600 px-2.5 py-1 text-[11px] font-bold text-white hover:bg-cyan-500"
+                  >
+                    + Issue Code
+                  </button>
+                </div>
+              </div>
+
+              {adminInvites.length === 0 ? (
+                <p className="text-[11px] text-slate-500">
+                  No invite codes issued yet. Public Admin registration stays blocked without an invite code.
+                </p>
+              ) : (
+                <div className="space-y-1.5 max-h-40 overflow-y-auto">
+                  {adminInvites.map((inv) => (
+                    <div
+                      key={inv.id}
+                      className="flex items-center justify-between rounded-xl border border-slate-800 bg-slate-950/70 px-3 py-1.5 text-[11px]"
+                    >
+                      <div className="flex items-center gap-2">
+                        <span className="font-mono-tech font-bold text-cyan-200">
+                          {inv.invite_code}
+                        </span>
+                        <span className="uppercase text-[10px] text-purple-300">
+                          {inv.role}
+                        </span>
+                        <span className={inv.used_by ? "text-slate-500" : "text-emerald-300"}>
+                          {inv.used_by ? "Used" : "Ready"}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-1">
+                        {!inv.used_by && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              navigator.clipboard.writeText(inv.invite_code).catch(() => {});
+                              setCopiedInvite(inv.id);
+                              setTimeout(() => setCopiedInvite(null), 1500);
+                            }}
+                            className="p-1 text-slate-400 hover:text-white"
+                          >
+                            {copiedInvite === inv.id ? (
+                              <Check className="h-3 w-3 text-emerald-400" />
+                            ) : (
+                              <Copy className="h-3 w-3" />
+                            )}
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => revokeInvite(inv.id)}
+                          className="p-1 text-rose-400 hover:text-rose-300"
+                        >
+                          <Trash2 className="h-3 w-3" />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           </>
         )}

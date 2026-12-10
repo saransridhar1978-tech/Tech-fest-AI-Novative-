@@ -107,10 +107,13 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    if (!round.is_active || team.authorized_round !== roundNumber) {
+    if (
+      team.authorized_round !== roundNumber ||
+      (!round.is_active && !team.room_verified)
+    ) {
       return NextResponse.json(
         {
-          error: `Your session is not authorized with a Round ${roundNumber} Event Key or Round ${roundNumber} is not active.`,
+          error: `Your session is not authorized for Round ${roundNumber}. Verify the Round ${roundNumber} Room ID or Event Key.`,
         },
         { status: 403 }
       );

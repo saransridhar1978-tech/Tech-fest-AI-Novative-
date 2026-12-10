@@ -185,9 +185,19 @@ type PortalDbBundle = {
 };
 
 export async function GET() {
-  const team = await getAuthenticatedParticipant();
+  const team = await getAuthenticatedParticipant({ allowUnverifiedRoom: true });
   if (!team) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+  if (!team.room_verified) {
+    return NextResponse.json(
+      {
+        error: "Room ID verification required.",
+        requires_room_verification: true,
+        redirect: "/room-entry",
+      },
+      { status: 403 }
+    );
   }
 
   try {
@@ -352,7 +362,10 @@ export async function GET() {
 
     const activeRound = bundle.rounds.find((r) => r.is_active) ?? null;
     const requiresNewRoundKey = Boolean(
-      activeRound && team.authorized_round !== activeRound.round_number
+      !team.room_active &&
+        team.event_key_id &&
+        activeRound &&
+        team.authorized_round !== activeRound.round_number
     );
 
     return NextResponse.json({

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import {
   Sparkles,
   Film,
@@ -97,7 +98,16 @@ export default function ParticipantPortalPage() {
   const loadData = useCallback(async () => {
     try {
       const res = await fetch("/api/participant/portal", { cache: "no-store" });
-      if (res.status === 401 || res.status === 403) {
+      if (res.status === 401) {
+        router.push("/");
+        return;
+      }
+      if (res.status === 403) {
+        const j = await res.json().catch(() => ({}));
+        if (j?.requires_room_verification) {
+          router.push("/room-entry");
+          return;
+        }
         router.push("/");
         return;
       }
@@ -230,15 +240,19 @@ export default function ParticipantPortalPage() {
         <h2 className="text-xl font-bold text-white">
           Round {roundNumber}: {title}
         </h2>
-        {data.active_round_number === roundNumber ? (
-          <p className="text-xs sm:text-sm text-cyan-200">
-            Round {roundNumber} is now active! Enter your Round {roundNumber} Event Key issued by the Arena Admin to unlock access.
-          </p>
-        ) : (
-          <p className="text-xs sm:text-sm text-slate-400">
-            This round requires a valid Round {roundNumber} Event Key when Round {roundNumber} is active. Previous round keys cannot authorize other rounds.
-          </p>
-        )}
+        <p className="text-xs sm:text-sm text-slate-400">
+          This round requires verifying a Round {roundNumber} Room ID (or Event Key) issued by the Arena Admin.
+        </p>
+
+        <div className="pt-1">
+          <Link
+            href="/room-entry"
+            className="inline-flex items-center gap-2 rounded-xl border border-cyan-500/40 bg-cyan-500/15 px-4 py-2 text-xs font-bold text-cyan-200 hover:bg-cyan-500/25"
+          >
+            <DoorOpen className="h-4 w-4" />
+            Enter Room ID for Round {roundNumber}
+          </Link>
+        </div>
       </div>
 
       {data.active_round_number === roundNumber && (
@@ -301,6 +315,12 @@ export default function ParticipantPortalPage() {
               buzzerSignal={buzzerSignal}
               buzzerMessage={latestBuzzerMsg}
             />
+            <Link
+              href="/room-entry"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-cyan-500/35 bg-cyan-950/40 px-3 py-1.5 text-xs font-semibold text-cyan-200 hover:bg-cyan-900/50"
+            >
+              <DoorOpen className="h-3.5 w-3.5" /> Switch Room
+            </Link>
             <button
               type="button"
               onClick={handleLogout}

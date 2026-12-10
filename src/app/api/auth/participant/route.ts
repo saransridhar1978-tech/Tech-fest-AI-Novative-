@@ -348,7 +348,7 @@ export async function POST(req: NextRequest) {
 }
 
 export async function GET() {
-  const team = await getAuthenticatedParticipant();
+  const team = await getAuthenticatedParticipant({ allowUnverifiedRoom: true });
   if (!team) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }

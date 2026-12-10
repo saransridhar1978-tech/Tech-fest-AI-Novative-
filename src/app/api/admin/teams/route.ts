@@ -103,7 +103,7 @@ export async function POST(req: NextRequest) {
           team_code, registration_number, team_name, leader_name,
           leader_email, leader_phone, room_id, is_active, registration_status
         ) VALUES ($1, $2, $3, $4, $5, $6, $7, TRUE, $8)
-        RETURNING *`,
+        RETURNING id, team_code, registration_number, team_name, leader_name, leader_email, leader_phone, room_id, is_active, registration_status, current_round_number, created_at, updated_at`,
         [
           teamCode,
           regNo,

@@ -28,11 +28,18 @@ export function AdminTeamsManager({
   mode?: "teams" | "rooms" | "both";
   onUpdated: () => void;
 }) {
-  // Room creation state
+  // Room creation & editing state
   const [roomNumber, setRoomNumber] = useState("");
   const [roomName, setRoomName] = useState("");
   const [roomBuilding, setRoomBuilding] = useState("AI Innovation Block");
   const [roomCapacity, setRoomCapacity] = useState("30");
+  const [roomAssignedRound, setRoomAssignedRound] = useState("1");
+
+  const [editingRoomId, setEditingRoomId] = useState<string | null>(null);
+  const [editRmNumber, setEditRmNumber] = useState("");
+  const [editRmName, setEditRmName] = useState("");
+  const [editRmRound, setEditRmRound] = useState("1");
+  const [editRmCap, setEditRmCap] = useState("30");
 
   // Team registration state
   const [teamName, setTeamName] = useState("");
@@ -69,6 +76,8 @@ export function AdminTeamsManager({
         name: roomName,
         building: roomBuilding,
         capacity: Number(roomCapacity || 30),
+        assigned_round_number: Number(roomAssignedRound || 1),
+        is_active: true,
       }),
     });
     if (res.ok) {
@@ -79,6 +88,38 @@ export function AdminTeamsManager({
       const j = await res.json();
       setError(j.error || "Could not create room");
     }
+  };
+
+  const toggleRoomActive = async (rm: Room) => {
+    setError(null);
+    const res = await fetch("/api/admin/rooms", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id: rm.id, is_active: !rm.is_active }),
+    });
+    if (res.ok) onUpdated();
+  };
+
+  const saveRoomEdit = async (rmId: string) => {
+    setError(null);
+    const res = await fetch("/api/admin/rooms", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        id: rmId,
+        room_number: editRmNumber,
+        name: editRmName,
+        assigned_round_number: Number(editRmRound || 1),
+        capacity: Number(editRmCap || 30),
+      }),
+    });
+    if (!res.ok) {
+      const j = await res.json();
+      setError(j.error || "Could not update Room ID");
+      return;
+    }
+    setEditingRoomId(null);
+    onUpdated();
   };
 
   const deleteRoom = async (id: string) => {
@@ -223,13 +264,13 @@ export function AdminTeamsManager({
             </span>
           </div>
 
-          <form onSubmit={createRoom} className="grid gap-2.5 sm:grid-cols-4">
+          <form onSubmit={createRoom} className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-5">
             <input
               type="text"
               required
               value={roomNumber}
               onChange={(e) => setRoomNumber(e.target.value)}
-              placeholder="Room # (LAB-103)"
+              placeholder="Room ID (e.g. R1-LAB1)"
               className="rounded-xl border border-slate-700 bg-slate-950/80 px-3 py-2 text-xs font-mono-tech uppercase text-white"
             />
             <input
@@ -240,6 +281,17 @@ export function AdminTeamsManager({
               placeholder="Room / Lab Name"
               className="rounded-xl border border-slate-700 bg-slate-950/80 px-3 py-2 text-xs text-white"
             />
+            <select
+              value={roomAssignedRound}
+              onChange={(e) => setRoomAssignedRound(e.target.value)}
+              className="rounded-xl border border-slate-700 bg-slate-950/80 px-3 py-2 text-xs text-white"
+            >
+              {[1, 2, 3, 4].map((rn) => (
+                <option key={rn} value={String(rn)}>
+                  Assigned to Round {rn}
+                </option>
+              ))}
+            </select>
             <input
               type="text"
               value={roomBuilding}
@@ -261,7 +313,7 @@ export function AdminTeamsManager({
                 type="submit"
                 className="flex-1 rounded-xl bg-purple-600 px-3 py-2 text-xs font-bold text-white hover:bg-purple-500"
               >
-                Add Room
+                Create Room ID
               </button>
             </div>
           </form>
@@ -270,36 +322,142 @@ export function AdminTeamsManager({
             {rooms.map((rm) => {
               const used = rm.team_count ?? 0;
               const full = used >= rm.capacity;
+              const isEdit = editingRoomId === rm.id;
               return (
                 <div
                   key={rm.id}
-                  className={`rounded-2xl border p-4 space-y-2 ${
-                    full
+                  className={`rounded-2xl border p-4 space-y-2.5 ${
+                    !rm.is_active
+                      ? "border-rose-500/35 bg-rose-950/15 opacity-80"
+                      : full
                       ? "border-amber-500/40 bg-amber-950/20"
                       : "border-slate-800 bg-slate-950/60"
                   }`}
                 >
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <span className="font-mono-tech font-bold text-cyan-300">
-                        {rm.room_number}
-                      </span>{" "}
-                      <span className="text-xs font-semibold text-white">{rm.name}</span>
+                  {isEdit ? (
+                    <div className="space-y-2">
+                      <input
+                        value={editRmNumber}
+                        onChange={(e) => setEditRmNumber(e.target.value)}
+                        className="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1 text-xs font-mono-tech uppercase text-white"
+                        placeholder="Room ID"
+                      />
+                      <input
+                        value={editRmName}
+                        onChange={(e) => setEditRmName(e.target.value)}
+                        className="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1 text-xs text-white"
+                        placeholder="Room Name"
+                      />
+                      <div className="flex gap-2">
+                        <select
+                          value={editRmRound}
+                          onChange={(e) => setEditRmRound(e.target.value)}
+                          className="flex-1 rounded-lg border border-slate-700 bg-slate-900 px-2 py-1 text-xs text-white"
+                        >
+                          {[1, 2, 3, 4].map((rn) => (
+                            <option key={rn} value={String(rn)}>
+                              Round {rn}
+                            </option>
+                          ))}
+                        </select>
+                        <input
+                          type="number"
+                          min={1}
+                          value={editRmCap}
+                          onChange={(e) => setEditRmCap(e.target.value)}
+                          className="w-16 rounded-lg border border-slate-700 bg-slate-900 px-2 py-1 text-xs text-white"
+                        />
+                      </div>
+                      <div className="flex justify-end gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => saveRoomEdit(rm.id)}
+                          className="rounded-lg bg-emerald-600 px-2.5 py-1 text-xs font-bold text-white"
+                        >
+                          Save
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setEditingRoomId(null)}
+                          className="rounded-lg bg-slate-700 px-2.5 py-1 text-xs text-white"
+                        >
+                          Cancel
+                        </button>
+                      </div>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => deleteRoom(rm.id)}
-                      className="text-rose-400 hover:text-rose-300 p-1"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </button>
-                  </div>
-                  <div className="flex items-center justify-between text-xs text-slate-300">
-                    <span>{rm.building}</span>
-                    <span className={`font-mono-tech font-bold ${full ? "text-amber-300" : "text-emerald-300"}`}>
-                      {used} / {rm.capacity} teams
-                    </span>
-                  </div>
+                  ) : (
+                    <>
+                      <div className="flex items-start justify-between gap-2">
+                        <div>
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            <span className="font-mono-tech font-bold text-cyan-300">
+                              {rm.room_number}
+                            </span>
+                            <span className="rounded-full border border-purple-500/35 bg-purple-500/15 px-2 py-0.5 text-[10px] font-bold text-purple-200">
+                              Round {rm.assigned_round_number ?? 1}
+                            </span>
+                            <span
+                              className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${
+                                rm.is_active
+                                  ? "bg-emerald-500/15 text-emerald-300"
+                                  : "bg-rose-500/20 text-rose-300"
+                              }`}
+                            >
+                              {rm.is_active ? "Active" : "Inactive"}
+                            </span>
+                          </div>
+                          <span className="mt-1 block text-xs font-semibold text-white">
+                            {rm.name}
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-1">
+                          <button
+                            type="button"
+                            onClick={() => toggleRoomActive(rm)}
+                            title={rm.is_active ? "Deactivate Room ID" : "Activate Room ID"}
+                            className={`rounded-lg border p-1 ${
+                              rm.is_active
+                                ? "border-emerald-500/30 text-emerald-300"
+                                : "border-rose-500/30 text-rose-300"
+                            }`}
+                          >
+                            <Power className="h-3.5 w-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setEditingRoomId(rm.id);
+                              setEditRmNumber(rm.room_number);
+                              setEditRmName(rm.name);
+                              setEditRmRound(String(rm.assigned_round_number ?? 1));
+                              setEditRmCap(String(rm.capacity ?? 30));
+                            }}
+                            title="Change Room ID / Round"
+                            className="rounded-lg border border-slate-700 p-1 text-slate-300 hover:border-cyan-400"
+                          >
+                            <Edit3 className="h-3.5 w-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => deleteRoom(rm.id)}
+                            className="text-rose-400 hover:text-rose-300 p-1"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                      </div>
+                      <div className="flex items-center justify-between text-xs text-slate-300">
+                        <span>{rm.building}</span>
+                        <span
+                          className={`font-mono-tech font-bold ${
+                            full ? "text-amber-300" : "text-emerald-300"
+                          }`}
+                        >
+                          {used} / {rm.capacity} teams
+                        </span>
+                      </div>
+                    </>
+                  )}
                 </div>
               );
             })}
@@ -504,7 +662,10 @@ export function AdminTeamsManager({
                             ) : (
                               <>
                                 <span className="font-semibold text-white block">{t.team_name}</span>
-                                <span className="text-slate-400">{t.leader_name}</span>
+                                <span className="text-slate-400 block">{t.leader_name}</span>
+                                {t.leader_email && (
+                                  <span className="text-[10px] text-cyan-300/90 block">{t.leader_email}</span>
+                                )}
                               </>
                             )}
                           </td>

@@ -32,8 +32,15 @@ CREATE TABLE IF NOT EXISTS rooms (
   name VARCHAR(120) NOT NULL,
   building VARCHAR(120) DEFAULT 'AI Innovation Block',
   capacity INTEGER NOT NULL DEFAULT 30,
+  assigned_round_number INTEGER NOT NULL DEFAULT 1 CHECK (assigned_round_number BETWEEN 1 AND 4),
+  is_active BOOLEAN NOT NULL DEFAULT TRUE,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+ALTER TABLE rooms ADD COLUMN IF NOT EXISTS assigned_round_number INTEGER NOT NULL DEFAULT 1;
+ALTER TABLE rooms ADD COLUMN IF NOT EXISTS is_active BOOLEAN NOT NULL DEFAULT TRUE;
+ALTER TABLE rooms ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW();
 
 CREATE TABLE IF NOT EXISTS admin_users (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -55,6 +62,7 @@ CREATE TABLE IF NOT EXISTS teams (
   leader_name VARCHAR(150) NOT NULL,
   leader_email VARCHAR(255),
   leader_phone VARCHAR(40),
+  password_hash TEXT,
   room_id UUID REFERENCES rooms(id) ON DELETE SET NULL,
   is_active BOOLEAN NOT NULL DEFAULT TRUE,
   registration_status VARCHAR(30) NOT NULL DEFAULT 'registered' CHECK (registration_status IN ('registered', 'verified', 'suspended', 'checked_in')),
@@ -70,6 +78,7 @@ CREATE TABLE IF NOT EXISTS teams (
 ALTER TABLE teams ADD COLUMN IF NOT EXISTS registration_number VARCHAR(60) UNIQUE;
 ALTER TABLE teams ADD COLUMN IF NOT EXISTS registration_status VARCHAR(30) NOT NULL DEFAULT 'registered';
 ALTER TABLE teams ADD COLUMN IF NOT EXISTS last_login_at TIMESTAMPTZ;
+ALTER TABLE teams ADD COLUMN IF NOT EXISTS password_hash TEXT;
 
 CREATE TABLE IF NOT EXISTS participants (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -297,6 +306,38 @@ CREATE TABLE IF NOT EXISTS activity_logs (
   details JSONB NOT NULL DEFAULT '{}'::jsonb,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+CREATE TABLE IF NOT EXISTS room_access_records (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  team_id UUID NOT NULL REFERENCES teams(id) ON DELETE CASCADE,
+  room_id UUID NOT NULL REFERENCES rooms(id) ON DELETE CASCADE,
+  room_number VARCHAR(50) NOT NULL,
+  round_number INTEGER NOT NULL CHECK (round_number BETWEEN 1 AND 4),
+  verified_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  UNIQUE (team_id, room_id, round_number)
+);
+
+CREATE TABLE IF NOT EXISTS admin_invites (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  invite_code VARCHAR(64) NOT NULL UNIQUE,
+  role VARCHAR(30) NOT NULL DEFAULT 'admin' CHECK (role IN ('super_admin', 'admin', 'evaluator')),
+  is_active BOOLEAN NOT NULL DEFAULT TRUE,
+  expires_at TIMESTAMPTZ,
+  used_by UUID REFERENCES admin_users(id) ON DELETE SET NULL,
+  used_at TIMESTAMPTZ,
+  created_by UUID REFERENCES admin_users(id) ON DELETE SET NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_teams_leader_email_unique
+  ON teams (LOWER(TRIM(leader_email)))
+  WHERE leader_email IS NOT NULL AND TRIM(leader_email) <> '';
+CREATE INDEX IF NOT EXISTS idx_rooms_number_upper ON rooms(UPPER(TRIM(room_number)));
+CREATE INDEX IF NOT EXISTS idx_room_access_team ON room_access_records(team_id);
+CREATE INDEX IF NOT EXISTS idx_room_access_room ON room_access_records(room_id);
+CREATE INDEX IF NOT EXISTS idx_admin_invites_code_upper ON admin_invites(UPPER(TRIM(invite_code)));
+CREATE INDEX IF NOT EXISTS idx_admin_invites_created_by ON admin_invites(created_by);
+CREATE INDEX IF NOT EXISTS idx_admin_invites_used_by ON admin_invites(used_by);
 
 CREATE INDEX IF NOT EXISTS idx_teams_room ON teams(room_id);
 CREATE INDEX IF NOT EXISTS idx_teams_code ON teams(team_code);
@@ -530,6 +571,8 @@ async function createAdapter(): Promise<DbAdapter> {
         SELECT (
           to_regclass('public.event_keys') IS NOT NULL
           AND to_regclass('public.activity_logs') IS NOT NULL
+          AND to_regclass('public.room_access_records') IS NOT NULL
+          AND to_regclass('public.admin_invites') IS NOT NULL
           AND EXISTS (SELECT 1 FROM event_settings WHERE id = 1)
           AND (SELECT COUNT(*) FROM rounds) >= 4
           AND (SELECT COUNT(*) FROM riddle_stages) >= 1
