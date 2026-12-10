@@ -6,8 +6,7 @@ import {
   LayoutDashboard,
   Users,
   UserCheck,
-  DoorOpen,
-  KeyRound,
+  LayoutGrid,
   Layers,
   FileCheck2,
   Clock,
@@ -31,7 +30,7 @@ import { AdminBuzzerControl } from "@/components/admin/AdminBuzzerControl";
 import { AdminRoundManager } from "@/components/admin/AdminRoundManager";
 import { AdminTeamsManager } from "@/components/admin/AdminTeamsManager";
 import { AdminParticipantsManager } from "@/components/admin/AdminParticipantsManager";
-import { AdminEventKeysManager } from "@/components/admin/AdminEventKeysManager";
+import { AdminPortalControl } from "@/components/admin/AdminPortalControl";
 import { AdminSubmissionsManager } from "@/components/admin/AdminSubmissionsManager";
 import { AdminScoringManager } from "@/components/admin/AdminScoringManager";
 import { AdminEscapeManager } from "@/components/admin/AdminEscapeManager";
@@ -56,8 +55,7 @@ type AdminTab =
   | "overview"
   | "teams"
   | "participants"
-  | "rooms"
-  | "event_keys"
+  | "portal_control"
   | "rounds"
   | "submissions"
   | "timer"
@@ -115,7 +113,6 @@ export default function AdminDashboardPage() {
   const [data, setData] = useState<AdminOverviewData | null>(null);
   const [activeTab, setActiveTab] = useState<AdminTab>("overview");
   const [loading, setLoading] = useState(true);
-  const [roomFilter, setRoomFilter] = useState<string>("all");
 
   const loadData = useCallback(async () => {
     try {
@@ -188,10 +185,9 @@ export default function AdminDashboardPage() {
     badge?: number;
   }> = [
     { id: "overview", label: "Overview Dashboard", icon: LayoutDashboard },
-    { id: "teams", label: "Team Management", icon: Users },
-    { id: "participants", label: "Participant Management", icon: UserCheck },
-    { id: "rooms", label: "Room Allocation", icon: DoorOpen },
-    { id: "event_keys", label: "Event Key Management", icon: KeyRound },
+    { id: "teams", label: "Participant Teams", icon: Users },
+    { id: "participants", label: "Team Members", icon: UserCheck },
+    { id: "portal_control", label: "Participant Portal", icon: LayoutGrid },
     { id: "rounds", label: "Round Management", icon: Layers },
     {
       id: "submissions",
@@ -205,17 +201,15 @@ export default function AdminDashboardPage() {
     { id: "leaderboard", label: "Leaderboard", icon: Trophy },
     {
       id: "escape",
-      label: "Escape Room",
+      label: "Escape Room & Q&A",
       icon: LockKeyhole,
       badge: pendingApprovalsCount || undefined,
     },
-    { id: "activity", label: "Daily Activity Records", icon: ClipboardList },
-    { id: "settings", label: "Event Settings", icon: Settings },
+    { id: "activity", label: "Activity Records", icon: ClipboardList },
+    { id: "settings", label: "Admin & Settings", icon: Settings },
   ];
 
-  const monitoredTeams = data.teams.filter((t) =>
-    roomFilter === "all" ? true : t.room_number === roomFilter
-  );
+  const monitoredTeams = data.teams;
 
   return (
     <div className="relative min-h-screen overflow-x-hidden">
@@ -375,18 +369,6 @@ export default function AdminDashboardPage() {
                       Live Arena Monitoring
                     </h3>
                   </div>
-                  <select
-                    value={roomFilter}
-                    onChange={(e) => setRoomFilter(e.target.value)}
-                    className="rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs text-white"
-                  >
-                    <option value="all">All Rooms</option>
-                    {data.rooms.map((rm) => (
-                      <option key={rm.id} value={rm.room_number}>
-                        {rm.room_number}
-                      </option>
-                    ))}
-                  </select>
                 </div>
 
                 <div className="overflow-x-auto">
@@ -394,9 +376,8 @@ export default function AdminDashboardPage() {
                     <thead>
                       <tr className="border-b border-slate-800 bg-slate-950/60 text-xs uppercase tracking-wider text-slate-400">
                         <th className="px-4 py-3">Team</th>
-                        <th className="px-4 py-3">Reg No</th>
-                        <th className="px-4 py-3">Room</th>
-                        <th className="px-4 py-3">Round</th>
+                        <th className="px-4 py-3">Email</th>
+                        <th className="px-4 py-3">Reg ID</th>
                         <th className="px-4 py-3">Timer Remaining</th>
                         <th className="px-4 py-3">Submission Status</th>
                         <th className="px-4 py-3">Status</th>
@@ -405,8 +386,8 @@ export default function AdminDashboardPage() {
                     <tbody className="divide-y divide-slate-800/70">
                       {monitoredTeams.length === 0 ? (
                         <tr>
-                          <td colSpan={7} className="px-4 py-8 text-center text-xs text-slate-400">
-                            No teams registered yet. Add teams in Team Management.
+                          <td colSpan={6} className="px-4 py-8 text-center text-xs text-slate-400">
+                            No teams registered yet. Add teams in Participant Teams.
                           </td>
                         </tr>
                       ) : (
@@ -432,14 +413,11 @@ export default function AdminDashboardPage() {
                                   {t.leader_name}
                                 </div>
                               </td>
+                              <td className="px-4 py-3 text-xs text-cyan-300">
+                                {t.leader_email || "—"}
+                              </td>
                               <td className="px-4 py-3 font-mono-tech text-xs text-cyan-300">
                                 {t.registration_number || t.team_code}
-                              </td>
-                              <td className="px-4 py-3 font-mono-tech text-xs text-slate-200">
-                                {t.room_number || "TBA"}
-                              </td>
-                              <td className="px-4 py-3 text-xs text-purple-200">
-                                R{t.current_round_number}
                               </td>
                               <td className="px-4 py-3 font-mono-tech text-xs text-cyan-200">
                                 {activeRound?.timer
@@ -506,19 +484,9 @@ export default function AdminDashboardPage() {
             />
           )}
 
-          {activeTab === "rooms" && (
-            <AdminTeamsManager
-              teams={data.teams}
-              rooms={data.rooms}
-              mode="rooms"
-              onUpdated={loadData}
-            />
-          )}
-
-          {activeTab === "event_keys" && (
-            <AdminEventKeysManager
-              eventKeys={data.event_keys}
-              teams={data.teams}
+          {activeTab === "portal_control" && (
+            <AdminPortalControl
+              settings={data.settings}
               rounds={data.rounds}
               onUpdated={loadData}
             />

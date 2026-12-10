@@ -160,6 +160,7 @@ export interface VerifiedParticipantTeam {
 export async function getAuthenticatedParticipant(opts?: {
   allowUnverifiedRoom?: boolean;
 }): Promise<VerifiedParticipantTeam | null> {
+  void opts;
   const cookieStore = await cookies();
   const token = cookieStore.get(PARTICIPANT_COOKIE_NAME)?.value;
   if (!token) return null;
@@ -177,60 +178,25 @@ export async function getAuthenticatedParticipant(opts?: {
     room_id: string | null;
     room_number: string | null;
     room_name: string | null;
-    room_is_active: boolean | null;
-    room_round_number: number | null;
     is_active: boolean;
     registration_status: string;
     current_round_number: number;
     escape_started_at: string | null;
     escape_completed_at: string | null;
-    ek_id: string | null;
-    ek_active: boolean | null;
-    ek_expires_at: string | null;
   }>(
     `SELECT t.id, t.team_code, t.registration_number, t.team_name, t.leader_name, t.leader_email, t.room_id,
-            r.room_number, r.name AS room_name, r.is_active AS room_is_active,
-            r.assigned_round_number AS room_round_number,
+            r.room_number, r.name AS room_name,
             t.is_active, t.registration_status,
-            t.current_round_number, t.escape_started_at, t.escape_completed_at,
-            ek.id AS ek_id, ek.is_active AS ek_active, ek.expires_at::text AS ek_expires_at
+            t.current_round_number, t.escape_started_at, t.escape_completed_at
      FROM teams t
      LEFT JOIN rooms r ON r.id = t.room_id
-     LEFT JOIN event_keys ek ON ek.id = $2 AND ek.team_id = t.id
      WHERE t.id = $1`,
-    [payload.sub, payload.event_key_id || null]
+    [payload.sub]
   );
 
   if (!row || !row.is_active || row.registration_status === "suspended") {
     return null;
   }
-
-  if (payload.event_key_id) {
-    if (
-      !row.ek_id ||
-      !row.ek_active ||
-      (row.ek_expires_at && new Date(row.ek_expires_at).getTime() <= Date.now())
-    ) {
-      return null;
-    }
-  }
-
-  const hasValidRoom = Boolean(
-    payload.room_verified &&
-      row.room_id &&
-      row.room_is_active &&
-      (!payload.verified_room_id || payload.verified_room_id === row.room_id)
-  );
-  const hasLegacyKeySession = Boolean(payload.event_key_id && payload.authorized_round);
-  const isVerifiedForPortal = hasValidRoom || hasLegacyKeySession;
-
-  if (!opts?.allowUnverifiedRoom && !isVerifiedForPortal) {
-    return null;
-  }
-
-  const effectiveRound = hasValidRoom
-    ? Number(row.room_round_number || payload.authorized_round || row.current_round_number || 1)
-    : Number(payload.authorized_round || 0);
 
   return {
     id: row.id,
@@ -242,13 +208,13 @@ export async function getAuthenticatedParticipant(opts?: {
     room_id: row.room_id,
     room_number: row.room_number,
     room_name: row.room_name,
-    room_verified: isVerifiedForPortal,
-    room_active: Boolean(row.room_is_active),
+    room_verified: true,
+    room_active: true,
     is_active: row.is_active,
     registration_status: row.registration_status,
     current_round_number: row.current_round_number,
-    authorized_round: effectiveRound,
-    event_key_id: payload.event_key_id || "",
+    authorized_round: Number(row.current_round_number || 1),
+    event_key_id: "",
     escape_started_at: row.escape_started_at,
     escape_completed_at: row.escape_completed_at,
   };

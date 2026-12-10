@@ -100,6 +100,38 @@ export function AdminSettingsManager({
     }
   };
 
+  const toggleAdminActive = async (au: AdminUser) => {
+    setUserError(null);
+    setUserSuccess(null);
+    const res = await fetch("/api/admin/settings", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ admin_id: au.id, is_active: !au.is_active }),
+    });
+    const j = await res.json();
+    if (!res.ok) {
+      setUserError(j.error || "Could not update administrator status.");
+      return;
+    }
+    setUserSuccess(`Updated ${au.email} status.`);
+    onUpdated();
+  };
+
+  const deleteAdminUser = async (au: AdminUser) => {
+    setUserError(null);
+    setUserSuccess(null);
+    const res = await fetch(`/api/admin/settings?adminId=${au.id}`, {
+      method: "DELETE",
+    });
+    const j = await res.json();
+    if (!res.ok) {
+      setUserError(j.error || "Could not delete administrator account.");
+      return;
+    }
+    setUserSuccess(`Removed administrator ${au.email}.`);
+    onUpdated();
+  };
+
   return (
     <div className="grid gap-6 lg:grid-cols-12">
       <form
@@ -291,15 +323,35 @@ export function AdminSettingsManager({
               {adminUsers.map((au) => (
                 <div
                   key={au.id}
-                  className="flex items-center justify-between rounded-xl border border-slate-800 bg-slate-950/60 px-3 py-2 text-xs"
+                  className="flex items-center justify-between gap-2 rounded-xl border border-slate-800 bg-slate-950/60 px-3 py-2 text-xs"
                 >
-                  <div>
-                    <p className="font-semibold text-white">{au.name}</p>
-                    <p className="text-[11px] text-slate-400">{au.email}</p>
+                  <div className="min-w-0">
+                    <p className="font-semibold text-white truncate">{au.name}</p>
+                    <p className="text-[11px] text-slate-400 truncate">{au.email}</p>
                   </div>
-                  <span className="rounded-full bg-purple-500/20 px-2.5 py-0.5 text-[10px] font-bold uppercase text-purple-200">
-                    {au.role}
-                  </span>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <span className="rounded-full bg-purple-500/20 px-2.5 py-0.5 text-[10px] font-bold uppercase text-purple-200">
+                      {au.role}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => toggleAdminActive(au)}
+                      className={`rounded-lg px-2 py-0.5 text-[10px] font-bold border ${
+                        au.is_active
+                          ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-300"
+                          : "border-rose-500/40 bg-rose-500/15 text-rose-300"
+                      }`}
+                    >
+                      {au.is_active ? "Active" : "Disabled"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => deleteAdminUser(au)}
+                      className="rounded-lg border border-rose-500/30 px-2 py-0.5 text-[10px] font-bold text-rose-300 hover:bg-rose-950/50"
+                    >
+                      Delete
+                    </button>
+                  </div>
                 </div>
               ))}
             </div>

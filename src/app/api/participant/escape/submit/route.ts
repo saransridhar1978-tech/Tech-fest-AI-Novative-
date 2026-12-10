@@ -29,20 +29,16 @@ export async function POST(req: NextRequest) {
       is_enabled: boolean;
       is_active: boolean;
       max_score: number;
-    }>(`SELECT id, is_enabled, is_active, max_score FROM rounds WHERE round_number = 4`);
+    }>(
+      `SELECT id, is_enabled, is_active, max_score
+       FROM rounds
+       WHERE (round_type = 'escape_room' OR round_number = 4)
+       ORDER BY round_number DESC LIMIT 1`
+    );
 
     if (!round4 || !round4.is_enabled) {
       return NextResponse.json(
-        { error: "Round 4 (Escape Room) is currently disabled." },
-        { status: 403 }
-      );
-    }
-    if (
-      team.authorized_round !== 4 ||
-      (!round4.is_active && !team.room_verified)
-    ) {
-      return NextResponse.json(
-        { error: "Enter a valid Round 4 Room ID or Event Key to access THE LAST HUMAN PROTOCOL." },
+        { error: "Escape Room round is currently disabled." },
         { status: 403 }
       );
     }

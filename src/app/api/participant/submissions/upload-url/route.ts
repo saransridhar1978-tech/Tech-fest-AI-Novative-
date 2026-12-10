@@ -7,17 +7,17 @@ import {
   isSupabaseStorageEnabled,
 } from "@/lib/storage";
 
-const ROUND_MIMES: Record<number, Set<string>> = {
-  1: new Set(["image/png", "image/jpeg", "image/jpg", "image/webp"]),
-  2: new Set(["video/mp4", "video/webm", "video/quicktime"]),
-  3: new Set(["image/png", "image/jpeg", "image/jpg", "image/webp"]),
-};
+const IMAGE_MIMES = new Set(["image/png", "image/jpeg", "image/jpg", "image/webp"]);
+const VIDEO_MIMES = new Set(["video/mp4", "video/webm", "video/quicktime"]);
+const IMAGE_EXTS = new Set(["png", "jpg", "jpeg", "webp"]);
+const VIDEO_EXTS = new Set(["mp4", "webm", "mov"]);
 
-const ROUND_EXTS: Record<number, Set<string>> = {
-  1: new Set(["png", "jpg", "jpeg", "webp"]),
-  2: new Set(["mp4", "webm", "mov"]),
-  3: new Set(["png", "jpg", "jpeg", "webp"]),
-};
+function getAllowedForRound(roundNumber: number, roundType?: string | null) {
+  const isVideo = roundType === "submission_video" || (!roundType && roundNumber === 2);
+  return isVideo
+    ? { mimes: VIDEO_MIMES, exts: VIDEO_EXTS }
+    : { mimes: IMAGE_MIMES, exts: IMAGE_EXTS };
+}
 
 export async function POST(req: NextRequest) {
   const team = await getAuthenticatedParticipant();
@@ -32,7 +32,7 @@ export async function POST(req: NextRequest) {
     const mimeType = String(body.mimeType || "").toLowerCase();
     const fileSize = Number(body.fileSize || 0);
 
-    if (![1, 2, 3].includes(roundNumber) || !fileName) {
+    if (!Number.isInteger(roundNumber) || roundNumber < 1 || !fileName) {
       return NextResponse.json(
         { error: "Valid roundNumber and fileName are required." },
         { status: 400 }
@@ -42,13 +42,14 @@ export async function POST(req: NextRequest) {
     const round = await dbQueryOne<{
       id: string;
       round_number: number;
+      round_type: string | null;
       is_enabled: boolean;
       is_active: boolean;
       submissions_open: boolean;
       allow_resubmission: boolean;
       max_file_size_mb: number;
     }>(
-      `SELECT id, round_number, is_enabled, is_active, submissions_open, allow_resubmission, max_file_size_mb
+      `SELECT id, round_number, round_type, is_enabled, is_active, submissions_open, allow_resubmission, max_file_size_mb
        FROM rounds WHERE round_number = $1`,
       [roundNumber]
     );
@@ -56,18 +57,6 @@ export async function POST(req: NextRequest) {
     if (!round || !round.is_enabled) {
       return NextResponse.json(
         { error: "This round is currently disabled." },
-        { status: 403 }
-      );
-    }
-
-    if (
-      team.authorized_round !== roundNumber ||
-      (!round.is_active && !team.room_verified)
-    ) {
-      return NextResponse.json(
-        {
-          error: `Your session is not authorized for Round ${roundNumber}. Verify the Round ${roundNumber} Room ID or Event Key.`,
-        },
         { status: 403 }
       );
     }
@@ -116,15 +105,14 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const allowed = getAllowedForRound(roundNumber, round.round_type);
     const ext = fileName.split(".").pop()?.toLowerCase() || "";
-    const validMime = ROUND_MIMES[roundNumber].has(mimeType);
-    const validExt = ROUND_EXTS[roundNumber].has(ext);
+    const validMime = allowed.mimes.has(mimeType);
+    const validExt = allowed.exts.has(ext);
     if (!validMime && !validExt) {
       return NextResponse.json(
         {
-          error: `Unsupported file format. Allowed formats: ${Array.from(
-            ROUND_EXTS[roundNumber]
-          )
+          error: `Unsupported file format. Allowed formats: ${Array.from(allowed.exts)
             .join(", ")
             .toUpperCase()}`,
         },

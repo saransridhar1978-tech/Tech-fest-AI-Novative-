@@ -58,6 +58,19 @@ export function AdminRoundManager({
   const [uploading, setUploading] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
 
+  // New round creation form state
+  const [showCreateForm, setShowCreateForm] = useState(false);
+  const [newRoundNumber, setNewRoundNumber] = useState("");
+  const [newTitle, setNewTitle] = useState("");
+  const [newSubtitle, setNewSubtitle] = useState("");
+  const [newType, setNewType] = useState<
+    "submission_image" | "submission_video" | "escape_room"
+  >("submission_image");
+  const [newTheme, setNewTheme] = useState("");
+  const [newDurationMin, setNewDurationMin] = useState("30");
+  const [creatingRound, setCreatingRound] = useState(false);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+
   const selectRound = (r: Round) => {
     setSelectedId(r.id);
     setTitle(r.title);
@@ -76,7 +89,67 @@ export function AdminRoundManager({
     setFeedback(null);
   };
 
-  if (!current) return null;
+  if (!current && !showCreateForm) {
+    return (
+      <div className="glass-card rounded-2xl p-6 text-center space-y-3">
+        <p className="text-sm text-slate-300">No competition rounds configured.</p>
+        <button
+          type="button"
+          onClick={() => setShowCreateForm(true)}
+          className="inline-flex items-center gap-1.5 rounded-xl bg-purple-600 px-4 py-2 text-xs font-bold text-white"
+        >
+          <Plus className="h-4 w-4" /> Create Round
+        </button>
+      </div>
+    );
+  }
+
+  const createRound = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newTitle.trim() || creatingRound) return;
+    setCreatingRound(true);
+    setFeedback(null);
+    try {
+      const res = await fetch("/api/admin/rounds", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          round_number: newRoundNumber ? Number(newRoundNumber) : undefined,
+          title: newTitle.trim(),
+          subtitle: newSubtitle.trim() || null,
+          round_type: newType,
+          theme: newTheme.trim() || null,
+          duration_seconds: Math.max(1, Number(newDurationMin || 30)) * 60,
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        setFeedback(json.error || "Failed to create round");
+        return;
+      }
+      setNewTitle("");
+      setNewSubtitle("");
+      setNewTheme("");
+      setNewRoundNumber("");
+      setShowCreateForm(false);
+      setFeedback(`Round ${json.round.round_number} created!`);
+      if (json.round?.id) setSelectedId(json.round.id);
+      onUpdated();
+    } finally {
+      setCreatingRound(false);
+    }
+  };
+
+  const deleteRound = async (roundId: string) => {
+    const res = await fetch(`/api/admin/rounds/${roundId}`, {
+      method: "DELETE",
+    });
+    if (res.ok) {
+      setConfirmDeleteId(null);
+      setFeedback("Round deleted permanently.");
+      onUpdated();
+    }
+  };
 
   const saveRoundDetails = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -215,23 +288,127 @@ export function AdminRoundManager({
 
   return (
     <div className="space-y-6">
-      {/* Round Selector Pills */}
-      <div className="flex flex-wrap gap-2">
-        {rounds.map((r) => (
-          <button
-            key={r.id}
-            type="button"
-            onClick={() => selectRound(r)}
-            className={`rounded-2xl border px-4 py-2.5 text-sm font-semibold transition ${
-              current.id === r.id
-                ? "border-cyan-400 bg-gradient-to-r from-purple-600/30 to-cyan-500/20 text-white shadow-lg"
-                : "border-slate-800 bg-slate-900/60 text-slate-300 hover:border-purple-500/40"
-            }`}
-          >
-            Round {r.round_number}: {r.title}
-          </button>
-        ))}
+      {/* Round Selector Pills & Create Round Trigger */}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap gap-2">
+          {rounds.map((r) => (
+            <button
+              key={r.id}
+              type="button"
+              onClick={() => selectRound(r)}
+              className={`rounded-2xl border px-4 py-2.5 text-sm font-semibold transition ${
+                current?.id === r.id
+                  ? "border-cyan-400 bg-gradient-to-r from-purple-600/30 to-cyan-500/20 text-white shadow-lg"
+                  : "border-slate-800 bg-slate-900/60 text-slate-300 hover:border-purple-500/40"
+              }`}
+            >
+              Round {r.round_number}: {r.title}
+            </button>
+          ))}
+        </div>
+        <button
+          type="button"
+          onClick={() => setShowCreateForm(!showCreateForm)}
+          className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-purple-600 to-cyan-500 px-4 py-2.5 text-xs font-bold text-white shadow-md"
+        >
+          <Plus className="h-4 w-4" /> Create Round
+        </button>
       </div>
+
+      {showCreateForm && (
+        <form
+          onSubmit={createRound}
+          className="glass-card rounded-3xl border border-cyan-500/35 p-5 grid gap-3 sm:grid-cols-6 items-end"
+        >
+          <div>
+            <label className="block text-[11px] font-semibold text-slate-300 mb-1">
+              Round # (auto if blank)
+            </label>
+            <input
+              type="number"
+              min={1}
+              value={newRoundNumber}
+              onChange={(e) => setNewRoundNumber(e.target.value)}
+              placeholder={String((rounds[rounds.length - 1]?.round_number || 0) + 1)}
+              className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white"
+            />
+          </div>
+          <div className="sm:col-span-2">
+            <label className="block text-[11px] font-semibold text-slate-300 mb-1">
+              Round Title *
+            </label>
+            <input
+              type="text"
+              required
+              value={newTitle}
+              onChange={(e) => setNewTitle(e.target.value)}
+              placeholder="e.g. AI Agents Showdown"
+              className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white"
+            />
+          </div>
+          <div>
+            <label className="block text-[11px] font-semibold text-slate-300 mb-1">
+              Format Type
+            </label>
+            <select
+              value={newType}
+              onChange={(e) =>
+                setNewType(
+                  e.target.value as
+                    | "submission_image"
+                    | "submission_video"
+                    | "escape_room"
+                )
+              }
+              className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white"
+            >
+              <option value="submission_image">Image Submission</option>
+              <option value="submission_video">Video Submission</option>
+              <option value="escape_room">Escape Room / Quiz</option>
+            </select>
+          </div>
+          <div>
+            <label className="block text-[11px] font-semibold text-slate-300 mb-1">
+              Duration (min)
+            </label>
+            <input
+              type="number"
+              min={1}
+              value={newDurationMin}
+              onChange={(e) => setNewDurationMin(e.target.value)}
+              className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white"
+            />
+          </div>
+          <button
+            type="submit"
+            disabled={creatingRound}
+            className="rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-500 disabled:opacity-50"
+          >
+            {creatingRound ? "Creating..." : "Save New Round"}
+          </button>
+          <div className="sm:col-span-3">
+            <input
+              type="text"
+              value={newSubtitle}
+              onChange={(e) => setNewSubtitle(e.target.value)}
+              placeholder="Subtitle (optional)"
+              className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white"
+            />
+          </div>
+          <div className="sm:col-span-3">
+            <input
+              type="text"
+              value={newTheme}
+              onChange={(e) => setNewTheme(e.target.value)}
+              placeholder="Theme / Topic (optional)"
+              className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white"
+            />
+          </div>
+        </form>
+      )}
+
+      {current && (
+      <>
 
       {/* Quick Control Bar */}
       <div className="glass-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
@@ -297,6 +474,33 @@ export function AdminRoundManager({
             <RefreshCw className="h-3.5 w-3.5" />
             Resubmission: {current.allow_resubmission ? "Allowed" : "Locked"}
           </button>
+
+          {confirmDeleteId === current.id ? (
+            <div className="inline-flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => deleteRound(current.id)}
+                className="rounded-xl bg-rose-600 px-3 py-2 text-xs font-bold text-white"
+              >
+                Confirm Delete Round
+              </button>
+              <button
+                type="button"
+                onClick={() => setConfirmDeleteId(null)}
+                className="rounded-xl bg-slate-800 px-3 py-2 text-xs text-slate-300"
+              >
+                Cancel
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setConfirmDeleteId(current.id)}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-rose-500/35 bg-rose-950/30 px-3.5 py-2 text-xs font-bold text-rose-300 hover:bg-rose-950/60"
+            >
+              <Trash2 className="h-3.5 w-3.5" /> Delete Round
+            </button>
+          )}
         </div>
 
         {feedback && (
@@ -636,6 +840,8 @@ export function AdminRoundManager({
           </div>
         </div>
       </div>
+      </>
+      )}
     </div>
   );
 }

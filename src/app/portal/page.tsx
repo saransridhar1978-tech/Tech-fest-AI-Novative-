@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
 import {
   Sparkles,
   Film,
@@ -11,15 +10,13 @@ import {
   History,
   Trophy,
   LogOut,
-  DoorOpen,
   Hash,
   Users,
-  KeyRound,
   CheckCircle2,
-  Lock,
-  AlertCircle,
-  ArrowRight,
   UserCheck,
+  Mail,
+  Megaphone,
+  Layers,
 } from "lucide-react";
 import { AiArenaBackground } from "@/components/AiArenaBackground";
 import { ArenaLogo } from "@/components/ArenaLogo";
@@ -32,12 +29,13 @@ import type {
   EventSettings,
   LeaderboardEntry,
   Participant,
+  PortalConfig,
   RiddleStagePublic,
   Round,
   Submission,
 } from "@/lib/types";
 
-type PortalTab = "r1" | "r2" | "r3" | "r4" | "history" | "leaderboard";
+type PortalTab = string; // "round:<round_number>" | "history" | "leaderboard"
 
 interface ParticipantPortalData {
   team: {
@@ -46,30 +44,14 @@ interface ParticipantPortalData {
     registration_number: string | null;
     team_name: string;
     leader_name: string;
-    room_number: string | null;
-    room_name: string | null;
+    leader_email: string | null;
     escape_completed_at: string | null;
     participants: Participant[];
   };
   authorized_round: number;
-  requires_new_round_key: boolean;
   active_round_number: number | null;
   active_round_title: string | null;
-  current_key_status: {
-    round_number: number;
-    key_masked: string;
-    is_active: boolean;
-    expires_at: string | null;
-    usage_count: number;
-    last_used_at: string | null;
-  } | null;
-  team_round_access: Array<{
-    round_number: number;
-    entered_at: string;
-    completed_at: string | null;
-    status: string;
-  }>;
-  settings: EventSettings;
+  settings: EventSettings & { portal_config?: PortalConfig };
   rounds: Round[];
   submissions: Submission[];
   escape_stages: RiddleStagePublic[];
@@ -88,35 +70,25 @@ interface ParticipantPortalData {
 export default function ParticipantPortalPage() {
   const router = useRouter();
   const [data, setData] = useState<ParticipantPortalData | null>(null);
-  const [activeTab, setActiveTab] = useState<PortalTab>("r1");
+  const [activeTab, setActiveTab] = useState<PortalTab>("");
   const [initializedTab, setInitializedTab] = useState(false);
   const [loading, setLoading] = useState(true);
-  const [unlockKey, setUnlockKey] = useState("");
-  const [unlockError, setUnlockError] = useState<string | null>(null);
-  const [unlocking, setUnlocking] = useState(false);
 
   const loadData = useCallback(async () => {
     try {
       const res = await fetch("/api/participant/portal", { cache: "no-store" });
-      if (res.status === 401) {
-        router.push("/");
-        return;
-      }
-      if (res.status === 403) {
-        const j = await res.json().catch(() => ({}));
-        if (j?.requires_room_verification) {
-          router.push("/room-entry");
-          return;
-        }
+      if (res.status === 401 || res.status === 403) {
         router.push("/");
         return;
       }
       if (res.ok) {
         const json: ParticipantPortalData = await res.json();
         setData(json);
+        const enabledRounds = json.rounds.filter((r) => r.is_enabled);
         if (!initializedTab) {
-          const authR = json.authorized_round || 1;
-          setActiveTab(`r${authR}` as PortalTab);
+          const preferred =
+            enabledRounds.find((r) => r.is_active) ?? enabledRounds[0] ?? null;
+          setActiveTab(preferred ? `round:${preferred.round_number}` : "history");
           setInitializedTab(true);
         }
       }
@@ -150,34 +122,6 @@ export default function ParticipantPortalPage() {
     router.push("/");
   };
 
-  const handleUnlockNewRound = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (unlocking) return;
-    setUnlockError(null);
-    setUnlocking(true);
-    try {
-      const res = await fetch("/api/auth/participant/unlock-round", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ event_key: unlockKey }),
-      });
-      const json = await res.json();
-      if (!res.ok) {
-        setUnlockError(json.error || "Invalid Event Key for this round.");
-        return;
-      }
-      setUnlockKey("");
-      if (json.authorized_round) {
-        setActiveTab(`r${json.authorized_round}` as PortalTab);
-      }
-      await loadData();
-    } catch {
-      setUnlockError("Network error while verifying Event Key.");
-    } finally {
-      setUnlocking(false);
-    }
-  };
-
   if (loading || !data) {
     return (
       <div className="min-h-screen flex items-center justify-center">
@@ -189,8 +133,11 @@ export default function ParticipantPortalPage() {
     );
   }
 
+  const portalConfig = data.settings.portal_config;
+  const enabledRounds = data.rounds.filter((r) => r.is_enabled);
   const activeRound =
-    data.rounds.find((r) => r.is_active) ?? data.rounds[0] ?? null;
+    enabledRounds.find((r) => r.is_active) ?? enabledRounds[0] ?? null;
+
   const buzzerSignal = data.rounds.reduce(
     (sum, r) => sum + (r.timer?.buzzer_count || 0),
     0
@@ -198,92 +145,56 @@ export default function ParticipantPortalPage() {
   const latestBuzzerMsg =
     activeRound?.timer?.buzzer_message || "Arena Buzzer Alert!";
 
-  const r1 = data.rounds.find((r) => r.round_number === 1);
-  const r2 = data.rounds.find((r) => r.round_number === 2);
-  const r3 = data.rounds.find((r) => r.round_number === 3);
-  const r4 = data.rounds.find((r) => r.round_number === 4);
-
   const subForRound = (roundId?: string) =>
     data.submissions.find((s) => s.round_id === roundId) ?? null;
 
-  const isRoundAuthorized = (rn: number) =>
-    !data.requires_new_round_key && data.authorized_round === rn;
+  const roundIcon = (r: Round) => {
+    if (r.round_type === "escape_room" || r.round_number === 4) {
+      return LockKeyhole;
+    }
+    if (r.round_type === "submission_video" || r.round_number === 2) {
+      return Film;
+    }
+    if (r.round_number === 3) return ImageIcon;
+    if (r.round_number === 1) return Sparkles;
+    return Layers;
+  };
 
+  const showHistory = portalConfig?.show_submissions_history !== false;
   const navItems: Array<{
     id: PortalTab;
     label: string;
     icon: typeof Sparkles;
     isLive?: boolean;
-    locked?: boolean;
   }> = [
-    { id: "r1", label: "R1: AI Meme", icon: Sparkles, isLive: r1?.is_active, locked: !isRoundAuthorized(1) },
-    { id: "r2", label: "R2: AI Movie", icon: Film, isLive: r2?.is_active, locked: !isRoundAuthorized(2) },
-    { id: "r3", label: "R3: AI Image", icon: ImageIcon, isLive: r3?.is_active, locked: !isRoundAuthorized(3) },
-    { id: "r4", label: "R4: Escape Room", icon: LockKeyhole, isLive: r4?.is_active, locked: !isRoundAuthorized(4) },
-    { id: "history", label: "Submissions & Results", icon: History },
+    ...enabledRounds.map((r) => ({
+      id: `round:${r.round_number}`,
+      label: `R${r.round_number}: ${r.title.replace(/^Round \d+:\s*/i, "")}`,
+      icon: roundIcon(r),
+      isLive: r.is_active,
+    })),
+    ...(showHistory
+      ? [{ id: "history", label: "Submissions & Results", icon: History }]
+      : []),
     ...(data.settings.results_published
-      ? [{ id: "leaderboard" as PortalTab, label: "Leaderboard", icon: Trophy }]
+      ? [{ id: "leaderboard", label: "Leaderboard", icon: Trophy }]
       : []),
   ];
 
-  const renderLockedRoundGate = (roundNumber: number, title: string) => (
-    <div className="glass-card rounded-3xl border border-purple-500/35 p-6 sm:p-8 max-w-xl mx-auto space-y-5 text-center">
-      <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-purple-500/20 border border-purple-500/30">
-        {data.active_round_number === roundNumber ? (
-          <KeyRound className="h-7 w-7 text-cyan-300" />
-        ) : (
-          <Lock className="h-7 w-7 text-slate-400" />
-        )}
-      </div>
+  // Ensure activeTab remains valid if admin disables a round or toggles a tab
+  const effectiveTab = navItems.some((n) => n.id === activeTab)
+    ? activeTab
+    : navItems[0]?.id || "";
 
-      <div className="space-y-1.5">
-        <h2 className="text-xl font-bold text-white">
-          Round {roundNumber}: {title}
-        </h2>
-        <p className="text-xs sm:text-sm text-slate-400">
-          This round requires verifying a Round {roundNumber} Room ID (or Event Key) issued by the Arena Admin.
-        </p>
+  const selectedRoundNumber = effectiveTab.startsWith("round:")
+    ? Number(effectiveTab.split(":")[1])
+    : null;
+  const selectedRound = selectedRoundNumber
+    ? enabledRounds.find((r) => r.round_number === selectedRoundNumber) ?? null
+    : null;
 
-        <div className="pt-1">
-          <Link
-            href="/room-entry"
-            className="inline-flex items-center gap-2 rounded-xl border border-cyan-500/40 bg-cyan-500/15 px-4 py-2 text-xs font-bold text-cyan-200 hover:bg-cyan-500/25"
-          >
-            <DoorOpen className="h-4 w-4" />
-            Enter Room ID for Round {roundNumber}
-          </Link>
-        </div>
-      </div>
-
-      {data.active_round_number === roundNumber && (
-        <form onSubmit={handleUnlockNewRound} className="space-y-3 text-left">
-          {unlockError && (
-            <div className="flex items-start gap-2 rounded-xl border border-rose-500/40 bg-rose-950/60 p-3 text-xs text-rose-200">
-              <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-rose-400" />
-              <span>{unlockError}</span>
-            </div>
-          )}
-          <div className="flex flex-col sm:flex-row gap-2">
-            <input
-              type="text"
-              required
-              value={unlockKey}
-              onChange={(e) => setUnlockKey(e.target.value)}
-              placeholder={`Enter KEY-R${roundNumber}-...`}
-              className="flex-1 rounded-xl border border-slate-700 bg-slate-950/80 px-4 py-2.5 text-sm font-mono-tech uppercase text-white placeholder:text-slate-500 focus:border-cyan-400 focus:outline-none"
-            />
-            <button
-              type="submit"
-              disabled={unlocking}
-              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-purple-600 to-cyan-500 px-5 py-2.5 text-sm font-bold text-white shadow-lg disabled:opacity-50"
-            >
-              {unlocking ? "Verifying..." : "Unlock Round"}
-              <ArrowRight className="h-4 w-4" />
-            </button>
-          </div>
-        </form>
-      )}
-    </div>
+  const customSections = (portalConfig?.custom_sections || []).filter(
+    (sec) => sec.visible !== false && (sec.title || sec.content)
   );
 
   return (
@@ -303,9 +214,9 @@ export default function ParticipantPortalPage() {
                 <Users className="h-3 w-3 text-purple-300" />
                 {data.team.team_name}
               </span>
-              <span className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1 font-mono-tech text-slate-200">
-                <DoorOpen className="h-3 w-3 text-emerald-400" />
-                Room {data.team.room_number || "TBA"}
+              <span className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1 text-slate-200">
+                <UserCheck className="h-3 w-3 text-emerald-400" />
+                {data.team.leader_name}
               </span>
             </div>
           </div>
@@ -315,12 +226,6 @@ export default function ParticipantPortalPage() {
               buzzerSignal={buzzerSignal}
               buzzerMessage={latestBuzzerMsg}
             />
-            <Link
-              href="/room-entry"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-cyan-500/35 bg-cyan-950/40 px-3 py-1.5 text-xs font-semibold text-cyan-200 hover:bg-cyan-900/50"
-            >
-              <DoorOpen className="h-3.5 w-3.5" /> Switch Room
-            </Link>
             <button
               type="button"
               onClick={handleLogout}
@@ -335,7 +240,7 @@ export default function ParticipantPortalPage() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 pb-2.5 flex gap-1.5 overflow-x-auto">
           {navItems.map((item) => {
             const Icon = item.icon;
-            const active = activeTab === item.id;
+            const active = effectiveTab === item.id;
             return (
               <button
                 key={item.id}
@@ -349,7 +254,6 @@ export default function ParticipantPortalPage() {
               >
                 <Icon className="h-4 w-4" />
                 <span>{item.label}</span>
-                {item.locked && <Lock className="h-3 w-3 opacity-60" />}
                 {item.isLive && (
                   <span className="h-2 w-2 rounded-full bg-emerald-400 animate-ping" />
                 )}
@@ -360,167 +264,172 @@ export default function ParticipantPortalPage() {
       </header>
 
       <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 space-y-6">
-        {/* Personalized Team Identity & Progress Summary Card */}
-        <section className="glass-card rounded-3xl border border-purple-500/25 p-5 sm:p-6 space-y-4">
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="rounded-2xl border border-slate-800 bg-slate-950/60 p-3.5">
-              <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">
-                Team & Registration
-              </p>
-              <p className="mt-1 text-base font-bold text-white truncate">
-                {data.team.team_name}
-              </p>
-              <p className="text-xs font-mono-tech text-cyan-300">
-                {data.team.registration_number || data.team.team_code}
-              </p>
-            </div>
-
-            <div className="rounded-2xl border border-slate-800 bg-slate-950/60 p-3.5">
-              <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">
-                Leader & Assigned Room
-              </p>
-              <p className="mt-1 text-sm font-bold text-white flex items-center gap-1.5">
-                <UserCheck className="h-3.5 w-3.5 text-purple-400" />
-                {data.team.leader_name}
-              </p>
-              <p className="text-xs text-emerald-300 font-mono-tech mt-0.5">
-                Room {data.team.room_number || "TBA"}{" "}
-                {data.team.room_name ? `• ${data.team.room_name}` : ""}
-              </p>
-            </div>
-
-            <div className="rounded-2xl border border-slate-800 bg-slate-950/60 p-3.5">
-              <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">
-                Active Event Key Status
-              </p>
-              <div className="mt-1 flex items-center gap-2">
-                <KeyRound className="h-4 w-4 text-cyan-400 shrink-0" />
-                <span className="font-mono-tech text-xs font-bold text-white">
-                  {data.current_key_status?.key_masked || `Round ${data.authorized_round}`}
-                </span>
+        {/* Admin-Controlled Announcement Banner */}
+        {portalConfig?.show_banner !== false &&
+          (portalConfig?.banner_title || portalConfig?.banner_message) && (
+            <section className="glass-card rounded-2xl border border-cyan-500/30 bg-gradient-to-r from-purple-950/40 via-slate-950/70 to-cyan-950/40 p-4 flex items-start gap-3">
+              <Megaphone className="h-5 w-5 shrink-0 mt-0.5 text-cyan-300" />
+              <div>
+                {portalConfig?.banner_title && (
+                  <h2 className="text-sm font-bold text-white">
+                    {portalConfig.banner_title}
+                  </h2>
+                )}
+                {portalConfig?.banner_message && (
+                  <p className="text-xs sm:text-sm text-slate-300 mt-0.5">
+                    {portalConfig.banner_message}
+                  </p>
+                )}
               </div>
-              <p className="mt-1 text-[11px] text-emerald-300">
-                {data.requires_new_round_key
-                  ? `Round ${data.active_round_number} Key Required`
-                  : `Authorized for Round ${data.authorized_round}`}
-              </p>
-            </div>
-
-            <div className="rounded-2xl border border-slate-800 bg-slate-950/60 p-3.5">
-              <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">
-                Registered Roster ({data.team.participants.length})
-              </p>
-              <div className="mt-1.5 flex flex-wrap gap-1.5">
-                {data.team.participants.map((p) => (
-                  <span
-                    key={p.id}
-                    className={`rounded-lg px-2 py-0.5 text-[11px] border ${
-                      p.is_leader
-                        ? "border-purple-500/40 bg-purple-500/15 text-purple-200 font-semibold"
-                        : "border-slate-700 bg-slate-900 text-slate-300"
-                    }`}
-                  >
-                    {p.full_name}
-                  </span>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          {/* 4-Round Team Progress Strip */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-            {[1, 2, 3, 4].map((rn) => {
-              const r = data.rounds.find((x) => x.round_number === rn);
-              const sub = r ? subForRound(r.id) : null;
-              const access = data.team_round_access.find((a) => a.round_number === rn);
-              const isDone =
-                rn === 4
-                  ? Boolean(data.team.escape_completed_at)
-                  : sub?.status === "accepted" || access?.status === "submitted";
-              return (
-                <div
-                  key={rn}
-                  className={`rounded-xl border px-3 py-2 flex items-center justify-between text-xs ${
-                    r?.is_active
-                      ? "border-cyan-400/50 bg-cyan-950/25"
-                      : "border-slate-800 bg-slate-950/50"
-                  }`}
-                >
-                  <span className="font-semibold text-slate-200">
-                    R{rn}: {r?.title.split(":")[0] || `Round ${rn}`}
-                  </span>
-                  {isDone ? (
-                    <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400 shrink-0" />
-                  ) : isRoundAuthorized(rn) ? (
-                    <span className="text-[10px] font-bold text-cyan-300">Active</span>
-                  ) : (
-                    <Lock className="h-3.5 w-3.5 text-slate-500 shrink-0" />
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        </section>
-
-        {data.requires_new_round_key &&
-          data.active_round_number &&
-          activeTab !== "history" &&
-          activeTab !== "leaderboard" &&
-          renderLockedRoundGate(
-            data.active_round_number,
-            data.active_round_title || "Active Round"
+            </section>
           )}
 
-        {activeTab === "r1" &&
-          r1 &&
-          (isRoundAuthorized(1) ? (
-            <SubmissionRoundPanel
-              round={r1}
-              existingSubmission={subForRound(r1.id)}
-              onSubmitted={loadData}
-            />
-          ) : !data.requires_new_round_key ? (
-            renderLockedRoundGate(1, r1.title)
-          ) : null)}
+        {/* Personalized Team Identity & Progress Summary Card */}
+        {(portalConfig?.show_team_card !== false ||
+          portalConfig?.show_progress_strip !== false) && (
+          <section className="glass-card rounded-3xl border border-purple-500/25 p-5 sm:p-6 space-y-4">
+            {portalConfig?.show_team_card !== false && (
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                <div className="rounded-2xl border border-slate-800 bg-slate-950/60 p-3.5">
+                  <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">
+                    Team & Registration ID
+                  </p>
+                  <p className="mt-1 text-base font-bold text-white truncate">
+                    {data.team.team_name}
+                  </p>
+                  <p className="text-xs font-mono-tech text-cyan-300">
+                    {data.team.registration_number || data.team.team_code}
+                  </p>
+                </div>
 
-        {activeTab === "r2" &&
-          r2 &&
-          (isRoundAuthorized(2) ? (
-            <SubmissionRoundPanel
-              round={r2}
-              existingSubmission={subForRound(r2.id)}
-              onSubmitted={loadData}
-            />
-          ) : !data.requires_new_round_key ? (
-            renderLockedRoundGate(2, r2.title)
-          ) : null)}
+                <div className="rounded-2xl border border-slate-800 bg-slate-950/60 p-3.5">
+                  <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">
+                    Team Leader & Email
+                  </p>
+                  <p className="mt-1 text-sm font-bold text-white flex items-center gap-1.5">
+                    <UserCheck className="h-3.5 w-3.5 text-purple-400" />
+                    {data.team.leader_name}
+                  </p>
+                  {data.team.leader_email && (
+                    <p className="text-xs text-cyan-300 flex items-center gap-1 mt-0.5 truncate">
+                      <Mail className="h-3 w-3 shrink-0" />
+                      {data.team.leader_email}
+                    </p>
+                  )}
+                </div>
 
-        {activeTab === "r3" &&
-          r3 &&
-          (isRoundAuthorized(3) ? (
-            <SubmissionRoundPanel
-              round={r3}
-              existingSubmission={subForRound(r3.id)}
-              onSubmitted={loadData}
-            />
-          ) : !data.requires_new_round_key ? (
-            renderLockedRoundGate(3, r3.title)
-          ) : null)}
+                <div className="rounded-2xl border border-slate-800 bg-slate-950/60 p-3.5">
+                  <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">
+                    Active Round Status
+                  </p>
+                  <p className="mt-1 text-sm font-bold text-white truncate">
+                    {activeRound
+                      ? `Round ${activeRound.round_number}: ${activeRound.title}`
+                      : `${enabledRounds.length} Round(s) Enabled`}
+                  </p>
+                  <p className="mt-0.5 text-[11px] text-emerald-300">
+                    Direct Portal Access Active
+                  </p>
+                </div>
 
-        {activeTab === "r4" &&
-          r4 &&
-          (isRoundAuthorized(4) ? (
+                <div className="rounded-2xl border border-slate-800 bg-slate-950/60 p-3.5">
+                  <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">
+                    Team Members ({data.team.participants.length})
+                  </p>
+                  <div className="mt-1.5 flex flex-wrap gap-1.5">
+                    {data.team.participants.map((p) => (
+                      <span
+                        key={p.id}
+                        className={`rounded-lg px-2 py-0.5 text-[11px] border ${
+                          p.is_leader
+                            ? "border-purple-500/40 bg-purple-500/15 text-purple-200 font-semibold"
+                            : "border-slate-700 bg-slate-900 text-slate-300"
+                        }`}
+                      >
+                        {p.full_name}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Dynamic Round Progress Strip */}
+            {portalConfig?.show_progress_strip !== false && enabledRounds.length > 0 && (
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                {enabledRounds.map((r) => {
+                  const sub = subForRound(r.id);
+                  const isEscape =
+                    r.round_type === "escape_room" || r.round_number === 4;
+                  const isDone = isEscape
+                    ? Boolean(data.team.escape_completed_at)
+                    : sub?.status === "accepted" || Boolean(sub);
+                  return (
+                    <button
+                      key={r.id}
+                      type="button"
+                      onClick={() => setActiveTab(`round:${r.round_number}`)}
+                      className={`rounded-xl border px-3 py-2 flex items-center justify-between text-xs text-left transition ${
+                        r.is_active
+                          ? "border-cyan-400/50 bg-cyan-950/25"
+                          : "border-slate-800 bg-slate-950/50 hover:border-purple-500/40"
+                      }`}
+                    >
+                      <span className="font-semibold text-slate-200 truncate">
+                        R{r.round_number}: {r.title.replace(/^Round \d+:\s*/i, "")}
+                      </span>
+                      {isDone ? (
+                        <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400 shrink-0" />
+                      ) : (
+                        <span className="text-[10px] font-bold text-cyan-300 shrink-0">
+                          {r.is_active ? "Live" : "Open"}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+        )}
+
+        {/* Admin Custom Content Sections */}
+        {customSections.length > 0 && (
+          <div className="grid gap-4 md:grid-cols-2">
+            {customSections.map((sec) => (
+              <section
+                key={sec.id}
+                className="glass-card rounded-2xl border border-purple-500/25 p-5 space-y-1.5"
+              >
+                <h3 className="text-sm font-bold text-white">{sec.title}</h3>
+                <p className="text-xs sm:text-sm text-slate-300 whitespace-pre-line">
+                  {sec.content}
+                </p>
+              </section>
+            ))}
+          </div>
+        )}
+
+        {/* Enabled Round Content */}
+        {selectedRound &&
+          (selectedRound.round_type === "escape_room" ||
+          selectedRound.round_number === 4 ? (
             <EscapeRoomPanel
-              round={r4}
+              round={selectedRound}
               stages={data.escape_stages}
               escapeCompletedAt={data.team.escape_completed_at}
               onProgressUpdated={loadData}
             />
-          ) : !data.requires_new_round_key ? (
-            renderLockedRoundGate(4, r4.title)
-          ) : null)}
+          ) : (
+            <SubmissionRoundPanel
+              round={selectedRound}
+              existingSubmission={subForRound(selectedRound.id)}
+              portalConfig={portalConfig}
+              onSubmitted={loadData}
+            />
+          ))}
 
-        {activeTab === "history" && (
+        {effectiveTab === "history" && showHistory && (
           <div className="space-y-6">
             <div className="glass-card rounded-3xl p-6 space-y-4">
               <h2 className="text-xl font-bold text-white">
@@ -602,7 +511,7 @@ export default function ParticipantPortalPage() {
             {data.released_scores.length > 0 && (
               <div className="glass-card rounded-3xl p-6 space-y-3">
                 <h3 className="text-lg font-bold text-white">
-                  Released Previous Round Results
+                  Released Round Results
                 </h3>
                 <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                   {data.released_scores.map((sc) => (
@@ -627,7 +536,7 @@ export default function ParticipantPortalPage() {
           </div>
         )}
 
-        {activeTab === "leaderboard" && data.settings.results_published && (
+        {effectiveTab === "leaderboard" && data.settings.results_published && (
           <LeaderboardTable
             entries={data.leaderboard}
             winnersAnnounced={data.settings.winners_announced}

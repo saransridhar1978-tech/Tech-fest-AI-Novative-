@@ -13,6 +13,62 @@ export async function PATCH(req: NextRequest) {
   try {
     const body = await req.json();
 
+    // Admin account edit (toggle active, role, password reset) if body.admin_id is specified
+    if (body.admin_id) {
+      const targetId = String(body.admin_id);
+      if (targetId === admin.id && body.is_active === false) {
+        return NextResponse.json(
+          { error: "You cannot deactivate your own active administrator account." },
+          { status: 400 }
+        );
+      }
+
+      const nextHash =
+        typeof body.password === "string" && body.password.length >= 8
+          ? await hashPassword(body.password)
+          : null;
+
+      const requestedRole =
+        body.role && ["super_admin", "admin", "evaluator"].includes(String(body.role))
+          ? String(body.role)
+          : null;
+      const safeRole =
+        requestedRole === "super_admin" && admin.role !== "super_admin"
+          ? "admin"
+          : requestedRole;
+
+      await dbExecute(
+        `UPDATE admin_users
+         SET name = COALESCE($2, name),
+             role = COALESCE($3, role),
+             is_active = COALESCE($4, is_active),
+             password_hash = COALESCE($5, password_hash),
+             updated_at = NOW()
+         WHERE id = $1`,
+        [
+          targetId,
+          body.name ? String(body.name).trim() : null,
+          safeRole,
+          typeof body.is_active === "boolean" ? body.is_active : null,
+          nextHash,
+        ]
+      );
+
+      await logActivity({
+        actor_type: "admin",
+        actor_identity: admin.email,
+        activity_type: "ADMIN_ACCOUNT_UPDATED",
+        status: "success",
+        details: { target_admin_id: targetId },
+      });
+
+      return NextResponse.json({ ok: true });
+    }
+
+    // Event & Participant Portal Settings update
+    const hasPortalConfig =
+      Boolean(body.portal_config && typeof body.portal_config === "object");
+
     await dbExecute(
       `UPDATE event_settings
        SET event_name = COALESCE($1, event_name),
@@ -21,6 +77,9 @@ export async function PATCH(req: NextRequest) {
            schedule = CASE WHEN $4::boolean THEN $5::jsonb ELSE schedule END,
            rules = CASE WHEN $6::boolean THEN $7::jsonb ELSE rules END,
            contact_info = CASE WHEN $8::boolean THEN $9::jsonb ELSE contact_info END,
+           portal_config = CASE WHEN $10::boolean THEN $11::jsonb ELSE portal_config END,
+           results_published = COALESCE($12, results_published),
+           announcement_message = CASE WHEN $13::boolean THEN $14 ELSE announcement_message END,
            updated_at = NOW()
        WHERE id = 1`,
       [
@@ -33,15 +92,29 @@ export async function PATCH(req: NextRequest) {
         JSON.stringify(Array.isArray(body.rules) ? body.rules : []),
         Boolean(body.contact_info && typeof body.contact_info === "object"),
         JSON.stringify(body.contact_info || {}),
+        hasPortalConfig,
+        JSON.stringify(hasPortalConfig ? body.portal_config : {}),
+        typeof body.results_published === "boolean" ? body.results_published : null,
+        "announcement_message" in body,
+        body.announcement_message ?? null,
       ]
     );
+
+    await logActivity({
+      actor_type: "admin",
+      actor_identity: admin.email,
+      activity_type: hasPortalConfig
+        ? "PARTICIPANT_PORTAL_CONFIG_UPDATED"
+        : "EVENT_SETTINGS_UPDATED",
+      status: "success",
+    });
 
     publishRealtimeEvent("event_settings_updated", {});
     return NextResponse.json({ ok: true });
   } catch (error) {
     console.error("Update settings error:", error);
     return NextResponse.json(
-      { error: "Failed to update event settings." },
+      { error: "Failed to update settings." },
       { status: 500 }
     );
   }
@@ -140,4 +213,32 @@ export async function POST(req: NextRequest) {
       { status: 500 }
     );
   }
+}
+
+export async function DELETE(req: NextRequest) {
+  const admin = await getAuthenticatedAdmin(["super_admin", "admin"]);
+  if (!admin) {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
+
+  const adminId = req.nextUrl.searchParams.get("adminId");
+  if (!adminId) {
+    return NextResponse.json({ error: "adminId is required" }, { status: 400 });
+  }
+  if (adminId === admin.id) {
+    return NextResponse.json(
+      { error: "You cannot delete your own active administrator account." },
+      { status: 400 }
+    );
+  }
+
+  await dbExecute(`DELETE FROM admin_users WHERE id = $1`, [adminId]);
+  await logActivity({
+    actor_type: "admin",
+    actor_identity: admin.email,
+    activity_type: "ADMIN_ACCOUNT_DELETED",
+    status: "info",
+    details: { deleted_admin_id: adminId },
+  });
+  return NextResponse.json({ ok: true });
 }

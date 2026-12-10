@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getAuthenticatedAdmin } from "@/lib/auth";
+import { getAuthenticatedAdmin, hashPassword } from "@/lib/auth";
 import { dbExecute, dbQuery, dbQueryOne } from "@/lib/db";
 import { logActivity } from "@/lib/activity";
 import { deleteStoredFile } from "@/lib/storage";
@@ -61,6 +61,11 @@ export async function PATCH(
         ? String(body.registration_status)
         : null;
 
+    const nextPasswordHash =
+      typeof body.password === "string" && body.password.length >= 8
+        ? await hashPassword(body.password)
+        : null;
+
     await dbExecute(
       `UPDATE teams
        SET team_name = COALESCE($2, team_name),
@@ -73,13 +78,14 @@ export async function PATCH(
            team_code = COALESCE($10, team_code),
            registration_number = COALESCE($11, registration_number),
            registration_status = COALESCE($12, registration_status),
+           password_hash = COALESCE($13, password_hash),
            updated_at = NOW()
        WHERE id = $1`,
       [
         id,
         body.team_name ?? null,
         body.leader_name ?? null,
-        body.leader_email ?? null,
+        body.leader_email ? String(body.leader_email).trim().toLowerCase() : null,
         body.leader_phone ?? null,
         "room_id" in body,
         body.room_id || null,
@@ -92,6 +98,7 @@ export async function PATCH(
           ? String(body.registration_number).trim().toUpperCase()
           : null,
         nextRegStatus,
+        nextPasswordHash,
       ]
     );
 

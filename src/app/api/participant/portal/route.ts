@@ -55,11 +55,13 @@ type PortalDbBundle = {
     winners_announced: boolean;
     announcement_message: string | null;
     current_active_round: number | null;
+    portal_config?: Record<string, unknown> | null;
   } | null;
   rounds: Array<{
     id: string;
     round_number: number;
     slug: string;
+    round_type?: string;
     title: string;
     subtitle: string | null;
     theme: string | null;
@@ -185,19 +187,9 @@ type PortalDbBundle = {
 };
 
 export async function GET() {
-  const team = await getAuthenticatedParticipant({ allowUnverifiedRoom: true });
+  const team = await getAuthenticatedParticipant();
   if (!team) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
-  if (!team.room_verified) {
-    return NextResponse.json(
-      {
-        error: "Room ID verification required.",
-        requires_room_verification: true,
-        redirect: "/room-entry",
-      },
-      { status: 403 }
-    );
   }
 
   try {
@@ -218,7 +210,7 @@ export async function GET() {
           SELECT row_to_json(s)
           FROM (
             SELECT event_name, tagline, results_published, winners_announced,
-                   announcement_message, current_active_round
+                   announcement_message, current_active_round, portal_config
             FROM event_settings WHERE id = 1
           ) s
         ) AS settings,
@@ -361,29 +353,14 @@ export async function GET() {
     });
 
     const activeRound = bundle.rounds.find((r) => r.is_active) ?? null;
-    const requiresNewRoundKey = Boolean(
-      !team.room_active &&
-        team.event_key_id &&
-        activeRound &&
-        team.authorized_round !== activeRound.round_number
-    );
 
     return NextResponse.json({
       team: { ...team, participants: bundle.participants },
-      authorized_round: team.authorized_round,
-      requires_new_round_key: requiresNewRoundKey,
+      authorized_round: activeRound?.round_number ?? bundle.rounds.find((r) => r.is_enabled)?.round_number ?? 1,
+      requires_new_round_key: false,
       active_round_number: activeRound?.round_number ?? null,
       active_round_title: activeRound?.title ?? null,
-      current_key_status: bundle.active_key_info
-        ? {
-            round_number: bundle.active_key_info.round_number,
-            key_masked: `${bundle.active_key_info.key_code.slice(0, 8)}****`,
-            is_active: bundle.active_key_info.is_active,
-            expires_at: bundle.active_key_info.expires_at,
-            usage_count: bundle.active_key_info.usage_count,
-            last_used_at: bundle.active_key_info.last_used_at,
-          }
-        : null,
+      current_key_status: null,
       team_round_access: bundle.round_access,
       settings: bundle.settings,
       rounds: bundle.rounds.map((r) => {

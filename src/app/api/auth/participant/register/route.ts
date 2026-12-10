@@ -201,18 +201,18 @@ export async function POST(req: NextRequest) {
       team_code: team.team_code,
       team_name: team.team_name,
       leader_name: team.leader_name,
-      room_verified: false,
+      room_verified: true,
       verified_room_id: null,
       verified_room_number: null,
-      authorized_round: 0,
+      authorized_round: 1,
       event_key_id: "",
     });
 
     const res = NextResponse.json(
       {
         ok: true,
-        message: "Registration successful! Redirecting to Room ID verification...",
-        redirect: "/room-entry",
+        message: "Registration successful! Opening Participant Portal...",
+        redirect: "/portal",
         team,
       },
       { status: 201 }

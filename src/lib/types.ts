@@ -139,10 +139,33 @@ export interface TimerState {
   updated_at: string;
 }
 
+export type RoundType = "submission_image" | "submission_video" | "escape_room";
+
+export interface PortalCustomSection {
+  id: string;
+  title: string;
+  content: string;
+  visible: boolean;
+}
+
+export interface PortalConfig {
+  show_banner: boolean;
+  banner_title: string;
+  banner_message: string;
+  show_team_card: boolean;
+  show_progress_strip: boolean;
+  show_instructions: boolean;
+  show_reference_assets: boolean;
+  show_submissions_history: boolean;
+  allow_submissions: boolean;
+  custom_sections: PortalCustomSection[];
+}
+
 export interface Round {
   id: string;
   round_number: number;
   slug: string;
+  round_type?: RoundType;
   title: string;
   subtitle: string | null;
   theme: string | null;
@@ -271,6 +294,7 @@ export interface EventSettings {
   schedule: ScheduleItem[];
   rules: string[];
   contact_info: ContactInfo;
+  portal_config?: PortalConfig;
   updated_at: string;
 }
 

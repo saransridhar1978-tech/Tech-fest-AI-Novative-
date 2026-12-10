@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAuthenticatedAdmin } from "@/lib/auth";
-import { dbExecute, dbQueryOne } from "@/lib/db";
+import { dbExecute, dbQuery, dbQueryOne } from "@/lib/db";
 import { logActivity } from "@/lib/activity";
+import { deleteStoredFile } from "@/lib/storage";
+import { recalculateLeaderboard } from "@/lib/leaderboard";
 import { publishRealtimeEvent } from "@/lib/realtime";
 
 export async function PATCH(
@@ -33,6 +35,14 @@ export async function PATCH(
       );
     }
 
+    const nextType =
+      body.round_type &&
+      ["submission_image", "submission_video", "escape_room"].includes(
+        String(body.round_type)
+      )
+        ? String(body.round_type)
+        : null;
+
     await dbExecute(
       `UPDATE rounds
        SET title = COALESCE($2, title),
@@ -48,6 +58,7 @@ export async function PATCH(
            max_file_size_mb = COALESCE($12, max_file_size_mb),
            video_duration_limit_sec = COALESCE($13, video_duration_limit_sec),
            max_score = COALESCE($14, max_score),
+           round_type = COALESCE($15, round_type),
            updated_at = NOW()
        WHERE id = $1`,
       [
@@ -69,6 +80,7 @@ export async function PATCH(
           ? body.video_duration_limit_sec
           : null,
         typeof body.max_score === "number" ? body.max_score : null,
+        nextType,
       ]
     );
 
@@ -110,6 +122,7 @@ export async function PATCH(
       status: "success",
       details: {
         is_active: body.is_active ?? undefined,
+        is_enabled: body.is_enabled ?? undefined,
         submissions_open: body.submissions_open ?? undefined,
       },
     });
@@ -125,6 +138,69 @@ export async function PATCH(
     console.error("Update round error:", error);
     return NextResponse.json(
       { error: "Failed to update round." },
+      { status: 500 }
+    );
+  }
+}
+
+export async function DELETE(
+  _req: NextRequest,
+  context: { params: Promise<{ id: string }> }
+) {
+  const admin = await getAuthenticatedAdmin(["super_admin", "admin"]);
+  if (!admin) {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
+
+  try {
+    const { id } = await context.params;
+    const round = await dbQueryOne<{ id: string; round_number: number; title: string }>(
+      `SELECT id, round_number, title FROM rounds WHERE id = $1`,
+      [id]
+    );
+    if (!round) {
+      return NextResponse.json({ error: "Round not found" }, { status: 404 });
+    }
+
+    const subFiles = await dbQuery<{ file_path: string }>(
+      `SELECT file_path FROM submissions WHERE round_id = $1`,
+      [id]
+    );
+    for (const sf of subFiles) {
+      if (sf.file_path) {
+        await deleteStoredFile(sf.file_path).catch(() => {});
+      }
+    }
+
+    const assetFiles = await dbQuery<{ storage_path: string }>(
+      `SELECT storage_path FROM reference_images WHERE round_id = $1`,
+      [id]
+    );
+    for (const af of assetFiles) {
+      if (af.storage_path) {
+        await deleteStoredFile(af.storage_path).catch(() => {});
+      }
+    }
+
+    await dbExecute(`DELETE FROM rounds WHERE id = $1`, [id]);
+    await recalculateLeaderboard();
+
+    await logActivity({
+      actor_type: "admin",
+      actor_identity: admin.email,
+      activity_type: "ROUND_DELETED",
+      round_number: round.round_number,
+      status: "info",
+      details: { title: round.title },
+    });
+
+    publishRealtimeEvent("round_updated", { round_id: id });
+    publishRealtimeEvent("event_settings_updated", {});
+    return NextResponse.json({ ok: true });
+  } catch (error) {
+    console.error("Delete round error:", error);
+    return NextResponse.json(
+      { error: "Failed to delete round." },
       { status: 500 }
     );
   }

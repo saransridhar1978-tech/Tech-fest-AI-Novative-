@@ -5,17 +5,17 @@ import { logActivity } from "@/lib/activity";
 import { computeLiveTimer, publishRealtimeEvent } from "@/lib/realtime";
 import { deleteStoredFile, saveUploadedFile } from "@/lib/storage";
 
-const ROUND_MIMES: Record<number, Set<string>> = {
-  1: new Set(["image/png", "image/jpeg", "image/jpg", "image/webp"]),
-  2: new Set(["video/mp4", "video/webm", "video/quicktime"]),
-  3: new Set(["image/png", "image/jpeg", "image/jpg", "image/webp"]),
-};
+const IMAGE_MIMES = new Set(["image/png", "image/jpeg", "image/jpg", "image/webp"]);
+const VIDEO_MIMES = new Set(["video/mp4", "video/webm", "video/quicktime"]);
+const IMAGE_EXTS = new Set(["png", "jpg", "jpeg", "webp"]);
+const VIDEO_EXTS = new Set(["mp4", "webm", "mov"]);
 
-const ROUND_EXTS: Record<number, Set<string>> = {
-  1: new Set(["png", "jpg", "jpeg", "webp"]),
-  2: new Set(["mp4", "webm", "mov"]),
-  3: new Set(["png", "jpg", "jpeg", "webp"]),
-};
+function getAllowedForRound(roundNumber: number, roundType?: string | null) {
+  const isVideo = roundType === "submission_video" || (!roundType && roundNumber === 2);
+  return isVideo
+    ? { mimes: VIDEO_MIMES, exts: VIDEO_EXTS, isVideo: true }
+    : { mimes: IMAGE_MIMES, exts: IMAGE_EXTS, isVideo: false };
+}
 
 export async function POST(req: NextRequest) {
   const team = await getAuthenticatedParticipant();
@@ -57,7 +57,7 @@ export async function POST(req: NextRequest) {
       file = rawFile instanceof File ? rawFile : null;
     }
 
-    if (![1, 2, 3].includes(roundNumber)) {
+    if (!Number.isInteger(roundNumber) || roundNumber < 1) {
       return NextResponse.json(
         { error: "Invalid submission round." },
         { status: 400 }
@@ -89,32 +89,31 @@ export async function POST(req: NextRequest) {
     const round = await dbQueryOne<{
       id: string;
       round_number: number;
+      round_type: string | null;
       is_enabled: boolean;
       is_active: boolean;
       submissions_open: boolean;
       allow_resubmission: boolean;
       max_file_size_mb: number;
     }>(
-      `SELECT id, round_number, is_enabled, is_active, submissions_open, allow_resubmission, max_file_size_mb
+      `SELECT id, round_number, round_type, is_enabled, is_active, submissions_open, allow_resubmission, max_file_size_mb
        FROM rounds WHERE round_number = $1`,
       [roundNumber]
     );
 
     if (!round || !round.is_enabled) {
       return NextResponse.json(
-        { error: "This round is currently disabled." },
+        { error: "This round is currently disabled by the administrator." },
         { status: 403 }
       );
     }
 
-    if (
-      team.authorized_round !== roundNumber ||
-      (!round.is_active && !team.room_verified)
-    ) {
+    const portalSettings = await dbQueryOne<{ portal_config: { allow_submissions?: boolean } | null }>(
+      `SELECT portal_config FROM event_settings WHERE id = 1`
+    );
+    if (portalSettings?.portal_config?.allow_submissions === false) {
       return NextResponse.json(
-        {
-          error: `Your session is not authorized for Round ${roundNumber}. Verify the Round ${roundNumber} Room ID or Event Key.`,
-        },
+        { error: "Participant submissions are currently paused by the administrator." },
         { status: 403 }
       );
     }
@@ -163,13 +162,14 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    if (roundNumber === 2 && !title) {
+    const allowed = getAllowedForRound(roundNumber, round.round_type);
+    if (allowed.isVideo && !title) {
       return NextResponse.json(
-        { error: "Please enter a Video Title for Round 2." },
+        { error: `Please enter a Video Title for Round ${roundNumber}.` },
         { status: 400 }
       );
     }
-    if ([1, 2, 3].includes(roundNumber) && !promptText) {
+    if (!promptText) {
       return NextResponse.json(
         { error: `Please enter the original AI Prompt used for Round ${roundNumber}.` },
         { status: 400 }
@@ -181,15 +181,13 @@ export async function POST(req: NextRequest) {
     const fileSize = isJson ? preuploadedSize : file!.size;
 
     const ext = fileName.split(".").pop()?.toLowerCase() || "";
-    const validMime = ROUND_MIMES[roundNumber].has(fileMime);
-    const validExt = ROUND_EXTS[roundNumber].has(ext);
+    const validMime = allowed.mimes.has(fileMime);
+    const validExt = allowed.exts.has(ext);
 
     if (!validMime && !validExt) {
       return NextResponse.json(
         {
-          error: `Unsupported file format. Allowed formats: ${Array.from(
-            ROUND_EXTS[roundNumber]
-          )
+          error: `Unsupported file format. Allowed formats: ${Array.from(allowed.exts)
             .join(", ")
             .toUpperCase()}`,
         },

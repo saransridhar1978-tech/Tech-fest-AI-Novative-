@@ -13,15 +13,17 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { formatISTDateTime } from "@/lib/time";
-import type { Round, Submission } from "@/lib/types";
+import type { PortalConfig, Round, Submission } from "@/lib/types";
 
 export function SubmissionRoundPanel({
   round,
   existingSubmission,
+  portalConfig,
   onSubmitted,
 }: {
   round: Round;
   existingSubmission: Submission | null;
+  portalConfig?: PortalConfig;
   serverNow?: string;
   onSubmitted: () => void;
 }) {
@@ -43,15 +45,25 @@ export function SubmissionRoundPanel({
     round.allow_resubmission ||
     existingSubmission.allow_resubmit_override;
 
+  const isVideoRound =
+    round.round_type === "submission_video" ||
+    (!round.round_type && round.round_number === 2);
+
   const isTimerEnded = round.timer?.status === "ended";
+  const portalAllowSubmissions = portalConfig?.allow_submissions !== false;
 
   const submissionsClosed =
-    !round.is_enabled || !round.submissions_open || isTimerEnded;
+    !round.is_enabled ||
+    !round.submissions_open ||
+    !portalAllowSubmissions ||
+    isTimerEnded;
 
-  const acceptFormats =
-    round.round_number === 2
-      ? ".mp4,.webm,.mov,video/mp4,video/webm,video/quicktime"
-      : ".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp";
+  const acceptFormats = isVideoRound
+    ? ".mp4,.webm,.mov,video/mp4,video/webm,video/quicktime"
+    : ".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp";
+
+  const showInstructions = portalConfig?.show_instructions !== false;
+  const showAssets = portalConfig?.show_reference_assets !== false;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -203,7 +215,7 @@ export function SubmissionRoundPanel({
               <p className="text-[11px] font-bold uppercase tracking-widest text-cyan-300">
                 {round.round_number === 1
                   ? "Active Meme Theme"
-                  : round.round_number === 2
+                  : isVideoRound
                   ? "Video Challenge Topic"
                   : "Challenge Focus"}
               </p>
@@ -269,7 +281,7 @@ export function SubmissionRoundPanel({
               <span className="text-slate-400 block">Limits</span>
               <span className="font-mono-tech font-bold text-cyan-300">
                 Max {round.max_file_size_mb} MB
-                {round.round_number === 2 && round.video_duration_limit_sec
+                {isVideoRound && round.video_duration_limit_sec
                   ? ` • ${round.video_duration_limit_sec}s`
                   : ""}
               </span>
@@ -280,76 +292,86 @@ export function SubmissionRoundPanel({
 
       {/* Instructions & Reference Materials */}
       <div className="grid gap-6 lg:grid-cols-12">
-        <div className="lg:col-span-5 space-y-5">
-          <div className="glass-card rounded-3xl p-6 space-y-3">
-            <h3 className="text-base font-bold text-white">
-              Instructions & Rules
-            </h3>
-            <div className="space-y-2.5">
-              {(round.instructions || []).map((inst) => (
-                <div
-                  key={inst.id}
-                  className="rounded-xl border border-slate-800 bg-slate-950/60 p-3"
-                >
-                  <p className="text-xs font-bold text-purple-300">
-                    {inst.step_order}. {inst.title}
-                  </p>
-                  <p className="mt-1 text-xs text-slate-300">{inst.content}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="glass-card rounded-3xl p-6 space-y-3">
-            <h3 className="text-base font-bold text-white">
-              {round.round_number === 3
-                ? "Target Reference Image (Recreate This!)"
-                : "Reference Materials"}
-            </h3>
-            {(round.reference_assets || []).length === 0 ? (
-              <p className="text-xs text-slate-400">
-                No reference materials uploaded for this round yet.
-              </p>
-            ) : (
-              <div className="space-y-3">
-                {(round.reference_assets || []).map((asset) => (
-                  <div
-                    key={asset.id}
-                    className="rounded-2xl border border-cyan-500/25 bg-slate-950/70 p-3 space-y-2"
-                  >
-                    <p className="text-xs font-bold text-cyan-200">
-                      {asset.title}
-                    </p>
-                    {asset.caption && (
-                      <p className="text-[11px] text-slate-400">
-                        {asset.caption}
+        {(showInstructions || showAssets) && (
+          <div className="lg:col-span-5 space-y-5">
+            {showInstructions && (
+              <div className="glass-card rounded-3xl p-6 space-y-3">
+                <h3 className="text-base font-bold text-white">
+                  Instructions & Rules
+                </h3>
+                <div className="space-y-2.5">
+                  {(round.instructions || []).map((inst) => (
+                    <div
+                      key={inst.id}
+                      className="rounded-xl border border-slate-800 bg-slate-950/60 p-3"
+                    >
+                      <p className="text-xs font-bold text-purple-300">
+                        {inst.step_order}. {inst.title}
                       </p>
-                    )}
-                    {asset.mime_type.startsWith("video/") ? (
-                      <video
-                        src={`/api/files/${asset.storage_path}`}
-                        controls
-                        className="w-full max-h-60 rounded-xl bg-black"
-                      />
-                    ) : (
-                      <img
-                        src={`/api/files/${asset.storage_path}`}
-                        alt={asset.title}
-                        className="w-full max-h-72 object-contain rounded-xl bg-slate-950"
-                      />
-                    )}
+                      <p className="mt-1 text-xs text-slate-300">{inst.content}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {showAssets && (
+              <div className="glass-card rounded-3xl p-6 space-y-3">
+                <h3 className="text-base font-bold text-white">
+                  {round.round_number === 3
+                    ? "Target Reference Image (Recreate This!)"
+                    : "Reference Materials"}
+                </h3>
+                {(round.reference_assets || []).length === 0 ? (
+                  <p className="text-xs text-slate-400">
+                    No reference materials uploaded for this round yet.
+                  </p>
+                ) : (
+                  <div className="space-y-3">
+                    {(round.reference_assets || []).map((asset) => (
+                      <div
+                        key={asset.id}
+                        className="rounded-2xl border border-cyan-500/25 bg-slate-950/70 p-3 space-y-2"
+                      >
+                        <p className="text-xs font-bold text-cyan-200">
+                          {asset.title}
+                        </p>
+                        {asset.caption && (
+                          <p className="text-[11px] text-slate-400">
+                            {asset.caption}
+                          </p>
+                        )}
+                        {asset.mime_type.startsWith("video/") ? (
+                          <video
+                            src={`/api/files/${asset.storage_path}`}
+                            controls
+                            className="w-full max-h-60 rounded-xl bg-black"
+                          />
+                        ) : (
+                          <img
+                            src={`/api/files/${asset.storage_path}`}
+                            alt={asset.title}
+                            className="w-full max-h-72 object-contain rounded-xl bg-slate-950"
+                          />
+                        )}
+                      </div>
+                    ))}
                   </div>
-                ))}
+                )}
               </div>
             )}
           </div>
-        </div>
+        )}
 
         {/* Submission Upload Box */}
-        <div className="lg:col-span-7 glass-card rounded-3xl p-6 space-y-5">
+        <div
+          className={`${
+            showInstructions || showAssets ? "lg:col-span-7" : "lg:col-span-12"
+          } glass-card rounded-3xl p-6 space-y-5`}
+        >
           <div className="flex items-center justify-between">
             <h3 className="text-lg font-bold text-white flex items-center gap-2">
-              {round.round_number === 2 ? (
+              {isVideoRound ? (
                 <Film className="h-5 w-5 text-cyan-400" />
               ) : (
                 <FileImage className="h-5 w-5 text-purple-400" />
@@ -442,7 +464,7 @@ export function SubmissionRoundPanel({
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4">
-              {round.round_number === 2 && (
+              {isVideoRound && (
                 <div>
                   <label className="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
                     Video Title *
@@ -474,7 +496,7 @@ export function SubmissionRoundPanel({
 
               <div>
                 <label className="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5">
-                  {round.round_number === 2
+                  {isVideoRound
                     ? "Director Notes (Optional)"
                     : "Explanation / Caption Notes (Optional)"}
                 </label>

@@ -93,8 +93,9 @@ CREATE TABLE IF NOT EXISTS participants (
 
 CREATE TABLE IF NOT EXISTS rounds (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  round_number INTEGER NOT NULL UNIQUE CHECK (round_number BETWEEN 1 AND 4),
+  round_number INTEGER NOT NULL UNIQUE CHECK (round_number >= 1),
   slug VARCHAR(60) NOT NULL UNIQUE,
+  round_type VARCHAR(40) NOT NULL DEFAULT 'submission_image',
   title VARCHAR(180) NOT NULL,
   subtitle VARCHAR(255),
   theme TEXT,
@@ -262,8 +263,14 @@ CREATE TABLE IF NOT EXISTS event_settings (
   schedule JSONB NOT NULL DEFAULT '[]'::jsonb,
   rules JSONB NOT NULL DEFAULT '[]'::jsonb,
   contact_info JSONB NOT NULL DEFAULT '{}'::jsonb,
+  portal_config JSONB NOT NULL DEFAULT '{"show_banner":true,"banner_title":"AI ARENA Live Control","banner_message":"Welcome to AI ARENA! Access your enabled competition rounds below and submit before the admin deadline.","show_team_card":true,"show_progress_strip":true,"show_instructions":true,"show_reference_assets":true,"show_submissions_history":true,"allow_submissions":true,"custom_sections":[]}'::jsonb,
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+ALTER TABLE rounds DROP CONSTRAINT IF EXISTS rounds_round_number_check;
+ALTER TABLE rounds ADD CONSTRAINT rounds_round_number_check CHECK (round_number >= 1);
+ALTER TABLE rounds ADD COLUMN IF NOT EXISTS round_type VARCHAR(40) NOT NULL DEFAULT 'submission_image';
+ALTER TABLE event_settings ADD COLUMN IF NOT EXISTS portal_config JSONB NOT NULL DEFAULT '{"show_banner":true,"banner_title":"AI ARENA Live Control","banner_message":"Welcome to AI ARENA! Access your enabled competition rounds below and submit before the admin deadline.","show_team_card":true,"show_progress_strip":true,"show_instructions":true,"show_reference_assets":true,"show_submissions_history":true,"allow_submissions":true,"custom_sections":[]}'::jsonb;
 
 CREATE TABLE IF NOT EXISTS event_keys (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),

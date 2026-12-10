@@ -1,6 +1,6 @@
 import crypto from "crypto";
 import { NextRequest, NextResponse } from "next/server";
-import { getAuthenticatedAdmin } from "@/lib/auth";
+import { getAuthenticatedAdmin, hashPassword } from "@/lib/auth";
 import { dbQuery, dbQueryOne, dbTransaction } from "@/lib/db";
 import { generateUniqueEventKey, logActivity, maskEventKey } from "@/lib/activity";
 import { recalculateLeaderboard } from "@/lib/leaderboard";
@@ -29,8 +29,11 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
     const teamName = String(body.team_name || "").trim();
     const leaderName = String(body.leader_name || "").trim();
-    const leaderEmail = String(body.leader_email || "").trim() || null;
+    const leaderEmail = String(body.leader_email || "").trim().toLowerCase() || null;
     const leaderPhone = String(body.leader_phone || "").trim() || null;
+    const rawPassword = String(body.password || "");
+    const passwordHash =
+      rawPassword.length >= 8 ? await hashPassword(rawPassword) : null;
     const roomId = body.room_id ? String(body.room_id) : null;
     const rawCode = String(body.team_code || "").trim().toUpperCase();
     const teamCode = rawCode || (await generateUniqueTeamCode());
@@ -38,7 +41,7 @@ export async function POST(req: NextRequest) {
     const regNo =
       rawRegNo || `REG-2026-${teamCode.replace(/[^A-Z0-9]/g, "")}`;
     const regStatus = String(body.registration_status || "registered");
-    const autoGenerateRound1Key = body.auto_generate_key !== false;
+    const autoGenerateRound1Key = body.auto_generate_key === true;
     const members: string[] = Array.isArray(body.members)
       ? body.members.map((m: unknown) => String(m).trim()).filter(Boolean)
       : [];
@@ -101,8 +104,8 @@ export async function POST(req: NextRequest) {
       }>(
         `INSERT INTO teams (
           team_code, registration_number, team_name, leader_name,
-          leader_email, leader_phone, room_id, is_active, registration_status
-        ) VALUES ($1, $2, $3, $4, $5, $6, $7, TRUE, $8)
+          leader_email, leader_phone, password_hash, room_id, is_active, registration_status
+        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, TRUE, $9)
         RETURNING id, team_code, registration_number, team_name, leader_name, leader_email, leader_phone, room_id, is_active, registration_status, current_round_number, created_at, updated_at`,
         [
           teamCode,
@@ -111,6 +114,7 @@ export async function POST(req: NextRequest) {
           leaderName,
           leaderEmail,
           leaderPhone,
+          passwordHash,
           roomId,
           ["registered", "verified", "suspended", "checked_in"].includes(regStatus)
             ? regStatus
