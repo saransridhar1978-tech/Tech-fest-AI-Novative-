@@ -1,6 +1,6 @@
 import crypto from "crypto";
 import { NextRequest, NextResponse } from "next/server";
-import { dbQueryOne, dbTransaction } from "@/lib/db";
+import { dbTransaction } from "@/lib/db";
 import {
   ADMIN_COOKIE_NAME,
   hashPassword,
@@ -11,16 +11,7 @@ import { logActivity } from "@/lib/activity";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { publishRealtimeEvent } from "@/lib/realtime";
 
-async function generateUniqueTeamCode(): Promise<string> {
-  for (let i = 0; i < 15; i++) {
-    const num = crypto.randomInt(1000, 9999);
-    const code = `AIA-${num}`;
-    const existing = await dbQueryOne(
-      `SELECT id FROM teams WHERE UPPER(team_code) = UPPER($1)`,
-      [code]
-    );
-    if (!existing) return code;
-  }
+function generateUniqueTeamCode(): string {
   return `AIA-${crypto.randomBytes(3).toString("hex").toUpperCase()}`;
 }
 
@@ -83,10 +74,8 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const [passwordHash, teamCode] = await Promise.all([
-      hashPassword(password),
-      generateUniqueTeamCode(),
-    ]);
+    const passwordHash = await hashPassword(password);
+    const teamCode = generateUniqueTeamCode();
     const regNo = `REG-2026-${teamCode.replace(/[^A-Z0-9]/g, "")}`;
 
     const result = await dbTransaction(async (tx) => {
