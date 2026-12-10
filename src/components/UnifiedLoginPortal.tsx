@@ -17,7 +17,11 @@ import { AiArenaBackground } from "@/components/AiArenaBackground";
 import { ArenaLogo } from "@/components/ArenaLogo";
 
 type PortalSelection = "participant" | "admin";
-type AuthView = "participant_login" | "participant_register" | "admin_login";
+type AuthView =
+  | "participant_login"
+  | "participant_register"
+  | "admin_login"
+  | "admin_register";
 
 export function UnifiedLoginPortal({
   initialView = "participant_login",
@@ -42,12 +46,18 @@ export function UnifiedLoginPortal({
   const [adminEmail, setAdminEmail] = useState("");
   const [adminPassword, setAdminPassword] = useState("");
 
+  // Admin Registration State
+  const [adminRegName, setAdminRegName] = useState("");
+  const [adminRegEmail, setAdminRegEmail] = useState("");
+  const [adminRegPassword, setAdminRegPassword] = useState("");
+  const [adminRegConfirm, setAdminRegConfirm] = useState("");
+
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
   const selectedPortal: PortalSelection =
-    view === "admin_login" ? "admin" : "participant";
+    view === "admin_login" || view === "admin_register" ? "admin" : "participant";
 
   const switchView = (next: AuthView) => {
     setView(next);
@@ -150,6 +160,49 @@ export function UnifiedLoginPortal({
       router.refresh();
     } catch {
       setError("Network error during administrator login. Please try again.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleAdminRegister = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (submitting) return;
+    setError(null);
+    setSuccess(null);
+
+    if (adminRegPassword !== adminRegConfirm) {
+      setError("Password and Confirm Password do not match.");
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const res = await fetch("/api/auth/admin/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: adminRegName,
+          email: adminRegEmail,
+          password: adminRegPassword,
+          confirm_password: adminRegConfirm,
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        setError(json.error || "Could not complete administrator registration.");
+        return;
+      }
+      setAdminEmail(adminRegEmail.trim().toLowerCase());
+      setAdminPassword("");
+      setAdminRegName("");
+      setAdminRegEmail("");
+      setAdminRegPassword("");
+      setAdminRegConfirm("");
+      setView("admin_login");
+      setSuccess(json.message || "Admin Registration Successful!");
+    } catch {
+      setError("Network error during administrator registration.");
     } finally {
       setSubmitting(false);
     }
@@ -441,14 +494,23 @@ export function UnifiedLoginPortal({
 
           {view === "admin_login" && (
             <form onSubmit={handleAdminLogin} className="space-y-4">
-              <div className="border-b border-slate-800/80 pb-3">
-                <h2 className="text-lg font-bold text-white flex items-center gap-2">
-                  <ShieldCheck className="h-5 w-5 text-purple-400" />
-                  Administrator Login
-                </h2>
-                <p className="text-xs text-slate-400">
-                  Authorized coordinators only. Sign in with Administrator Email ID and Password.
-                </p>
+              <div className="flex items-center justify-between gap-2 border-b border-slate-800/80 pb-3">
+                <div>
+                  <h2 className="text-lg font-bold text-white flex items-center gap-2">
+                    <ShieldCheck className="h-5 w-5 text-purple-400" />
+                    Administrator Login
+                  </h2>
+                  <p className="text-xs text-slate-400">
+                    Sign in with Administrator Email ID and Password.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => switchView("admin_register")}
+                  className="shrink-0 rounded-lg border border-purple-400/50 bg-purple-500/15 px-2.5 py-1 text-[11px] font-bold text-purple-200 hover:bg-purple-500/25 transition"
+                >
+                  Register as Admin
+                </button>
               </div>
 
               <div>
@@ -503,6 +565,141 @@ export function UnifiedLoginPortal({
                 {submitting ? "Verifying Admin..." : "Login"}
                 <ArrowRight className="h-4 w-4" />
               </button>
+
+              <p className="pt-2 border-t border-slate-800/80 text-center text-xs text-slate-400">
+                New administrator?{" "}
+                <button
+                  type="button"
+                  onClick={() => switchView("admin_register")}
+                  className="font-semibold text-purple-300 hover:text-purple-200 underline underline-offset-2"
+                >
+                  Register as Admin
+                </button>
+              </p>
+            </form>
+          )}
+
+          {view === "admin_register" && (
+            <form onSubmit={handleAdminRegister} className="space-y-3.5">
+              <div className="flex items-center justify-between gap-2 border-b border-slate-800/80 pb-3">
+                <div>
+                  <h2 className="text-lg font-bold text-white flex items-center gap-2">
+                    <ShieldCheck className="h-5 w-5 text-purple-400" />
+                    Admin Registration
+                  </h2>
+                  <p className="text-xs text-slate-400">
+                    Create an administrator account using your email and password.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => switchView("admin_login")}
+                  className="shrink-0 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1 text-[11px] font-bold text-slate-300 hover:text-white transition"
+                >
+                  Log in
+                </button>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="admin-reg-name"
+                  className="block text-[11px] font-semibold uppercase tracking-wider text-slate-300 mb-1"
+                >
+                  Administrator Full Name *
+                </label>
+                <div className="relative">
+                  <UserCheck className="absolute left-3 top-2.5 h-4 w-4 text-purple-400" />
+                  <input
+                    id="admin-reg-name"
+                    type="text"
+                    required
+                    value={adminRegName}
+                    onChange={(e) => setAdminRegName(e.target.value)}
+                    placeholder="Full Name"
+                    className="w-full rounded-xl border border-slate-700/80 bg-slate-950/80 pl-9 pr-3 py-2 text-sm text-white placeholder:text-slate-500 focus:border-purple-400 focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="admin-reg-email"
+                  className="block text-[11px] font-semibold uppercase tracking-wider text-slate-300 mb-1"
+                >
+                  Email Address *
+                </label>
+                <div className="relative">
+                  <Mail className="absolute left-3 top-2.5 h-4 w-4 text-purple-400" />
+                  <input
+                    id="admin-reg-email"
+                    type="email"
+                    required
+                    value={adminRegEmail}
+                    onChange={(e) => setAdminRegEmail(e.target.value)}
+                    placeholder="admin@college.edu"
+                    className="w-full rounded-xl border border-slate-700/80 bg-slate-950/80 pl-9 pr-3 py-2 text-sm text-white placeholder:text-slate-500 focus:border-purple-400 focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label
+                    htmlFor="admin-reg-password"
+                    className="block text-[11px] font-semibold uppercase tracking-wider text-slate-300 mb-1"
+                  >
+                    Password *
+                  </label>
+                  <input
+                    id="admin-reg-password"
+                    type="password"
+                    required
+                    minLength={8}
+                    value={adminRegPassword}
+                    onChange={(e) => setAdminRegPassword(e.target.value)}
+                    placeholder="Min 8 chars"
+                    className="w-full rounded-xl border border-slate-700/80 bg-slate-950/80 px-3.5 py-2 text-sm text-white placeholder:text-slate-500 focus:border-purple-400 focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label
+                    htmlFor="admin-reg-confirm"
+                    className="block text-[11px] font-semibold uppercase tracking-wider text-slate-300 mb-1"
+                  >
+                    Confirm Password *
+                  </label>
+                  <input
+                    id="admin-reg-confirm"
+                    type="password"
+                    required
+                    minLength={8}
+                    value={adminRegConfirm}
+                    onChange={(e) => setAdminRegConfirm(e.target.value)}
+                    placeholder="Re-enter password"
+                    className="w-full rounded-xl border border-slate-700/80 bg-slate-950/80 px-3.5 py-2 text-sm text-white placeholder:text-slate-500 focus:border-purple-400 focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                disabled={submitting}
+                className="w-full mt-1 inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 px-5 py-2.5 text-sm font-bold text-white shadow-lg shadow-purple-600/30 transition hover:brightness-110 disabled:opacity-50"
+              >
+                {submitting ? "Creating Administrator..." : "Register Administrator"}
+                <ArrowRight className="h-4 w-4" />
+              </button>
+
+              <p className="pt-2 border-t border-slate-800/80 text-center text-xs text-slate-400">
+                Already registered?{" "}
+                <button
+                  type="button"
+                  onClick={() => switchView("admin_login")}
+                  className="font-semibold text-purple-300 hover:text-purple-200 underline underline-offset-2"
+                >
+                  Log in
+                </button>
+              </p>
             </form>
           )}
         </div>
