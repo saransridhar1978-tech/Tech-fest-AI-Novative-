@@ -13,8 +13,9 @@ export async function GET() {
   );
   const count = row?.cnt ?? 0;
   return NextResponse.json({
-    setup_required: count === 0,
-    requires_invite_code: count > 0,
+    registration_open: count === 0,
+    admin_exists: count > 0,
+    admin_count: count,
   });
 }
 
@@ -34,11 +35,13 @@ export async function POST(req: NextRequest) {
     const email = String(body.email || "").trim().toLowerCase();
     const password = String(body.password || "");
     const confirmPassword = String(body.confirm_password || "");
-    const inviteCode = String(body.invite_code || "").trim().toUpperCase();
 
     if (!name || !email || !password || !confirmPassword) {
       return NextResponse.json(
-        { error: "Full name, email, password, and confirm password are required." },
+        {
+          error:
+            "Administrator full name, email address, password, and confirm password are required.",
+        },
         { status: 400 }
       );
     }
@@ -56,7 +59,7 @@ export async function POST(req: NextRequest) {
     }
     if (password !== confirmPassword) {
       return NextResponse.json(
-        { error: "Password and confirm password do not match." },
+        { error: "Password and Confirm Password do not match." },
         { status: 400 }
       );
     }
@@ -64,65 +67,46 @@ export async function POST(req: NextRequest) {
     const passwordHash = await hashPassword(password);
 
     const outcome = await dbTransaction(async (tx) => {
+      // Serialize initial-admin registration so concurrent requests cannot race.
+      await tx.query(`SELECT pg_advisory_xact_lock(918273)`);
+
       const countRes = await tx.query<{ cnt: number }>(
         `SELECT COUNT(*)::int AS cnt FROM admin_users`
       );
       const existingAdmins = countRes.rows[0]?.cnt ?? 0;
+
+      if (existingAdmins > 0) {
+        return {
+          error:
+            "Initial administrator is already registered. Public administrator registration is disabled. Additional administrators must be created inside the authenticated Admin Portal.",
+          status: 403 as const,
+        };
+      }
 
       const existingEmail = await tx.query<{ id: string }>(
         `SELECT id FROM admin_users WHERE LOWER(TRIM(email)) = $1`,
         [email]
       );
       if (existingEmail.rows[0]) {
-        return { error: "An administrator account with this email is already registered.", status: 409 as const };
+        return {
+          error: "An administrator account with this email is already registered.",
+          status: 409 as const,
+        };
       }
 
-      let assignedRole: AdminRole = "super_admin";
-      let usedInviteId: string | null = null;
-
-      if (existingAdmins > 0) {
-        if (!inviteCode) {
-          return {
-            error:
-              "Public administrator registration is restricted. Enter a valid Administrator Invitation Code issued by a Super Admin.",
-            status: 403 as const,
-          };
-        }
-
-        const envInvite = process.env.ADMIN_INVITE_CODE?.trim().toUpperCase();
-        if (envInvite && inviteCode === envInvite) {
-          assignedRole = "admin";
-        } else {
-          const invRes = await tx.query<{
-            id: string;
-            role: AdminRole;
-            is_active: boolean;
-            expires_at: string | null;
-            used_by: string | null;
-          }>(
-            `SELECT id, role, is_active, expires_at::text AS expires_at, used_by
-             FROM admin_invites
-             WHERE UPPER(TRIM(invite_code)) = $1
-             FOR UPDATE`,
-            [inviteCode]
-          );
-          const inv = invRes.rows[0];
-          if (
-            !inv ||
-            !inv.is_active ||
-            inv.used_by ||
-            (inv.expires_at && new Date(inv.expires_at).getTime() <= Date.now())
-          ) {
-            return {
-              error: "Invalid, expired, or already used Administrator Invitation Code.",
-              status: 403 as const,
-            };
-          }
-          assignedRole = inv.role;
-          usedInviteId = inv.id;
-        }
+      const participantCollision = await tx.query<{ id: string }>(
+        `SELECT id FROM teams WHERE LOWER(TRIM(leader_email)) = $1`,
+        [email]
+      );
+      if (participantCollision.rows[0]) {
+        return {
+          error:
+            "This email is already used by a participant team. Administrator accounts must use a separate email.",
+          status: 409 as const,
+        };
       }
 
+      const assignedRole: AdminRole = "super_admin";
       const createdRes = await tx.query<{
         id: string;
         email: string;
@@ -135,18 +119,8 @@ export async function POST(req: NextRequest) {
          RETURNING id, email, name, role, created_at`,
         [email, name, passwordHash, assignedRole]
       );
-      const created = createdRes.rows[0];
 
-      if (usedInviteId) {
-        await tx.query(
-          `UPDATE admin_invites
-           SET used_by = $2, used_at = NOW(), is_active = FALSE
-           WHERE id = $1`,
-          [usedInviteId, created.id]
-        );
-      }
-
-      return { created, status: 201 as const };
+      return { created: createdRes.rows[0], status: 201 as const };
     });
 
     if ("error" in outcome) {
@@ -172,7 +146,8 @@ export async function POST(req: NextRequest) {
       {
         ok: true,
         admin: outcome.created,
-        message: "Administrator account created successfully! Please log in with your email and password.",
+        message:
+          "Administrator registered successfully! You can now log in with your email and password.",
       },
       { status: 201 }
     );

@@ -52,20 +52,17 @@ const DEFAULT_PROMPT_CHALLENGE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" wi
 
 export async function ensureDatabaseSeeded(db: MinimalDb): Promise<void> {
   const counts = await db.query<{
-    admins: string;
     rounds: string;
     settings: string;
     stages: string;
   }>(
     `SELECT
-      (SELECT COUNT(*)::text FROM admin_users) AS admins,
       (SELECT COUNT(*)::text FROM rounds) AS rounds,
       (SELECT COUNT(*)::text FROM event_settings) AS settings,
       (SELECT COUNT(*)::text FROM riddle_stages) AS stages`
   );
   const c = counts.rows[0];
   if (
-    Number(c?.admins ?? 0) > 0 &&
     Number(c?.rounds ?? 0) > 0 &&
     Number(c?.settings ?? 0) > 0 &&
     Number(c?.stages ?? 0) > 0
@@ -92,37 +89,40 @@ export async function ensureDatabaseSeeded(db: MinimalDb): Promise<void> {
     roomMap.set(r.room_number, res.rows[0].id);
   }
 
-  // 2. Admin Users
+  // 2. Admin Users (optional bootstrap when explicitly provided; otherwise first admin registers directly)
   const isStrictProduction =
     process.env.VERCEL === "1" ||
     process.env.REQUIRE_EXTERNAL_SERVICES === "true";
 
   const envEmail = process.env.ADMIN_BOOTSTRAP_EMAIL?.trim().toLowerCase();
   const envPass = process.env.ADMIN_BOOTSTRAP_PASSWORD?.trim();
+  let superAdminId: string | null = null;
 
-  if (isStrictProduction) {
-    if (!envEmail || !envPass || envPass === "Admin@AiArena2026!") {
-      throw new Error(
-        "Production ADMIN_BOOTSTRAP_EMAIL and non-sample ADMIN_BOOTSTRAP_PASSWORD must be configured."
-      );
-    }
+  if (
+    process.env.SKIP_ADMIN_SEED !== "true" &&
+    envEmail &&
+    envPass &&
+    envPass !== "Admin@AiArena2026!"
+  ) {
+    const adminName = process.env.ADMIN_BOOTSTRAP_NAME || "Chief AI Coordinator";
+    const adminHash = await bcrypt.hash(envPass, 10);
+
+    const superAdminRes = await db.query<{ id: string }>(
+      `INSERT INTO admin_users (email, name, password_hash, role, is_active)
+       VALUES ($1, $2, $3, 'super_admin', TRUE)
+       ON CONFLICT (email) DO UPDATE SET name = EXCLUDED.name
+       RETURNING id`,
+      [envEmail, adminName, adminHash]
+    );
+    superAdminId = superAdminRes.rows[0].id;
+  } else {
+    const existingAdmin = await db.query<{ id: string }>(
+      `SELECT id FROM admin_users ORDER BY created_at ASC LIMIT 1`
+    );
+    superAdminId = existingAdmin.rows[0]?.id ?? null;
   }
 
-  const adminEmail = envEmail || "admin@aiarena.edu";
-  const adminPass = envPass || "Admin@AiArena2026!";
-  const adminName = process.env.ADMIN_BOOTSTRAP_NAME || "Chief AI Coordinator";
-  const adminHash = await bcrypt.hash(adminPass, 10);
-
-  const superAdminRes = await db.query<{ id: string }>(
-    `INSERT INTO admin_users (email, name, password_hash, role, is_active)
-     VALUES ($1, $2, $3, 'super_admin', TRUE)
-     ON CONFLICT (email) DO UPDATE SET name = EXCLUDED.name
-     RETURNING id`,
-    [adminEmail, adminName, adminHash]
-  );
-  const superAdminId = superAdminRes.rows[0].id;
-
-  if (!isStrictProduction) {
+  if (!isStrictProduction && process.env.SKIP_ADMIN_SEED !== "true" && superAdminId) {
     const evalHash = await bcrypt.hash("Eval@AiArena2026!", 10);
     await db.query(
       `INSERT INTO admin_users (email, name, password_hash, role, assigned_room_id, is_active)

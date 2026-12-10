@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { dbQueryOne } from "@/lib/db";
 import {
   ADMIN_COOKIE_NAME,
+  PARTICIPANT_COOKIE_NAME,
   signAdminToken,
   verifyPassword,
   getAuthenticatedAdmin,
@@ -42,7 +43,7 @@ export async function POST(req: NextRequest) {
       is_active: boolean;
     }>(
       `SELECT id, email, name, password_hash, role, assigned_room_id, is_active
-       FROM admin_users WHERE LOWER(email) = $1`,
+       FROM admin_users WHERE LOWER(TRIM(email)) = $1`,
       [email]
     );
 
@@ -91,6 +92,9 @@ export async function POST(req: NextRequest) {
     });
 
     const res = NextResponse.json({
+      ok: true,
+      role: "admin",
+      redirect: "/admin",
       admin: {
         id: admin.id,
         email: admin.email,
@@ -100,6 +104,7 @@ export async function POST(req: NextRequest) {
       },
     });
 
+    res.cookies.delete(PARTICIPANT_COOKIE_NAME);
     res.cookies.set(ADMIN_COOKIE_NAME, token, {
       httpOnly: true,
       sameSite: "lax",

@@ -22,17 +22,6 @@ export interface RoomAccessRecord {
   verified_at: string;
 }
 
-export interface AdminInvite {
-  id: string;
-  invite_code: string;
-  role: AdminRole;
-  is_active: boolean;
-  expires_at: string | null;
-  used_by: string | null;
-  used_at: string | null;
-  created_at: string;
-}
-
 export interface AdminUser {
   id: string;
   email: string;

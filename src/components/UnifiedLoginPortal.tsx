@@ -13,12 +13,11 @@ import {
   AlertCircle,
   CheckCircle2,
   Cpu,
-  KeyRound,
 } from "lucide-react";
 import { AiArenaBackground } from "@/components/AiArenaBackground";
 import { ArenaLogo } from "@/components/ArenaLogo";
 
-type AuthView = "login" | "register_participant" | "register_admin";
+type AuthView = "login" | "admin_login" | "register_participant" | "register_admin";
 
 export function UnifiedLoginPortal({
   initialView = "login",
@@ -32,6 +31,10 @@ export function UnifiedLoginPortal({
   const [loginEmail, setLoginEmail] = useState("");
   const [loginPassword, setLoginPassword] = useState("");
 
+  // Separate Admin Login Form State
+  const [adminLoginEmail, setAdminLoginEmail] = useState("");
+  const [adminLoginPassword, setAdminLoginPassword] = useState("");
+
   // Participant Registration State
   const [teamName, setTeamName] = useState("");
   const [leaderName, setLeaderName] = useState("");
@@ -41,24 +44,25 @@ export function UnifiedLoginPortal({
   const [partPassword, setPartPassword] = useState("");
   const [partConfirm, setPartConfirm] = useState("");
 
-  // Admin Registration State
+  // Admin Registration State (Email & Password only — no invite or verification codes)
   const [adminName, setAdminName] = useState("");
   const [adminEmail, setAdminEmail] = useState("");
-  const [adminInviteCode, setAdminInviteCode] = useState("");
   const [adminPassword, setAdminPassword] = useState("");
   const [adminConfirm, setAdminConfirm] = useState("");
-  const [requiresInvite, setRequiresInvite] = useState(true);
+  const [adminRegOpen, setAdminRegOpen] = useState<boolean | null>(null);
 
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
-    if (view === "register_admin") {
+    if (view === "register_admin" || view === "admin_login") {
       fetch("/api/auth/admin/register", { cache: "no-store" })
         .then((r) => (r.ok ? r.json() : null))
         .then((j) => {
-          if (j) setRequiresInvite(Boolean(j.requires_invite_code));
+          if (j && typeof j.registration_open === "boolean") {
+            setAdminRegOpen(j.registration_open);
+          }
         })
         .catch(() => {});
     }
@@ -92,6 +96,36 @@ export function UnifiedLoginPortal({
       router.refresh();
     } catch {
       setError("Network error during login. Please try again.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleAdminLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (submitting) return;
+    setError(null);
+    setSuccess(null);
+    setSubmitting(true);
+
+    try {
+      const res = await fetch("/api/auth/admin", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: adminLoginEmail,
+          password: adminLoginPassword,
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        setError(json.error || "Invalid administrator email or password.");
+        return;
+      }
+      router.push(json.redirect || "/admin");
+      router.refresh();
+    } catch {
+      setError("Network error during administrator login. Please try again.");
     } finally {
       setSubmitting(false);
     }
@@ -159,21 +193,24 @@ export function UnifiedLoginPortal({
         body: JSON.stringify({
           name: adminName,
           email: adminEmail,
-          invite_code: adminInviteCode,
           password: adminPassword,
           confirm_password: adminConfirm,
         }),
       });
       const json = await res.json();
       if (!res.ok) {
+        if (res.status === 403) {
+          setAdminRegOpen(false);
+        }
         setError(json.error || "Administrator registration failed.");
         return;
       }
-      setLoginEmail(adminEmail);
-      setLoginPassword("");
-      setView("login");
+      setAdminLoginEmail(adminEmail);
+      setAdminLoginPassword("");
+      setAdminRegOpen(false);
+      setView("admin_login");
       setSuccess(
-        json.message || "Administrator account created! Please log in with your credentials."
+        json.message || "Administrator account created! Please log in with your email and password."
       );
     } catch {
       setError("Network error during administrator registration.");
@@ -285,20 +322,126 @@ export function UnifiedLoginPortal({
                 <ArrowRight className="h-4 w-4" />
               </button>
 
-              <p className="pt-2 text-center text-xs text-slate-400">
-                New to AI ARENA?{" "}
-                <button
-                  type="button"
-                  onClick={() => switchView("register_participant")}
-                  className="font-semibold text-cyan-300 hover:text-cyan-200 underline underline-offset-2"
-                >
-                  Register here
-                </button>
-              </p>
+              <div className="pt-2 space-y-1.5 text-center text-xs text-slate-400">
+                <p>
+                  New to AI ARENA?{" "}
+                  <button
+                    type="button"
+                    onClick={() => switchView("register_participant")}
+                    className="font-semibold text-cyan-300 hover:text-cyan-200 underline underline-offset-2"
+                  >
+                    Register here
+                  </button>
+                </p>
+                <p>
+                  Administrator?{" "}
+                  <button
+                    type="button"
+                    onClick={() => switchView("admin_login")}
+                    className="font-semibold text-purple-300 hover:text-purple-200 underline underline-offset-2"
+                  >
+                    Admin Login
+                  </button>
+                </p>
+              </div>
             </form>
           )}
 
-          {view !== "login" && (
+          {view === "admin_login" && (
+            <form onSubmit={handleAdminLogin} className="space-y-4">
+              <div className="flex items-center justify-between border-b border-slate-800/80 pb-3">
+                <div>
+                  <h2 className="text-lg font-bold text-white flex items-center gap-2">
+                    <ShieldCheck className="h-5 w-5 text-purple-400" />
+                    Administrator Login
+                  </h2>
+                  <p className="text-xs text-slate-400">
+                    Sign in with your administrator email and password.
+                  </p>
+                </div>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="admin-login-email"
+                  className="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5"
+                >
+                  Administrator Email
+                </label>
+                <div className="relative">
+                  <Mail className="absolute left-3.5 top-3 h-4 w-4 text-purple-400" />
+                  <input
+                    id="admin-login-email"
+                    type="email"
+                    required
+                    autoComplete="email"
+                    value={adminLoginEmail}
+                    onChange={(e) => setAdminLoginEmail(e.target.value)}
+                    placeholder="admin@college.edu"
+                    className="w-full rounded-xl border border-slate-700/80 bg-slate-950/80 pl-10 pr-4 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-purple-400 focus:outline-none transition"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="admin-login-password"
+                  className="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5"
+                >
+                  Password
+                </label>
+                <div className="relative">
+                  <Lock className="absolute left-3.5 top-3 h-4 w-4 text-purple-400" />
+                  <input
+                    id="admin-login-password"
+                    type="password"
+                    required
+                    autoComplete="current-password"
+                    value={adminLoginPassword}
+                    onChange={(e) => setAdminLoginPassword(e.target.value)}
+                    placeholder="••••••••••••"
+                    className="w-full rounded-xl border border-slate-700/80 bg-slate-950/80 pl-10 pr-4 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-purple-400 focus:outline-none transition"
+                  />
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                disabled={submitting}
+                className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-purple-600/30 transition hover:brightness-110 disabled:opacity-50"
+              >
+                {submitting ? "Verifying Admin..." : "Login as Administrator"}
+                <ArrowRight className="h-4 w-4" />
+              </button>
+
+              <div className="pt-2 border-t border-slate-800/80 space-y-1.5 text-center text-xs text-slate-400">
+                {adminRegOpen === true && (
+                  <p>
+                    First-time setup?{" "}
+                    <button
+                      type="button"
+                      onClick={() => switchView("register_admin")}
+                      className="font-semibold text-purple-300 hover:text-purple-200 underline underline-offset-2"
+                    >
+                      Register initial administrator
+                    </button>
+                  </p>
+                )}
+                <p>
+                  Participant team?{" "}
+                  <button
+                    type="button"
+                    onClick={() => switchView("login")}
+                    className="font-semibold text-cyan-300 hover:text-cyan-200 underline underline-offset-2"
+                  >
+                    Back to Participant Login
+                  </button>
+                </p>
+              </div>
+            </form>
+          )}
+
+          {(view === "register_participant" || view === "register_admin") && (
             <div className="space-y-4">
               <div className="flex items-center justify-between border-b border-slate-800/80 pb-3">
                 <h2 className="text-base sm:text-lg font-bold text-white">
@@ -456,22 +599,46 @@ export function UnifiedLoginPortal({
                     <ArrowRight className="h-4 w-4" />
                   </button>
                 </form>
+              ) : adminRegOpen === false ? (
+                <div className="space-y-4">
+                  <div className="rounded-2xl border border-amber-500/35 bg-amber-950/30 p-4 text-xs sm:text-sm text-amber-100 space-y-2">
+                    <div className="flex items-center gap-2 font-bold text-amber-300">
+                      <ShieldCheck className="h-4 w-4 shrink-0" />
+                      Public Administrator Registration Closed
+                    </div>
+                    <p className="text-slate-300 leading-relaxed text-xs">
+                      The initial administrator is already registered. Unrestricted public administrator registration is disabled. Sign in with an administrator account, or ask an existing administrator to add new admins inside the Admin Portal.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => switchView("admin_login")}
+                    className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 px-5 py-2.5 text-sm font-bold text-white shadow-lg"
+                  >
+                    Go to Administrator Login
+                    <ArrowRight className="h-4 w-4" />
+                  </button>
+                </div>
               ) : (
                 <form onSubmit={handleAdminRegister} className="space-y-3">
                   <div className="rounded-xl border border-purple-500/30 bg-purple-950/30 p-3 text-[11px] text-purple-200 flex items-start gap-2">
                     <ShieldCheck className="h-4 w-4 shrink-0 mt-0.5 text-purple-300" />
                     <span>
-                      {requiresInvite
-                        ? "Protected Admin Setup: An Invitation Code generated by an existing Super Admin is required."
-                        : "Initial System Setup: Register the first Super Administrator account."}
+                      {adminRegOpen === null
+                        ? "Checking administrator setup status..."
+                        : "Initial Administrator Setup: Register the first administrator account using your email and password."}
                     </span>
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-300 mb-1">
+                    <label
+                      htmlFor="admin-reg-name"
+                      className="block text-[11px] font-semibold uppercase tracking-wider text-slate-300 mb-1"
+                    >
                       Administrator Full Name *
                     </label>
                     <input
+                      id="admin-reg-name"
                       type="text"
                       required
                       value={adminName}
@@ -482,10 +649,14 @@ export function UnifiedLoginPortal({
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-300 mb-1">
+                    <label
+                      htmlFor="admin-reg-email"
+                      className="block text-[11px] font-semibold uppercase tracking-wider text-slate-300 mb-1"
+                    >
                       Email Address *
                     </label>
                     <input
+                      id="admin-reg-email"
                       type="email"
                       required
                       value={adminEmail}
@@ -495,31 +666,16 @@ export function UnifiedLoginPortal({
                     />
                   </div>
 
-                  {requiresInvite && (
-                    <div>
-                      <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-300 mb-1">
-                        Administrator Invitation Code *
-                      </label>
-                      <div className="relative">
-                        <KeyRound className="absolute left-3 top-2.5 h-4 w-4 text-purple-400" />
-                        <input
-                          type="text"
-                          required
-                          value={adminInviteCode}
-                          onChange={(e) => setAdminInviteCode(e.target.value)}
-                          placeholder="AI-ADM-XXXXXXXX"
-                          className="w-full rounded-xl border border-slate-700/80 bg-slate-950/80 pl-9 pr-3 py-2 text-sm font-mono-tech uppercase text-white placeholder:text-slate-500 focus:border-purple-400 focus:outline-none"
-                        />
-                      </div>
-                    </div>
-                  )}
-
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-300 mb-1">
+                      <label
+                        htmlFor="admin-reg-password"
+                        className="block text-[11px] font-semibold uppercase tracking-wider text-slate-300 mb-1"
+                      >
                         Password *
                       </label>
                       <input
+                        id="admin-reg-password"
                         type="password"
                         required
                         minLength={8}
@@ -530,10 +686,14 @@ export function UnifiedLoginPortal({
                       />
                     </div>
                     <div>
-                      <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-300 mb-1">
+                      <label
+                        htmlFor="admin-reg-confirm"
+                        className="block text-[11px] font-semibold uppercase tracking-wider text-slate-300 mb-1"
+                      >
                         Confirm Password *
                       </label>
                       <input
+                        id="admin-reg-confirm"
                         type="password"
                         required
                         minLength={8}
@@ -547,7 +707,7 @@ export function UnifiedLoginPortal({
 
                   <button
                     type="submit"
-                    disabled={submitting}
+                    disabled={submitting || adminRegOpen === null}
                     className="w-full mt-1 inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 px-5 py-2.5 text-sm font-bold text-white shadow-lg disabled:opacity-50"
                   >
                     {submitting ? "Creating Admin..." : "Register Administrator"}
@@ -560,7 +720,9 @@ export function UnifiedLoginPortal({
                 Already registered?{" "}
                 <button
                   type="button"
-                  onClick={() => switchView("login")}
+                  onClick={() =>
+                    switchView(view === "register_admin" ? "admin_login" : "login")
+                  }
                   className="font-semibold text-cyan-300 hover:text-cyan-200 underline underline-offset-2"
                 >
                   Log in

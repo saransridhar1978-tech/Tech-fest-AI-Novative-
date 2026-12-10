@@ -193,7 +193,7 @@ export async function GET() {
     );
 
     const adminUsers =
-      admin.role === "super_admin"
+      admin.role === "super_admin" || admin.role === "admin"
         ? await dbQuery(
             `SELECT a.id, a.email, a.name, a.role, a.assigned_room_id,
                     rm.room_number AS assigned_room_number, a.is_active, a.created_at
@@ -229,14 +229,6 @@ export async function GET() {
        JOIN teams t ON t.id = rar.team_id
        ORDER BY rar.verified_at DESC LIMIT 100`
     );
-
-    const adminInvites =
-      admin.role === "super_admin"
-        ? await dbQuery(
-            `SELECT id, invite_code, role, is_active, expires_at, used_by, used_at, created_at
-             FROM admin_invites ORDER BY created_at DESC LIMIT 30`
-          )
-        : [];
 
     const activeTimer = activeRound ? timerMap.get(activeRound.id) : null;
     const completedRoundsCount = timers.filter((t) => t.status === "ended").length;
@@ -274,7 +266,6 @@ export async function GET() {
       event_keys: eventKeys,
       activity_logs: activityLogs,
       room_access_records: roomAccessRecords,
-      admin_invites: adminInvites,
       rounds: rounds.map((r) => ({
         ...r,
         instructions: instructions.filter((i) => i.round_id === r.id),

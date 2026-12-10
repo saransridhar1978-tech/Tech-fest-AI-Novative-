@@ -1,20 +1,18 @@
 "use client";
 
 import { useState } from "react";
-import { Save, UserPlus, Shield, KeyRound, Copy, Check, Trash2 } from "lucide-react";
-import type { AdminInvite, AdminUser, EventSettings, Room } from "@/lib/types";
+import { Save, UserPlus, Shield, CheckCircle2 } from "lucide-react";
+import type { AdminUser, EventSettings, Room } from "@/lib/types";
 
 export function AdminSettingsManager({
   settings,
   adminUsers,
-  adminInvites = [],
   currentAdminRole,
   rooms,
   onUpdated,
 }: {
   settings: EventSettings;
   adminUsers: (AdminUser & { assigned_room_number?: string | null })[];
-  adminInvites?: AdminInvite[];
   currentAdminRole: string;
   rooms: Room[];
   onUpdated: () => void;
@@ -24,29 +22,19 @@ export function AdminSettingsManager({
   const [contact, setContact] = useState(settings.contact_info);
   const [savedMsg, setSavedMsg] = useState<string | null>(null);
 
-  // New Admin user form
+  // New Admin user form (inside authenticated Admin Portal)
   const [newName, setNewName] = useState("");
   const [newEmail, setNewEmail] = useState("");
   const [newPassword, setNewPassword] = useState("");
-  const [newRole, setNewRole] = useState<"admin" | "evaluator">("evaluator");
+  const [newConfirmPassword, setNewConfirmPassword] = useState("");
+  const [newRole, setNewRole] = useState<"super_admin" | "admin" | "evaluator">("admin");
   const [newRoomId, setNewRoomId] = useState("");
   const [userError, setUserError] = useState<string | null>(null);
-  const [inviteRole, setInviteRole] = useState<"admin" | "evaluator">("admin");
-  const [copiedInvite, setCopiedInvite] = useState<string | null>(null);
+  const [userSuccess, setUserSuccess] = useState<string | null>(null);
+  const [creatingUser, setCreatingUser] = useState(false);
 
-  const createInvite = async () => {
-    const res = await fetch("/api/admin/invites", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ role: inviteRole, expires_hours: 48 }),
-    });
-    if (res.ok) onUpdated();
-  };
-
-  const revokeInvite = async (id: string) => {
-    await fetch(`/api/admin/invites?id=${id}`, { method: "DELETE" });
-    onUpdated();
-  };
+  const canManageAdmins =
+    currentAdminRole === "super_admin" || currentAdminRole === "admin";
 
   const saveSettings = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -71,26 +59,44 @@ export function AdminSettingsManager({
 
   const createAdminUser = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (creatingUser) return;
     setUserError(null);
-    const res = await fetch("/api/admin/settings", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        name: newName,
-        email: newEmail,
-        password: newPassword,
-        role: newRole,
-        assigned_room_id: newRoomId || null,
-      }),
-    });
-    if (res.ok) {
-      setNewName("");
-      setNewEmail("");
-      setNewPassword("");
-      onUpdated();
-    } else {
+    setUserSuccess(null);
+
+    if (newPassword !== newConfirmPassword) {
+      setUserError("Password and Confirm Password do not match.");
+      return;
+    }
+
+    setCreatingUser(true);
+    try {
+      const res = await fetch("/api/admin/settings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: newName,
+          email: newEmail,
+          password: newPassword,
+          confirm_password: newConfirmPassword,
+          role: newRole,
+          assigned_room_id: newRoomId || null,
+        }),
+      });
       const j = await res.json();
-      setUserError(j.error || "Failed to create admin user");
+      if (res.ok) {
+        setNewName("");
+        setNewEmail("");
+        setNewPassword("");
+        setNewConfirmPassword("");
+        setUserSuccess("Administrator account created successfully.");
+        onUpdated();
+      } else {
+        setUserError(j.error || "Failed to create administrator account");
+      }
+    } catch {
+      setUserError("Network error while creating administrator account.");
+    } finally {
+      setCreatingUser(false);
     }
   };
 
@@ -180,19 +186,30 @@ export function AdminSettingsManager({
         <div className="flex items-center gap-2">
           <Shield className="h-5 w-5 text-purple-400" />
           <h3 className="text-lg font-bold text-white">
-            Role-Based Admin Accounts
+            Administrator Accounts
           </h3>
         </div>
 
-        {currentAdminRole !== "super_admin" ? (
+        {!canManageAdmins ? (
           <p className="text-xs text-slate-400">
-            Signed in as <span className="text-cyan-300 font-semibold">{currentAdminRole}</span>. Only Super Admins can provision new coordinator or evaluator accounts.
+            Signed in as <span className="text-cyan-300 font-semibold">{currentAdminRole}</span>. Only Administrators can create additional administrator accounts.
           </p>
         ) : (
           <>
+            <p className="text-[11px] text-slate-400">
+              Public admin registration is closed once the initial admin exists. Create additional administrator accounts securely here.
+            </p>
+
             {userError && (
               <div className="rounded-xl border border-rose-500/40 bg-rose-950/50 p-2.5 text-xs text-rose-200">
                 {userError}
+              </div>
+            )}
+
+            {userSuccess && (
+              <div className="flex items-center gap-2 rounded-xl border border-emerald-500/40 bg-emerald-950/50 p-2.5 text-xs text-emerald-200">
+                <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
+                <span>{userSuccess}</span>
               </div>
             )}
 
@@ -202,7 +219,7 @@ export function AdminSettingsManager({
                 required
                 value={newName}
                 onChange={(e) => setNewName(e.target.value)}
-                placeholder="Full Name"
+                placeholder="Administrator Full Name"
                 className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white"
               />
               <input
@@ -210,28 +227,42 @@ export function AdminSettingsManager({
                 required
                 value={newEmail}
                 onChange={(e) => setNewEmail(e.target.value)}
-                placeholder="Email"
+                placeholder="Email Address"
                 className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white"
               />
-              <input
-                type="password"
-                required
-                minLength={8}
-                value={newPassword}
-                onChange={(e) => setNewPassword(e.target.value)}
-                placeholder="Password (min 8 chars)"
-                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white"
-              />
+              <div className="grid grid-cols-2 gap-2">
+                <input
+                  type="password"
+                  required
+                  minLength={8}
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  placeholder="Password (min 8 chars)"
+                  className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white"
+                />
+                <input
+                  type="password"
+                  required
+                  minLength={8}
+                  value={newConfirmPassword}
+                  onChange={(e) => setNewConfirmPassword(e.target.value)}
+                  placeholder="Confirm Password"
+                  className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white"
+                />
+              </div>
               <div className="grid grid-cols-2 gap-2">
                 <select
                   value={newRole}
                   onChange={(e) =>
-                    setNewRole(e.target.value as "admin" | "evaluator")
+                    setNewRole(e.target.value as "super_admin" | "admin" | "evaluator")
                   }
                   className="rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white"
                 >
+                  <option value="admin">Administrator</option>
                   <option value="evaluator">Evaluator / Moderator</option>
-                  <option value="admin">Admin Coordinator</option>
+                  {currentAdminRole === "super_admin" && (
+                    <option value="super_admin">Super Admin</option>
+                  )}
                 </select>
                 <select
                   value={newRoomId}
@@ -248,9 +279,11 @@ export function AdminSettingsManager({
               </div>
               <button
                 type="submit"
-                className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-purple-600 px-4 py-2 text-xs font-bold text-white hover:bg-purple-500"
+                disabled={creatingUser}
+                className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-purple-600 px-4 py-2 text-xs font-bold text-white hover:bg-purple-500 disabled:opacity-50"
               >
-                <UserPlus className="h-3.5 w-3.5" /> Add Admin / Evaluator
+                <UserPlus className="h-3.5 w-3.5" />{" "}
+                {creatingUser ? "Creating..." : "Create Administrator"}
               </button>
             </form>
 
@@ -269,86 +302,6 @@ export function AdminSettingsManager({
                   </span>
                 </div>
               ))}
-            </div>
-
-            {/* Invitation Codes for Secure Admin Registration */}
-            <div className="pt-4 border-t border-slate-800 space-y-2.5">
-              <div className="flex items-center justify-between">
-                <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-cyan-300">
-                  <KeyRound className="h-3.5 w-3.5" />
-                  Admin Invitation Codes
-                </span>
-                <div className="flex items-center gap-1.5">
-                  <select
-                    value={inviteRole}
-                    onChange={(e) => setInviteRole(e.target.value as "admin" | "evaluator")}
-                    className="rounded-lg border border-slate-700 bg-slate-950 px-2 py-1 text-[11px] text-white"
-                  >
-                    <option value="admin">Admin</option>
-                    <option value="evaluator">Evaluator</option>
-                  </select>
-                  <button
-                    type="button"
-                    onClick={createInvite}
-                    className="rounded-lg bg-cyan-600 px-2.5 py-1 text-[11px] font-bold text-white hover:bg-cyan-500"
-                  >
-                    + Issue Code
-                  </button>
-                </div>
-              </div>
-
-              {adminInvites.length === 0 ? (
-                <p className="text-[11px] text-slate-500">
-                  No invite codes issued yet. Public Admin registration stays blocked without an invite code.
-                </p>
-              ) : (
-                <div className="space-y-1.5 max-h-40 overflow-y-auto">
-                  {adminInvites.map((inv) => (
-                    <div
-                      key={inv.id}
-                      className="flex items-center justify-between rounded-xl border border-slate-800 bg-slate-950/70 px-3 py-1.5 text-[11px]"
-                    >
-                      <div className="flex items-center gap-2">
-                        <span className="font-mono-tech font-bold text-cyan-200">
-                          {inv.invite_code}
-                        </span>
-                        <span className="uppercase text-[10px] text-purple-300">
-                          {inv.role}
-                        </span>
-                        <span className={inv.used_by ? "text-slate-500" : "text-emerald-300"}>
-                          {inv.used_by ? "Used" : "Ready"}
-                        </span>
-                      </div>
-                      <div className="flex items-center gap-1">
-                        {!inv.used_by && (
-                          <button
-                            type="button"
-                            onClick={() => {
-                              navigator.clipboard.writeText(inv.invite_code).catch(() => {});
-                              setCopiedInvite(inv.id);
-                              setTimeout(() => setCopiedInvite(null), 1500);
-                            }}
-                            className="p-1 text-slate-400 hover:text-white"
-                          >
-                            {copiedInvite === inv.id ? (
-                              <Check className="h-3 w-3 text-emerald-400" />
-                            ) : (
-                              <Copy className="h-3 w-3" />
-                            )}
-                          </button>
-                        )}
-                        <button
-                          type="button"
-                          onClick={() => revokeInvite(inv.id)}
-                          className="p-1 text-rose-400 hover:text-rose-300"
-                        >
-                          <Trash2 className="h-3 w-3" />
-                        </button>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
             </div>
           </>
         )}

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getAuthenticatedAdmin, hashPassword } from "@/lib/auth";
 import { dbExecute, dbQueryOne } from "@/lib/db";
 import { publishRealtimeEvent } from "@/lib/realtime";
+import { logActivity } from "@/lib/activity";
 
 export async function PATCH(req: NextRequest) {
   const admin = await getAuthenticatedAdmin(["super_admin", "admin"]);
@@ -47,10 +48,10 @@ export async function PATCH(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
-  const admin = await getAuthenticatedAdmin(["super_admin"]);
+  const admin = await getAuthenticatedAdmin(["super_admin", "admin"]);
   if (!admin) {
     return NextResponse.json(
-      { error: "Only Super Admins can manage admin accounts." },
+      { error: "Only authenticated administrators can create additional admin accounts." },
       { status: 403 }
     );
   }
@@ -60,15 +61,58 @@ export async function POST(req: NextRequest) {
     const email = String(body.email || "").trim().toLowerCase();
     const name = String(body.name || "").trim();
     const password = String(body.password || "");
-    const role = ["super_admin", "admin", "evaluator"].includes(body.role)
-      ? body.role
-      : "evaluator";
+    const confirmPassword =
+      body.confirm_password !== undefined ? String(body.confirm_password || "") : password;
+    const requestedRole = ["super_admin", "admin", "evaluator"].includes(body.role)
+      ? String(body.role)
+      : "admin";
+    const role =
+      requestedRole === "super_admin" && admin.role !== "super_admin"
+        ? "admin"
+        : requestedRole;
     const assignedRoomId = body.assigned_room_id ? String(body.assigned_room_id) : null;
 
-    if (!email || !name || password.length < 8) {
+    if (!name || !email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       return NextResponse.json(
-        { error: "Email, name, and a password (min 8 chars) are required." },
+        { error: "Valid administrator full name and email address are required." },
         { status: 400 }
+      );
+    }
+    if (password.length < 8) {
+      return NextResponse.json(
+        { error: "Password must be at least 8 characters long." },
+        { status: 400 }
+      );
+    }
+    if (password !== confirmPassword) {
+      return NextResponse.json(
+        { error: "Password and Confirm Password do not match." },
+        { status: 400 }
+      );
+    }
+
+    const existingAdmin = await dbQueryOne<{ id: string }>(
+      `SELECT id FROM admin_users WHERE LOWER(TRIM(email)) = $1`,
+      [email]
+    );
+    if (existingAdmin) {
+      return NextResponse.json(
+        { error: "An administrator account with this email already exists." },
+        { status: 409 }
+      );
+    }
+
+    const participantCollision = await dbQueryOne<{ id: string }>(
+      `SELECT id FROM teams WHERE LOWER(TRIM(leader_email)) = $1`,
+      [email]
+    );
+    if (participantCollision) {
+      return NextResponse.json(
+        {
+          error:
+            "This email is registered to a participant team. Administrator accounts must use a separate email.",
+        },
+        { status: 409 }
       );
     }
 
@@ -80,12 +124,20 @@ export async function POST(req: NextRequest) {
       [email, name, passwordHash, role, assignedRoomId]
     );
 
+    await logActivity({
+      actor_type: "admin",
+      actor_identity: admin.email,
+      activity_type: "ADMIN_ACCOUNT_CREATED",
+      status: "success",
+      details: { created_email: email, role },
+    });
+
     return NextResponse.json({ admin_user: created }, { status: 201 });
   } catch (error) {
     console.error("Create admin user error:", error);
     return NextResponse.json(
-      { error: "Failed to create admin user (email may already exist)." },
-      { status: 400 }
+      { error: "Failed to create administrator account." },
+      { status: 500 }
     );
   }
 }

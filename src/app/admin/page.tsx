@@ -40,7 +40,6 @@ import { AdminActivityRecords } from "@/components/admin/AdminActivityRecords";
 import { AdminSettingsManager } from "@/components/admin/AdminSettingsManager";
 import type {
   ActivityLog,
-  AdminInvite,
   AdminUser,
   EventKey,
   EventSettings,
@@ -108,7 +107,6 @@ interface AdminOverviewData {
   leaderboard: LeaderboardEntry[];
   settings: EventSettings;
   admin_users: (AdminUser & { assigned_room_number?: string | null })[];
-  admin_invites?: AdminInvite[];
   server_now: string;
 }
 
@@ -589,7 +587,6 @@ export default function AdminDashboardPage() {
             <AdminSettingsManager
               settings={data.settings}
               adminUsers={data.admin_users}
-              adminInvites={data.admin_invites}
               currentAdminRole={data.admin.role}
               rooms={data.rooms}
               onUpdated={loadData}
