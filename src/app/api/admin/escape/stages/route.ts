@@ -13,21 +13,32 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
     const title = String(body.title || "").trim();
     const activityType = String(body.activity_type || "logical_riddle");
+    const difficulty = ["easy", "medium", "hard", "expert"].includes(
+      String(body.difficulty || "medium")
+    )
+      ? String(body.difficulty)
+      : "medium";
     const description = String(body.description || "").trim();
     const prompt = String(body.prompt || "").trim();
     const correctAnswer = String(body.correct_answer || "").trim();
     const hintText = String(body.hint_text || "").trim() || null;
+    const explanation = String(body.explanation || "").trim() || null;
     const hintEnabled = body.hint_enabled !== false;
     const hintPenalty = Number(body.hint_penalty ?? 5);
     const points = Number(body.points ?? 25);
     const timeLimit = Number(body.time_limit_seconds ?? 300);
+    const isEnabled = body.is_enabled !== false;
+    const gameConfig =
+      body.game_config && typeof body.game_config === "object"
+        ? body.game_config
+        : {};
     const options: string[] = Array.isArray(body.options)
       ? body.options.map((o: unknown) => String(o).trim()).filter(Boolean)
       : [];
 
     if (!title || !prompt) {
       return NextResponse.json(
-        { error: "Stage title and riddle prompt are required." },
+        { error: "Level title and riddle prompt are required." },
         { status: 400 }
       );
     }
@@ -45,31 +56,34 @@ export async function POST(req: NextRequest) {
 
     const stage = await dbQueryOne<{ id: string }>(
       `INSERT INTO riddle_stages (
-        stage_order, title, activity_type, description, points,
-        time_limit_seconds, is_locked_by_admin, is_enabled, requires_admin_approval
-      ) VALUES ($1,$2,$3,$4,$5,$6,FALSE,TRUE,$7)
+        stage_order, title, activity_type, difficulty, description, points,
+        time_limit_seconds, is_locked_by_admin, is_enabled, requires_admin_approval, game_config
+      ) VALUES ($1,$2,$3,$4,$5,$6,$7,FALSE,$8,$9,$10::jsonb)
       RETURNING *`,
       [
         stageOrder,
         title,
         activityType,
+        difficulty,
         description || title,
         points,
         timeLimit,
+        isEnabled,
         requiresApproval,
+        JSON.stringify(gameConfig),
       ]
     );
 
     if (!stage) {
       return NextResponse.json(
-        { error: "Failed to create stage" },
+        { error: "Failed to create level" },
         { status: 500 }
       );
     }
 
     await dbExecute(
-      `INSERT INTO riddles (stage_id, prompt, options, correct_answer, hint_text, hint_enabled, hint_penalty)
-       VALUES ($1, $2, $3::jsonb, $4, $5, $6, $7)`,
+      `INSERT INTO riddles (stage_id, prompt, options, correct_answer, hint_text, hint_enabled, hint_penalty, explanation)
+       VALUES ($1, $2, $3::jsonb, $4, $5, $6, $7, $8)`,
       [
         stage.id,
         prompt,
@@ -78,10 +92,10 @@ export async function POST(req: NextRequest) {
         hintText,
         hintEnabled,
         hintPenalty,
+        explanation,
       ]
     );
 
-    // Seed team_progress row for existing teams
     const teams = await dbQuery<{ id: string }>(`SELECT id FROM teams`);
     for (const t of teams) {
       await dbExecute(
@@ -97,7 +111,7 @@ export async function POST(req: NextRequest) {
   } catch (error) {
     console.error("Create escape stage error:", error);
     return NextResponse.json(
-      { error: "Failed to create escape stage." },
+      { error: "Failed to create Round 4 level." },
       { status: 500 }
     );
   }

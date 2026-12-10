@@ -193,17 +193,24 @@ CREATE TABLE IF NOT EXISTS riddle_stages (
   stage_order INTEGER NOT NULL,
   title VARCHAR(180) NOT NULL,
   activity_type VARCHAR(40) NOT NULL CHECK (
-    activity_type IN ('technical_quiz', 'logical_riddle', 'physical_activity', 'comedy_challenge', 'final_mystery')
+    activity_type IN ('route_finder', 'treasure_hunter', 'technical_quiz', 'logical_riddle', 'physical_activity', 'comedy_challenge', 'final_mystery')
   ),
+  difficulty VARCHAR(20) NOT NULL DEFAULT 'medium',
   description TEXT NOT NULL,
   points INTEGER NOT NULL DEFAULT 25,
   time_limit_seconds INTEGER NOT NULL DEFAULT 300,
   is_locked_by_admin BOOLEAN NOT NULL DEFAULT FALSE,
   is_enabled BOOLEAN NOT NULL DEFAULT TRUE,
   requires_admin_approval BOOLEAN NOT NULL DEFAULT FALSE,
+  game_config JSONB NOT NULL DEFAULT '{}'::jsonb,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+ALTER TABLE riddle_stages DROP CONSTRAINT IF EXISTS riddle_stages_activity_type_check;
+ALTER TABLE riddle_stages ADD CONSTRAINT riddle_stages_activity_type_check CHECK (activity_type IN ('route_finder', 'treasure_hunter', 'technical_quiz', 'logical_riddle', 'physical_activity', 'comedy_challenge', 'final_mystery'));
+ALTER TABLE riddle_stages ADD COLUMN IF NOT EXISTS difficulty VARCHAR(20) NOT NULL DEFAULT 'medium';
+ALTER TABLE riddle_stages ADD COLUMN IF NOT EXISTS game_config JSONB NOT NULL DEFAULT '{}'::jsonb;
 
 CREATE TABLE IF NOT EXISTS riddles (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),

@@ -21,6 +21,7 @@ import {
 import { AiArenaBackground } from "@/components/AiArenaBackground";
 import { ArenaLogo } from "@/components/ArenaLogo";
 import { BuzzerAlertSystem } from "@/components/BuzzerAlertSystem";
+import { SyncedCountdown } from "@/components/SyncedCountdown";
 import { LeaderboardTable } from "@/components/LeaderboardTable";
 import { SubmissionRoundPanel } from "@/components/participant/SubmissionRoundPanel";
 import { EscapeRoomPanel } from "@/components/participant/EscapeRoomPanel";
@@ -33,6 +34,7 @@ import type {
   RiddleStagePublic,
   Round,
   Submission,
+  TimerState,
 } from "@/lib/types";
 
 type PortalTab = string; // "round:<round_number>" | "history" | "leaderboard"
@@ -97,25 +99,62 @@ export default function ParticipantPortalPage() {
     }
   }, [router, initializedTab]);
 
+  const syncTimers = useCallback(async () => {
+    try {
+      const res = await fetch("/api/participant/timer", { cache: "no-store" });
+      if (!res.ok) return;
+      const json: { timers: TimerState[]; server_now: string } = await res.json();
+      setData((prev) => {
+        if (!prev) return prev;
+        const map = new Map(json.timers.map((t) => [t.round_id, t]));
+        return {
+          ...prev,
+          server_now: json.server_now,
+          rounds: prev.rounds.map((r) => ({
+            ...r,
+            timer: map.get(r.id) ?? r.timer ?? null,
+          })),
+        };
+      });
+    } catch {
+      // ignore transient network glitches
+    }
+  }, []);
+
   useEffect(() => {
     loadData();
     const es = new EventSource("/api/realtime/stream");
     es.onmessage = (evt) => {
       try {
         const parsed = JSON.parse(evt.data);
-        if (parsed.type !== "connected") {
-          loadData();
+        if (parsed.type === "timer_updated" || parsed.type === "buzzer_triggered") {
+          void syncTimers();
+        } else if (parsed.type !== "connected") {
+          void loadData();
         }
       } catch {
         // ignore
       }
     };
-    const interval = setInterval(loadData, 30000);
+    const timerPoll = setInterval(() => {
+      void syncTimers();
+    }, 10000);
+    const fullPoll = setInterval(() => {
+      void loadData();
+    }, 30000);
     return () => {
       es.close();
-      clearInterval(interval);
+      clearInterval(timerPoll);
+      clearInterval(fullPoll);
     };
-  }, [loadData]);
+  }, [loadData, syncTimers]);
+
+  const handleTimerZero = useCallback(() => {
+    setTimeout(() => {
+      void syncTimers();
+      void loadData();
+    }, 450);
+  }, [loadData, syncTimers]);
 
   const handleLogout = async () => {
     await fetch("/api/auth/participant", { method: "DELETE" });
@@ -193,6 +232,14 @@ export default function ParticipantPortalPage() {
     ? enabledRounds.find((r) => r.round_number === selectedRoundNumber) ?? null
     : null;
 
+  // Determine the most relevant prominent timer: live running round first, then selected round, then active round
+  const runningRound =
+    enabledRounds.find((r) => r.timer?.status === "running") ?? null;
+  const timerRound =
+    (selectedRound?.timer?.status === "running"
+      ? selectedRound
+      : runningRound ?? selectedRound ?? activeRound) ?? null;
+
   const customSections = (portalConfig?.custom_sections || []).filter(
     (sec) => sec.visible !== false && (sec.title || sec.content)
   );
@@ -263,7 +310,21 @@ export default function ParticipantPortalPage() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 space-y-6">
+      <main className="mx-auto max-w-7xl px-4 py-5 sm:px-6 space-y-5">
+        {/* Prominent Synchronized Server-Authoritative Timer */}
+        {timerRound && (
+          <section aria-label="Round Countdown Timer">
+            <SyncedCountdown
+              prominent
+              size="hero"
+              label={`ROUND ${timerRound.round_number} TIMER — ${timerRound.title.replace(/^Round \d+:\s*/i, "")}`}
+              timer={timerRound.timer}
+              serverNow={data.server_now}
+              onZero={handleTimerZero}
+            />
+          </section>
+        )}
+
         {/* Admin-Controlled Announcement Banner */}
         {portalConfig?.show_banner !== false &&
           (portalConfig?.banner_title || portalConfig?.banner_message) && (

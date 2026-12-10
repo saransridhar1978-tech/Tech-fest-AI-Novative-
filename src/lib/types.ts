@@ -211,17 +211,39 @@ export interface Submission {
 }
 
 export type EscapeActivityType =
+  | "route_finder"
+  | "treasure_hunter"
   | "technical_quiz"
   | "logical_riddle"
   | "physical_activity"
   | "comedy_challenge"
   | "final_mystery";
 
+export interface GameLandmark {
+  row: number;
+  col: number;
+  label: string;
+  clue: string;
+}
+
+export interface EscapeGameConfig {
+  rows?: number;
+  cols?: number;
+  start?: [number, number];
+  door?: [number, number];
+  blocked?: [number, number][];
+  treasure_pos?: [number, number];
+  landmarks?: GameLandmark[];
+}
+
 export interface RiddleStagePublic {
   id: string;
   stage_order: number;
   title: string;
   activity_type: EscapeActivityType;
+  difficulty?: "easy" | "medium" | "hard" | "expert";
+  game_config?: Omit<EscapeGameConfig, "treasure_pos">;
+  revealed_treasure_pos?: [number, number] | null;
   description: string;
   points: number;
   time_limit_seconds: number;
@@ -242,7 +264,8 @@ export interface RiddleStagePublic {
   completed_at: string | null;
 }
 
-export interface RiddleStageAdmin extends RiddleStagePublic {
+export interface RiddleStageAdmin extends Omit<RiddleStagePublic, "game_config"> {
+  game_config?: EscapeGameConfig;
   correct_answer: string;
   explanation: string | null;
 }

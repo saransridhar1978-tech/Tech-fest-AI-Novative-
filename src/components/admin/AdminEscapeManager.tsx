@@ -11,8 +11,17 @@ import {
   Edit3,
   Save,
   ShieldAlert,
+  Eye,
+  EyeOff,
+  Compass,
+  Gem,
 } from "lucide-react";
-import type { EscapeActivityType, RiddleStageAdmin, Team } from "@/lib/types";
+import type {
+  EscapeActivityType,
+  EscapeGameConfig,
+  RiddleStageAdmin,
+  Team,
+} from "@/lib/types";
 
 interface TeamProgressRow {
   id: string;
@@ -44,46 +53,125 @@ export function AdminEscapeManager({
   const [editingStageId, setEditingStageId] = useState<string | null>(null);
   const [title, setTitle] = useState("");
   const [activityType, setActivityType] =
-    useState<EscapeActivityType>("logical_riddle");
+    useState<EscapeActivityType>("route_finder");
+  const [difficulty, setDifficulty] = useState<
+    "easy" | "medium" | "hard" | "expert"
+  >("medium");
   const [description, setDescription] = useState("");
   const [prompt, setPrompt] = useState("");
   const [optionsText, setOptionsText] = useState("");
   const [correctAnswer, setCorrectAnswer] = useState("");
   const [hintText, setHintText] = useState("");
-  const [points, setPoints] = useState("25");
+  const [explanationText, setExplanationText] = useState("");
+  const [points, setPoints] = useState("35");
   const [stageOrder, setStageOrder] = useState(String(stages.length + 1));
+
+  // Interactive Grid Builder state (for route_finder / treasure_hunter)
+  const [gridRows, setGridRows] = useState("5");
+  const [gridCols, setGridCols] = useState("5");
+  const [startCoord, setStartCoord] = useState<[number, number]>([0, 0]);
+  const [doorCoord, setDoorCoord] = useState<[number, number]>([4, 4]);
+  const [treasureCoord, setTreasureCoord] = useState<[number, number]>([3, 2]);
+  const [blockedCells, setBlockedCells] = useState<[number, number][]>([
+    [1, 1],
+    [2, 2],
+  ]);
+  const [landmarksJson, setLandmarksJson] = useState("[]");
 
   const startEdit = (st: RiddleStageAdmin) => {
     setEditingStageId(st.id);
     setTitle(st.title);
     setActivityType(st.activity_type);
+    setDifficulty(st.difficulty || "medium");
     setDescription(st.description);
     setPrompt(st.prompt || "");
     setOptionsText((st.options || []).join("\n"));
     setCorrectAnswer(st.correct_answer || "");
     setHintText(st.hint_text || "");
+    setExplanationText(st.explanation || "");
     setPoints(String(st.points));
     setStageOrder(String(st.stage_order));
+
+    const cfg: EscapeGameConfig = st.game_config || {};
+    setGridRows(String(cfg.rows ?? 5));
+    setGridCols(String(cfg.cols ?? 5));
+    setStartCoord(cfg.start ?? [0, 0]);
+    setDoorCoord(cfg.door ?? [4, 4]);
+    setTreasureCoord(cfg.treasure_pos ?? [3, 2]);
+    setBlockedCells(cfg.blocked ?? []);
+    setLandmarksJson(JSON.stringify(cfg.landmarks ?? [], null, 2));
   };
 
   const resetForm = () => {
     setEditingStageId(null);
     setTitle("");
-    setActivityType("logical_riddle");
+    setActivityType("route_finder");
+    setDifficulty("medium");
     setDescription("");
     setPrompt("");
     setOptionsText("");
     setCorrectAnswer("");
     setHintText("");
-    setPoints("25");
+    setExplanationText("");
+    setPoints("35");
     setStageOrder(String(stages.length + 1));
+    setGridRows("5");
+    setGridCols("5");
+    setStartCoord([0, 0]);
+    setDoorCoord([4, 4]);
+    setTreasureCoord([3, 2]);
+    setBlockedCells([]);
+    setLandmarksJson("[]");
+  };
+
+  const toggleBlockedCell = (r: number, c: number) => {
+    if (
+      (r === startCoord[0] && c === startCoord[1]) ||
+      (r === doorCoord[0] && c === doorCoord[1]) ||
+      (activityType === "treasure_hunter" &&
+        r === treasureCoord[0] &&
+        c === treasureCoord[1])
+    ) {
+      return;
+    }
+    setBlockedCells((prev) =>
+      prev.some(([br, bc]) => br === r && bc === c)
+        ? prev.filter(([br, bc]) => !(br === r && bc === c))
+        : [...prev, [r, c]]
+    );
   };
 
   const handleSaveStage = async (e: React.FormEvent) => {
     e.preventDefault();
+    let parsedLandmarks = [];
+    try {
+      const parsed = JSON.parse(landmarksJson || "[]");
+      if (Array.isArray(parsed)) parsedLandmarks = parsed;
+    } catch {
+      parsedLandmarks = [];
+    }
+
+    const isGridMode =
+      activityType === "route_finder" || activityType === "treasure_hunter";
+
+    const gameConfig: EscapeGameConfig = isGridMode
+      ? {
+          rows: Math.max(3, Math.min(8, Number(gridRows || 5))),
+          cols: Math.max(3, Math.min(8, Number(gridCols || 5))),
+          start: startCoord,
+          door: doorCoord,
+          blocked: blockedCells,
+          ...(activityType === "treasure_hunter"
+            ? { treasure_pos: treasureCoord }
+            : {}),
+          landmarks: parsedLandmarks,
+        }
+      : {};
+
     const payload = {
       title,
       activity_type: activityType,
+      difficulty,
       description,
       prompt,
       options: optionsText
@@ -92,8 +180,10 @@ export function AdminEscapeManager({
         .filter(Boolean),
       correct_answer: correctAnswer,
       hint_text: hintText,
+      explanation: explanationText || null,
       points: Number(points || 25),
       stage_order: Number(stageOrder || stages.length + 1),
+      game_config: gameConfig,
     };
 
     const url = editingStageId
@@ -122,6 +212,15 @@ export function AdminEscapeManager({
     onUpdated();
   };
 
+  const toggleStageEnabled = async (st: RiddleStageAdmin) => {
+    await fetch(`/api/admin/escape/stages/${st.id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ is_enabled: !st.is_enabled }),
+    });
+    onUpdated();
+  };
+
   const deleteStage = async (id: string) => {
     await fetch(`/api/admin/escape/stages/${id}`, { method: "DELETE" });
     onUpdated();
@@ -143,10 +242,11 @@ export function AdminEscapeManager({
   const awaitingApprovals = teamProgress.filter(
     (p) => p.status === "awaiting_approval"
   );
+  const previewRows = Math.max(3, Math.min(8, Number(gridRows || 5)));
+  const previewCols = Math.max(3, Math.min(8, Number(gridCols || 5)));
 
   return (
     <div className="space-y-6">
-      {/* Pending Physical / Comedy Challenge Approvals */}
       {awaitingApprovals.length > 0 && (
         <div className="glass-card rounded-3xl border-2 border-amber-500/60 bg-amber-950/20 p-5 space-y-3">
           <div className="flex items-center gap-2 text-amber-300 font-bold text-sm uppercase tracking-wider">
@@ -161,11 +261,11 @@ export function AdminEscapeManager({
               >
                 <div>
                   <p className="text-xs font-mono-tech text-cyan-300">
-                    {p.team_code} • Room {p.room_number || "TBA"}
+                    {p.team_code}
                   </p>
                   <p className="font-bold text-white">{p.team_name}</p>
                   <p className="text-xs text-amber-200">
-                    Gate {p.stage_order}: {p.stage_title}
+                    Level {p.stage_order}: {p.stage_title}
                   </p>
                 </div>
                 <button
@@ -185,14 +285,14 @@ export function AdminEscapeManager({
       )}
 
       <div className="grid gap-6 lg:grid-cols-12">
-        {/* Stage Editor / Creator */}
+        {/* Level & Riddle Creator / Editor */}
         <form
           onSubmit={handleSaveStage}
           className="lg:col-span-5 glass-card rounded-3xl p-6 space-y-3.5"
         >
           <div className="flex items-center justify-between">
             <h3 className="text-lg font-bold text-white">
-              {editingStageId ? "Edit Escape Stage" : "Add Escape Room Stage"}
+              {editingStageId ? "Edit Game Level / Riddle" : "Add Round 4 Level"}
             </h3>
             {editingStageId && (
               <button
@@ -208,20 +308,20 @@ export function AdminEscapeManager({
           <div className="grid grid-cols-3 gap-2">
             <div className="col-span-2">
               <label className="block text-[11px] font-semibold text-slate-300 mb-1">
-                Stage Title
+                Level Title *
               </label>
               <input
                 type="text"
                 required
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                placeholder="Gate 06: Neural Lock"
+                placeholder="Level 6 – Neural Maze"
                 className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white"
               />
             </div>
             <div>
               <label className="block text-[11px] font-semibold text-slate-300 mb-1">
-                Order #
+                Level #
               </label>
               <input
                 type="number"
@@ -233,28 +333,49 @@ export function AdminEscapeManager({
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-3 gap-2">
             <div>
               <label className="block text-[11px] font-semibold text-slate-300 mb-1">
-                Activity Type
+                Game Mode
               </label>
               <select
                 value={activityType}
                 onChange={(e) =>
                   setActivityType(e.target.value as EscapeActivityType)
                 }
-                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white"
+                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-2.5 py-2 text-xs text-white"
               >
-                <option value="technical_quiz">Technical Quiz (MCQ)</option>
+                <option value="route_finder">Route Finder</option>
+                <option value="treasure_hunter">Treasure Hunter</option>
                 <option value="logical_riddle">Logical Riddle</option>
-                <option value="physical_activity">Physical Activity (Admin Verify)</option>
-                <option value="comedy_challenge">Comedy Challenge (Admin Verify)</option>
-                <option value="final_mystery">Final Mystery</option>
+                <option value="technical_quiz">Technical Quiz</option>
+                <option value="final_mystery">Final Challenge</option>
+                <option value="physical_activity">Physical Activity</option>
+                <option value="comedy_challenge">Comedy Challenge</option>
               </select>
             </div>
             <div>
               <label className="block text-[11px] font-semibold text-slate-300 mb-1">
-                Points
+                Difficulty
+              </label>
+              <select
+                value={difficulty}
+                onChange={(e) =>
+                  setDifficulty(
+                    e.target.value as "easy" | "medium" | "hard" | "expert"
+                  )
+                }
+                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-2.5 py-2 text-xs text-white"
+              >
+                <option value="easy">Easy</option>
+                <option value="medium">Medium</option>
+                <option value="hard">Hard</option>
+                <option value="expert">Expert</option>
+              </select>
+            </div>
+            <div>
+              <label className="block text-[11px] font-semibold text-slate-300 mb-1">
+                Score Pts
               </label>
               <input
                 type="number"
@@ -265,22 +386,156 @@ export function AdminEscapeManager({
             </div>
           </div>
 
+          {(activityType === "route_finder" ||
+            activityType === "treasure_hunter") && (
+            <div className="rounded-2xl border border-cyan-500/30 bg-slate-950/70 p-3 space-y-2.5">
+              <div className="flex items-center justify-between text-[11px] font-bold text-cyan-300 uppercase">
+                <span className="inline-flex items-center gap-1">
+                  {activityType === "route_finder" ? (
+                    <Compass className="h-3.5 w-3.5" />
+                  ) : (
+                    <Gem className="h-3.5 w-3.5" />
+                  )}
+                  Grid Layout ({previewRows}x{previewCols})
+                </span>
+                <span className="text-[10px] text-slate-400">
+                  Click cells to toggle Walls
+                </span>
+              </div>
+
+              <div className="grid grid-cols-4 gap-2 text-[10px]">
+                <div>
+                  <label className="text-slate-400 block">Rows</label>
+                  <input
+                    type="number"
+                    min={3}
+                    max={8}
+                    value={gridRows}
+                    onChange={(e) => setGridRows(e.target.value)}
+                    className="w-full rounded border border-slate-700 bg-slate-900 px-2 py-1 text-white"
+                  />
+                </div>
+                <div>
+                  <label className="text-slate-400 block">Cols</label>
+                  <input
+                    type="number"
+                    min={3}
+                    max={8}
+                    value={gridCols}
+                    onChange={(e) => setGridCols(e.target.value)}
+                    className="w-full rounded border border-slate-700 bg-slate-900 px-2 py-1 text-white"
+                  />
+                </div>
+                <div>
+                  <label className="text-slate-400 block">Start (r,c)</label>
+                  <input
+                    type="text"
+                    value={`${startCoord[0]},${startCoord[1]}`}
+                    onChange={(e) => {
+                      const [r, c] = e.target.value.split(",").map(Number);
+                      if (!Number.isNaN(r) && !Number.isNaN(c)) setStartCoord([r, c]);
+                    }}
+                    className="w-full rounded border border-slate-700 bg-slate-900 px-2 py-1 text-white"
+                  />
+                </div>
+                <div>
+                  <label className="text-slate-400 block">
+                    {activityType === "treasure_hunter"
+                      ? "Treasure (r,c)"
+                      : "Door (r,c)"}
+                  </label>
+                  <input
+                    type="text"
+                    value={
+                      activityType === "treasure_hunter"
+                        ? `${treasureCoord[0]},${treasureCoord[1]}`
+                        : `${doorCoord[0]},${doorCoord[1]}`
+                    }
+                    onChange={(e) => {
+                      const [r, c] = e.target.value.split(",").map(Number);
+                      if (!Number.isNaN(r) && !Number.isNaN(c)) {
+                        if (activityType === "treasure_hunter") {
+                          setTreasureCoord([r, c]);
+                        } else {
+                          setDoorCoord([r, c]);
+                        }
+                      }
+                    }}
+                    className="w-full rounded border border-slate-700 bg-slate-900 px-2 py-1 text-white"
+                  />
+                </div>
+              </div>
+
+              <div
+                className="grid gap-1"
+                style={{
+                  gridTemplateColumns: `repeat(${previewCols}, minmax(0, 1fr))`,
+                }}
+              >
+                {Array.from({ length: previewRows }).map((_, r) =>
+                  Array.from({ length: previewCols }).map((__, c) => {
+                    const isStart = r === startCoord[0] && c === startCoord[1];
+                    const isDoor =
+                      activityType === "route_finder" &&
+                      r === doorCoord[0] &&
+                      c === doorCoord[1];
+                    const isTreas =
+                      activityType === "treasure_hunter" &&
+                      r === treasureCoord[0] &&
+                      c === treasureCoord[1];
+                    const isWall = blockedCells.some(
+                      ([br, bc]) => br === r && bc === c
+                    );
+                    return (
+                      <button
+                        key={`${r}-${c}`}
+                        type="button"
+                        onClick={() => toggleBlockedCell(r, c)}
+                        className={`rounded py-1 text-[9px] font-mono-tech font-bold border ${
+                          isStart
+                            ? "border-cyan-400 bg-cyan-500/30 text-white"
+                            : isDoor
+                            ? "border-purple-400 bg-purple-500/30 text-white"
+                            : isTreas
+                            ? "border-amber-400 bg-amber-500/30 text-amber-200"
+                            : isWall
+                            ? "border-rose-500 bg-rose-600/40 text-rose-200"
+                            : "border-slate-800 bg-slate-900 text-slate-400"
+                        }`}
+                      >
+                        {isStart
+                          ? "S"
+                          : isDoor
+                          ? "D"
+                          : isTreas
+                          ? "T"
+                          : isWall
+                          ? "X"
+                          : `${r},${c}`}
+                      </button>
+                    );
+                  })
+                )}
+              </div>
+            </div>
+          )}
+
           <div>
             <label className="block text-[11px] font-semibold text-slate-300 mb-1">
-              Mission Brief / Description
+              Level Description
             </label>
             <input
               type="text"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="Short mission card summary"
+              placeholder="Short level briefing"
               className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white"
             />
           </div>
 
           <div>
             <label className="block text-[11px] font-semibold text-slate-300 mb-1">
-              Riddle / Question / Challenge Prompt
+              Riddle / Question / Prompt *
             </label>
             <textarea
               rows={3}
@@ -297,10 +552,9 @@ export function AdminEscapeManager({
                 MCQ Options (one per line)
               </label>
               <textarea
-                rows={4}
+                rows={3}
                 value={optionsText}
                 onChange={(e) => setOptionsText(e.target.value)}
-                placeholder="Option A&#10;Option B&#10;Option C&#10;Option D"
                 className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white"
               />
             </div>
@@ -310,30 +564,47 @@ export function AdminEscapeManager({
             activityType !== "comedy_challenge" && (
               <div>
                 <label className="block text-[11px] font-semibold text-slate-300 mb-1">
-                  Correct Answer (Backend-only; use | for multiple valid answers)
+                  Correct Answer (Backend-only; use | for variants)
                 </label>
                 <input
                   type="text"
-                  required
+                  required={
+                    activityType !== "route_finder" &&
+                    activityType !== "treasure_hunter"
+                  }
                   value={correctAnswer}
                   onChange={(e) => setCorrectAnswer(e.target.value)}
-                  placeholder="Exact answer or option text"
+                  placeholder="Exact answer or door code"
                   className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white"
                 />
               </div>
             )}
 
-          <div>
-            <label className="block text-[11px] font-semibold text-slate-300 mb-1">
-              Hint Text
-            </label>
-            <input
-              type="text"
-              value={hintText}
-              onChange={(e) => setHintText(e.target.value)}
-              placeholder="Optional hint for teams"
-              className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white"
-            />
+          <div className="grid grid-cols-2 gap-2">
+            <div>
+              <label className="block text-[11px] font-semibold text-slate-300 mb-1">
+                Hint Text
+              </label>
+              <input
+                type="text"
+                value={hintText}
+                onChange={(e) => setHintText(e.target.value)}
+                placeholder="Optional hint"
+                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white"
+              />
+            </div>
+            <div>
+              <label className="block text-[11px] font-semibold text-slate-300 mb-1">
+                Revealed Clue on Solve
+              </label>
+              <input
+                type="text"
+                value={explanationText}
+                onChange={(e) => setExplanationText(e.target.value)}
+                placeholder="e.g. CLUE 4 REVEALED: ..."
+                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white"
+              />
+            </div>
           </div>
 
           <button
@@ -341,15 +612,15 @@ export function AdminEscapeManager({
             className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-purple-600 to-cyan-500 px-4 py-2.5 text-xs font-bold text-white"
           >
             {editingStageId ? <Save className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
-            {editingStageId ? "Update Stage" : "Create Stage"}
+            {editingStageId ? "Update Level" : "Create Level"}
           </button>
         </form>
 
-        {/* Configured Stages List */}
+        {/* Configured Levels List & Live Team Matrix */}
         <div className="lg:col-span-7 space-y-4">
           <div className="glass-card rounded-3xl p-6 space-y-3">
             <h3 className="text-lg font-bold text-white">
-              Escape Room Sequence ({stages.length} Gates)
+              Round 4 Game Levels ({stages.length})
             </h3>
             <div className="space-y-3">
               {stages.map((st) => (
@@ -358,14 +629,19 @@ export function AdminEscapeManager({
                   className="rounded-2xl border border-slate-800 bg-slate-950/60 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                 >
                   <div className="space-y-1">
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                       <span className="rounded-lg bg-purple-600/25 px-2 py-0.5 font-mono-tech text-xs font-bold text-purple-300">
-                        #{st.stage_order}
+                        Level {st.stage_order}
                       </span>
                       <span className="text-xs uppercase tracking-wider text-cyan-300">
                         {st.activity_type.replace("_", " ")}
                       </span>
-                      <span className="text-xs text-slate-400">
+                      {st.difficulty && (
+                        <span className="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] uppercase text-slate-300">
+                          {st.difficulty}
+                        </span>
+                      )}
+                      <span className="text-xs text-emerald-300">
                         • {st.points} pts
                       </span>
                     </div>
@@ -375,7 +651,26 @@ export function AdminEscapeManager({
                     </p>
                   </div>
 
-                  <div className="flex items-center gap-1.5 shrink-0">
+                  <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => toggleStageEnabled(st)}
+                      className={`inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-xs font-semibold ${
+                        st.is_enabled
+                          ? "bg-cyan-600/20 text-cyan-200 border border-cyan-500/40"
+                          : "bg-slate-800 text-slate-400 border border-slate-700"
+                      }`}
+                    >
+                      {st.is_enabled ? (
+                        <>
+                          <Eye className="h-3.5 w-3.5" /> Active
+                        </>
+                      ) : (
+                        <>
+                          <EyeOff className="h-3.5 w-3.5" /> Disabled
+                        </>
+                      )}
+                    </button>
                     <button
                       type="button"
                       onClick={() => toggleStageLock(st)}
@@ -415,14 +710,17 @@ export function AdminEscapeManager({
             </div>
           </div>
 
-          {/* Live Team Progress Matrix */}
           <div className="glass-card rounded-3xl p-6 space-y-4">
             <h3 className="text-lg font-bold text-white">
-              Live Team Escape Progress & Overrides
+              Live Team Level Progress & Scores
             </h3>
             <div className="space-y-3">
               {teams.map((t) => {
                 const tProg = teamProgress.filter((p) => p.team_id === t.id);
+                const teamGameScore = tProg.reduce(
+                  (sum, p) => sum + (p.points_earned || 0),
+                  0
+                );
                 return (
                   <div
                     key={t.id}
@@ -436,8 +734,8 @@ export function AdminEscapeManager({
                         <span className="font-bold text-white text-sm">
                           {t.team_name}
                         </span>
-                        <span className="ml-2 text-xs text-slate-400">
-                          Room {t.room_number || "TBA"}
+                        <span className="ml-2 text-xs font-semibold text-emerald-300">
+                          ({teamGameScore} pts)
                         </span>
                       </div>
                       <button
@@ -466,7 +764,7 @@ export function AdminEscapeManager({
                                 : "border-slate-800 bg-slate-900/60 text-slate-500"
                             }`}
                           >
-                            <div className="font-bold">Gate #{st.stage_order}</div>
+                            <div className="font-bold">Level {st.stage_order}</div>
                             <div className="capitalize">
                               {status.replace("_", " ")}
                             </div>

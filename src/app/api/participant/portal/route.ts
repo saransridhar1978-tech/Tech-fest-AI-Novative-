@@ -138,6 +138,8 @@ type PortalDbBundle = {
     stage_order: number;
     title: string;
     activity_type: string;
+    difficulty?: string;
+    game_config?: Record<string, unknown> | null;
     description: string;
     points: number;
     time_limit_seconds: number;
@@ -329,9 +331,24 @@ export async function GET() {
         stage_order: st.stage_order,
         title: st.title,
         activity_type: st.activity_type,
+        difficulty: st.difficulty || "medium",
+        game_config: canViewContent
+          ? (() => {
+              const rawCfg = (st.game_config || {}) as Record<string, unknown>;
+              const rest = { ...rawCfg };
+              delete rest.treasure_pos;
+              return rest;
+            })()
+          : undefined,
+        revealed_treasure_pos:
+          prog?.status === "completed" &&
+          st.game_config &&
+          Array.isArray((st.game_config as Record<string, unknown>).treasure_pos)
+            ? ((st.game_config as Record<string, unknown>).treasure_pos as [number, number])
+            : null,
         description: canViewContent
           ? st.description
-          : "Complete the previous stage to decrypt this mission gate.",
+          : "Complete the previous level to unlock this game chamber.",
         points: st.points,
         time_limit_seconds: st.time_limit_seconds,
         is_locked_by_admin: st.is_locked_by_admin,
@@ -369,21 +386,7 @@ export async function GET() {
           ...r,
           instructions: bundle.instructions.filter((i) => i.round_id === r.id),
           reference_assets: bundle.active_assets.filter((a) => a.round_id === r.id),
-          timer: t
-            ? {
-                id: t.id,
-                round_id: t.round_id,
-                round_number: t.round_number,
-                status: t.status,
-                ends_at: t.ends_at,
-                buzzer_triggered_at: t.buzzer_triggered_at,
-                buzzer_count: t.buzzer_count,
-                auto_buzzer: t.auto_buzzer,
-                buzzer_message: t.buzzer_message,
-                server_now: t.server_now,
-                updated_at: t.updated_at,
-              }
-            : null,
+          timer: t ?? null,
         };
       }),
       submissions,

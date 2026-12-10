@@ -27,17 +27,29 @@ export async function PATCH(
       body.activity_type === "physical_activity" ||
       body.activity_type === "comedy_challenge";
 
+    const nextDifficulty =
+      body.difficulty &&
+      ["easy", "medium", "hard", "expert"].includes(String(body.difficulty))
+        ? String(body.difficulty)
+        : null;
+
+    const hasGameConfig = Boolean(
+      body.game_config && typeof body.game_config === "object"
+    );
+
     await dbExecute(
       `UPDATE riddle_stages
        SET stage_order = COALESCE($2, stage_order),
            title = COALESCE($3, title),
            activity_type = COALESCE($4, activity_type),
-           description = COALESCE($5, description),
-           points = COALESCE($6, points),
-           time_limit_seconds = COALESCE($7, time_limit_seconds),
-           is_locked_by_admin = COALESCE($8, is_locked_by_admin),
-           is_enabled = COALESCE($9, is_enabled),
-           requires_admin_approval = COALESCE($10, requires_admin_approval),
+           difficulty = COALESCE($5, difficulty),
+           description = COALESCE($6, description),
+           points = COALESCE($7, points),
+           time_limit_seconds = COALESCE($8, time_limit_seconds),
+           is_locked_by_admin = COALESCE($9, is_locked_by_admin),
+           is_enabled = COALESCE($10, is_enabled),
+           requires_admin_approval = COALESCE($11, requires_admin_approval),
+           game_config = CASE WHEN $12::boolean THEN $13::jsonb ELSE game_config END,
            updated_at = NOW()
        WHERE id = $1`,
       [
@@ -45,6 +57,7 @@ export async function PATCH(
         typeof body.stage_order === "number" ? body.stage_order : null,
         body.title ?? null,
         body.activity_type ?? null,
+        nextDifficulty,
         body.description ?? null,
         typeof body.points === "number" ? body.points : null,
         typeof body.time_limit_seconds === "number"
@@ -55,6 +68,8 @@ export async function PATCH(
           : null,
         typeof body.is_enabled === "boolean" ? body.is_enabled : null,
         body.activity_type ? requiresApproval : null,
+        hasGameConfig,
+        JSON.stringify(hasGameConfig ? body.game_config : {}),
       ]
     );
 
@@ -66,6 +81,7 @@ export async function PATCH(
            hint_text = CASE WHEN $6::boolean THEN $7 ELSE hint_text END,
            hint_enabled = COALESCE($8, hint_enabled),
            hint_penalty = COALESCE($9, hint_penalty),
+           explanation = CASE WHEN $10::boolean THEN $11 ELSE explanation END,
            updated_at = NOW()
        WHERE stage_id = $1`,
       [
@@ -78,6 +94,8 @@ export async function PATCH(
         body.hint_text ?? null,
         typeof body.hint_enabled === "boolean" ? body.hint_enabled : null,
         typeof body.hint_penalty === "number" ? body.hint_penalty : null,
+        "explanation" in body,
+        body.explanation ?? null,
       ]
     );
 

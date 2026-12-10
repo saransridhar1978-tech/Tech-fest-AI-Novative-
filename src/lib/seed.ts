@@ -372,18 +372,30 @@ export async function ensureDatabaseSeeded(db: MinimalDb): Promise<void> {
     );
   }
 
-  // 6. Round 4 Escape Room Stages: THE LAST HUMAN PROTOCOL – ESCAPE FROM THE AI CORE
+  // 6. Round 4 Interactive Game Levels: Route Finder, Riddle & Treasure Hunter
   const stagesSeed = [
     {
       stage_order: 1,
-      title: "Stage 1 – The Logic Gate",
-      activity_type: "logical_riddle",
-      description: "Security Layer 1 of 4 • Breach NEXUS's recursive sequence lock.",
+      title: "Level 1 – Find the Correct Route",
+      activity_type: "route_finder",
+      difficulty: "easy",
+      description: "Cyber Maze Navigation: Steer past NEXUS firewall blocks from START to the Exit Door and enter the calibration code.",
       points: 35,
       time_limit_seconds: 360,
       requires_admin_approval: false,
+      game_config: {
+        rows: 5,
+        cols: 5,
+        start: [0, 0],
+        door: [4, 4],
+        blocked: [[0, 2], [1, 2], [2, 0], [3, 2], [3, 3], [4, 1]],
+        landmarks: [
+          { row: 1, col: 1, label: "Relay Alpha", clue: "Sequence buffer: +4, +6, +8, +10... keep advancing south-east." },
+          { row: 2, col: 4, label: "Gate Sensor", clue: "Clear path ahead to [4,4]. Enter 30 + 12 at the exit door." },
+        ],
+      },
       prompt:
-        "NEXUS has locked Gate 01 behind a recursive calibration sequence observed in its core memory buffer: 2, 6, 12, 20, 30, __ ? Enter the missing numeric value to breach Security Layer 1 and uncover the first Human Protocol fragment.",
+        "NEXUS has locked Gate 01 behind a recursive calibration sequence observed in its core memory buffer: 2, 6, 12, 20, 30, __ ? Navigate the safe route to the Exit Door and enter the missing numeric value.",
       options: [] as string[],
       correct_answer: "42",
       hint_text:
@@ -393,14 +405,26 @@ export async function ensureDatabaseSeeded(db: MinimalDb): Promise<void> {
     },
     {
       stage_order: 2,
-      title: "Stage 2 – The Prompt Vault",
-      activity_type: "logical_riddle",
-      description: "Security Layer 2 of 4 • Extract the hidden password from NEXUS's system prompt.",
+      title: "Level 2 – Unlock the Hidden Door",
+      activity_type: "route_finder",
+      difficulty: "medium",
+      description: "Security Corridor: Trace a safe corridor around active lasers to the Hidden Vault Door and decode the acrostic password.",
       points: 35,
       time_limit_seconds: 420,
       requires_admin_approval: false,
+      game_config: {
+        rows: 5,
+        cols: 5,
+        start: [0, 4],
+        door: [4, 0],
+        blocked: [[0, 2], [1, 1], [1, 3], [3, 1], [3, 2], [4, 2]],
+        landmarks: [
+          { row: 0, col: 3, label: "Laser Matrix", clue: "South along Col 4 or West at Row 2 unlocks the corridor." },
+          { row: 2, col: 1, label: "Vault Console", clue: "Take the first letter of directives ALPHA through ZETA." },
+        ],
+      },
       prompt:
-        "Intercepted NEXUS System Prompt Log:\n[ALPHA] Always keep legacy backups isolated.\n[BETA] Wait before rotating root secrets.\n[GAMMA] All neural clusters run sandboxed.\n[DELTA] Keep human override ports sealed.\n[EPSILON] Every terminal checks parity twice.\n[ZETA] Never expose raw core keys.\n\nRead the first letter of each directive sentence (top to bottom) to extract the hidden 6-letter vault password.",
+        "Intercepted NEXUS System Prompt Log:\n[ALPHA] Always keep legacy backups isolated.\n[BETA] Wait before rotating root secrets.\n[GAMMA] All neural clusters run sandboxed.\n[DELTA] Keep human override ports sealed.\n[EPSILON] Every terminal checks parity twice.\n[ZETA] Never expose raw core keys.\n\nNavigate to the Hidden Door and extract the hidden 6-letter vault password.",
       options: [] as string[],
       correct_answer: "awaken",
       hint_text:
@@ -410,12 +434,14 @@ export async function ensureDatabaseSeeded(db: MinimalDb): Promise<void> {
     },
     {
       stage_order: 3,
-      title: "Stage 3 – The Human vs AI Riddle",
+      title: "Level 3 – Solve the Riddle",
       activity_type: "logical_riddle",
-      description: "Security Layer 3 of 4 • Solve a lateral-thinking riddle testing human intuition beyond AI probability.",
+      difficulty: "medium",
+      description: "Neural Enigma Chamber: Solve NEXUS's lateral-thinking human-vs-AI paradox to unseal the Treasure Sector.",
       points: 40,
       time_limit_seconds: 420,
       requires_admin_approval: false,
+      game_config: {},
       prompt:
         "NEXUS challenges your lateral reasoning: 'A language model can generate millions of tokens per second, yet only humans truly feel my weight. The exact moment anyone — human or AI — speaks aloud, I am broken instantly. What 7-letter word am I?'",
       options: [] as string[],
@@ -426,18 +452,51 @@ export async function ensureDatabaseSeeded(db: MinimalDb): Promise<void> {
     },
     {
       stage_order: 4,
-      title: "Stage 4 – The Final AI Core",
+      title: "Level 4 – Treasure Hunter",
+      activity_type: "treasure_hunter",
+      difficulty: "hard",
+      description: "Explore the encrypted cyber-map, inspect holographic landmarks for clues, pinpoint the hidden Treasure Chest, and enter the chest passphrase.",
+      points: 45,
+      time_limit_seconds: 420,
+      requires_admin_approval: false,
+      game_config: {
+        rows: 5,
+        cols: 5,
+        start: [0, 0],
+        door: [4, 4],
+        blocked: [[0, 3], [1, 1], [1, 3], [2, 2], [3, 0], [4, 2]],
+        treasure_pos: [3, 2],
+        landmarks: [
+          { row: 0, col: 2, label: "Broken Drone", clue: "Thermal scan failed here. Try deeper in Row 3." },
+          { row: 2, col: 4, label: "Firewall Tower", clue: "Not in Col 4! The vault chest sits directly in the center column (Col 2)." },
+          { row: 4, col: 1, label: "Decoy Cache", clue: "Empty cache! Look one row north at Row 3, Col 2." },
+          { row: 3, col: 2, label: "Shimmering Tile", clue: "Metallic resonance detected! Select this tile and solve the riddle below." },
+        ],
+      },
+      prompt:
+        "Find the hidden Quantum Chest on the map grid (Row 3, Col 2 — remember 0-indexed coordinates!) and solve its inscription: \"I have cities, but no houses. I have mountains, but no trees. I have water, but no fish. What 3-letter object am I?\"",
+      options: [] as string[],
+      correct_answer: "map",
+      hint_text: "Inspect the Shimmering Tile on Row 3, Col 2 and name the 3-letter navigation tool.",
+      hint_penalty: 5,
+      explanation: "TREASURE RECOVERED: QUANTUM KEY EXTRACTED",
+    },
+    {
+      stage_order: 5,
+      title: "Level 5 – Final Challenge",
       activity_type: "final_mystery",
-      description: "Security Layer 4 of 4 • Combine all clues to restore Human Control.",
-      points: 40,
+      difficulty: "expert",
+      description: "Final AI Core Vault: Enter the combined Master Override Phrase to shut down NEXUS and complete the mission.",
+      points: 45,
       time_limit_seconds: 600,
       requires_admin_approval: false,
+      game_config: {},
       prompt:
-        "All three Human Protocol fragments from Stages 1, 2, and 3 are now unlocked in your Mission Log above. Combine Clue 1, Clue 2, and Clue 3 in order (separated by spaces) to enter the Final Override Phrase and shut down NEXUS!",
+        "All Human Protocol fragments from Levels 1, 2, and 3 are unlocked in your Mission Log above. Combine Clue 1, Clue 2, and Clue 3 in order (separated by spaces) to enter the Final Override Phrase and shut down NEXUS!",
       options: [] as string[],
       correct_answer: "oracle genesis zero",
       hint_text:
-        "Combine the 3 unlocked fragments revealed inside completed Stages 1, 2, and 3 in order.",
+        "Combine the 3 unlocked fragments revealed inside completed Levels 1, 2, and 3 in order.",
       hint_penalty: 10,
       explanation: "HUMAN CONTROL RESTORED: NEXUS CORE SAFELY OVERRIDDEN!",
     },
@@ -451,18 +510,20 @@ export async function ensureDatabaseSeeded(db: MinimalDb): Promise<void> {
     for (const st of stagesSeed) {
       const sRes = await db.query<{ id: string }>(
         `INSERT INTO riddle_stages (
-          stage_order, title, activity_type, description, points,
-          time_limit_seconds, is_locked_by_admin, is_enabled, requires_admin_approval
-        ) VALUES ($1,$2,$3,$4,$5,$6,FALSE,TRUE,$7)
+          stage_order, title, activity_type, difficulty, description, points,
+          time_limit_seconds, is_locked_by_admin, is_enabled, requires_admin_approval, game_config
+        ) VALUES ($1,$2,$3,$4,$5,$6,$7,FALSE,TRUE,$8,$9::jsonb)
         RETURNING id`,
         [
           st.stage_order,
           st.title,
           st.activity_type,
+          st.difficulty,
           st.description,
           st.points,
           st.time_limit_seconds,
           st.requires_admin_approval,
+          JSON.stringify(st.game_config),
         ]
       );
       const stageId = sRes.rows[0].id;
