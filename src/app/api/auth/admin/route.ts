@@ -82,7 +82,23 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Keep Super Admin login strictly separate from ordinary Admin login
+    const valid = await verifyPassword(password, admin.password_hash);
+    if (!valid) {
+      const failRes = recordLoginFailure(lockKey);
+      await logActivity({
+        actor_type: "admin",
+        actor_identity: admin.email,
+        activity_type: "ADMIN_LOGIN_FAILED",
+        status: "failed",
+        details: { reason: "invalid_password", ip, locked: failRes.locked },
+      });
+      return NextResponse.json(
+        { error: "Invalid administrator credentials." },
+        { status: 401 }
+      );
+    }
+
+    // Keep Super Admin login strictly separate from ordinary Admin login (after password check to prevent owner email enumeration)
     if (admin.role === "super_admin") {
       recordLoginFailure(lockKey);
       await logActivity({
@@ -99,22 +115,6 @@ export async function POST(req: NextRequest) {
           code: "USE_SUPER_ADMIN_PORTAL",
         },
         { status: 403 }
-      );
-    }
-
-    const valid = await verifyPassword(password, admin.password_hash);
-    if (!valid) {
-      const failRes = recordLoginFailure(lockKey);
-      await logActivity({
-        actor_type: "admin",
-        actor_identity: admin.email,
-        activity_type: "ADMIN_LOGIN_FAILED",
-        status: "failed",
-        details: { reason: "invalid_password", ip, locked: failRes.locked },
-      });
-      return NextResponse.json(
-        { error: "Invalid administrator credentials." },
-        { status: 401 }
       );
     }
 
