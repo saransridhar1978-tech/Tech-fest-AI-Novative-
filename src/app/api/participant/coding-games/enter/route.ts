@@ -2,7 +2,10 @@ import { NextRequest, NextResponse } from "next/server";
 import { getAuthenticatedParticipant } from "@/lib/auth";
 import { dbQueryOne, dbTransaction } from "@/lib/db";
 import { logActivity } from "@/lib/activity";
-import { getParticipantCodingGamesBundle } from "@/lib/coding-games-service";
+import {
+  getParticipantCodingGamesBundle,
+  isConcludedGameStatus,
+} from "@/lib/coding-games-service";
 
 export async function POST(req: NextRequest) {
   const team = await getAuthenticatedParticipant();
@@ -32,11 +35,10 @@ export async function POST(req: NextRequest) {
 
       const cfgRes = await tx.query<{
         round_number: number;
-        starting_credits: number;
         question_time_limit_sec: number | null;
         is_enabled: boolean;
       }>(
-        `SELECT round_number, starting_credits, question_time_limit_sec, is_enabled
+        `SELECT round_number, question_time_limit_sec, is_enabled
          FROM game_round_configs WHERE round_number = $1`,
         [roundNumber]
       );
@@ -47,9 +49,9 @@ export async function POST(req: NextRequest) {
 
       const existingRes = await tx.query<{
         status: string;
-        active_question_started_at: string | null;
+        deadline_at: string | null;
       }>(
-        `SELECT status, active_question_started_at
+        `SELECT status, deadline_at
          FROM game_team_round_state
          WHERE team_id = $1 AND round_number = $2`,
         [team.id, roundNumber]
@@ -62,8 +64,7 @@ export async function POST(req: NextRequest) {
            WHERE team_id = $1 AND round_number = $2`,
           [team.id, roundNumber - 1]
         );
-        const prevStatus = prevRes.rows[0]?.status;
-        if (prevStatus !== "completed" && prevStatus !== "out_of_credits") {
+        if (!isConcludedGameStatus(prevRes.rows[0]?.status)) {
           return {
             error: `Complete Round ${roundNumber - 1} before entering Round ${roundNumber}!`,
             status: 403 as const,
@@ -83,27 +84,32 @@ export async function POST(req: NextRequest) {
         [team.id]
       );
 
+      // Round 3 (Bomb Defuse) gets ONE shared 30-second countdown deadline started ONLY ONCE
+      const initialLimitSec =
+        roundNumber === 3 ? Number(cfg.question_time_limit_sec ?? 30) : null;
+      const initialDeadlineIso =
+        initialLimitSec !== null
+          ? new Date(Date.now() + initialLimitSec * 1000).toISOString()
+          : null;
+
       await tx.query(
         `INSERT INTO game_team_round_state (
            team_id, round_number, remaining_credits, score_points,
            current_question_order, board_tile, status,
-           started_at, active_question_started_at
-         ) VALUES ($1, $2, $3, 0, 1, 1, 'in_progress', NOW(), NOW())
+           deadline_at, bonus_seconds, started_at, active_question_started_at
+         ) VALUES ($1, $2, 10, 0, 1, 1, 'in_progress', $3::timestamptz, 0, NOW(), NOW())
          ON CONFLICT (team_id, round_number)
          DO UPDATE SET
            status = CASE
-             WHEN game_team_round_state.status IN ('completed', 'out_of_credits')
+             WHEN game_team_round_state.status IN ('completed', 'timed_out', 'out_of_credits')
                THEN game_team_round_state.status
              ELSE 'in_progress'
            END,
            started_at = COALESCE(game_team_round_state.started_at, NOW()),
-           active_question_started_at = CASE
-             WHEN game_team_round_state.status IN ('completed', 'out_of_credits')
-               THEN game_team_round_state.active_question_started_at
-             ELSE COALESCE(game_team_round_state.active_question_started_at, NOW())
-           END,
+           deadline_at = COALESCE(game_team_round_state.deadline_at, EXCLUDED.deadline_at),
+           active_question_started_at = COALESCE(game_team_round_state.active_question_started_at, NOW()),
            updated_at = NOW()`,
-        [team.id, roundNumber, cfg.starting_credits]
+        [team.id, roundNumber, initialDeadlineIso]
       );
 
       return { ok: true as const, status: 200 as const };

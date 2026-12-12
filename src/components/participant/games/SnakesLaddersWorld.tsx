@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Sparkles, CheckCircle2, ShieldAlert, Coins, Gem } from "lucide-react";
+import { Sparkles, CheckCircle2, Coins, Gem } from "lucide-react";
 import type { CodingGameRoundBundle } from "@/lib/coding-games-service";
 import { CodingQuestionPanel } from "./CodingQuestionPanel";
 import { playBonkSound, playStepSound, playSuccessSound } from "@/lib/sound";
@@ -101,6 +101,7 @@ export function SnakesLaddersWorld({
   ) => Promise<{
     ok: boolean;
     correct?: boolean;
+    question_closed?: boolean;
     board_tile?: number;
     message?: string;
   }>;
@@ -136,7 +137,7 @@ export function SnakesLaddersWorld({
 
   // Deterministic, non-freezing automatic dice roll & hop to the next checkpoint
   useEffect(() => {
-    if (state.status === "completed" || state.status === "out_of_credits") return;
+    if (state.status === "completed" || state.status === "timed_out") return;
     const seqId = ++animSeqRef.current;
     let cancelled = false;
     setSelectedOption(null);
@@ -226,52 +227,46 @@ export function SnakesLaddersWorld({
           ok: false,
           text:
             res.message ||
-            `SNAKE BITE! Explorer pushed back to Tile ${failTile} (-1 credit)!`,
+            `SNAKE BITE! Explorer pushed back to Tile ${failTile}!`,
         });
         setDisplayTile(failTile);
 
         setTimeout(async () => {
           if (animSeqRef.current !== seqId) return;
           setSelectedOption(null);
-          if (state.remaining_credits > 1) {
-            setPhase("moving");
-            for (let t = failTile + 1; t <= checkpointTile; t++) {
-              if (animSeqRef.current !== seqId) return;
-              playStepSound(t);
-              setDisplayTile(t);
-              await new Promise((r) => setTimeout(r, 120));
-            }
-            if (animSeqRef.current === seqId) {
-              setPhase("at_checkpoint");
-            }
+          if (res.question_closed) {
+            setPhase("at_checkpoint");
+            return;
           }
-        }, 700);
+          setPhase("moving");
+          for (let t = failTile + 1; t <= checkpointTile; t++) {
+            if (animSeqRef.current !== seqId) return;
+            playStepSound(t);
+            setDisplayTile(t);
+            await new Promise((r) => setTimeout(r, 110));
+          }
+          if (animSeqRef.current === seqId) {
+            setPhase("at_checkpoint");
+          }
+        }, 620);
       }
     } finally {
       inFlightRef.current = false;
     }
   };
 
-  if (state.status === "completed" || state.status === "out_of_credits") {
+  if (state.status === "completed") {
     return (
       <div className="mx-auto max-w-3xl rounded-3xl border border-emerald-400/50 bg-slate-950/90 p-8 text-center space-y-5 shadow-2xl">
-        {state.status === "completed" ? (
-          <CheckCircle2 className="mx-auto h-16 w-16 text-emerald-400 animate-bounce" />
-        ) : (
-          <ShieldAlert className="mx-auto h-16 w-16 text-amber-400" />
-        )}
+        <CheckCircle2 className="mx-auto h-16 w-16 text-emerald-400 animate-bounce" />
         <h2 className="text-2xl sm:text-3xl font-extrabold text-white">
-          {state.status === "completed"
-            ? "Round 2 Complete! Jungle Adventure Conquered!"
-            : "Out of Credits in Round 2"}
+          Round 2 Complete! Jungle Adventure Conquered!
         </h2>
         <p className="text-sm text-slate-300">
           Round 2 Score:{" "}
           <span className="font-bold text-emerald-300">
-            {state.score_points} / 10 pts
-          </span>{" "}
-          • Credits Remaining:{" "}
-          <span className="font-bold text-amber-300">{state.remaining_credits}</span>
+            {state.score_points} / {state.max_points} pts
+          </span>
         </p>
         <button
           type="button"
@@ -527,7 +522,6 @@ export function SnakesLaddersWorld({
           <CodingQuestionPanel
             question={activeQuestion}
             hintCost={config.hint_cost}
-            remainingCredits={state.remaining_credits}
             busy={busy || phase !== "at_checkpoint"}
             lockedMessage={
               phase === "rolling" || phase === "moving"

@@ -5,7 +5,6 @@ import {
   Play,
   Lock,
   CheckCircle2,
-  Coins,
   Trophy,
   Volume2,
   VolumeX,
@@ -91,7 +90,9 @@ export function EscapeRoomPanel({
     (localGames.length === 3 &&
       localGames.every(
         (g) =>
-          g.state.status === "completed" || g.state.status === "out_of_credits"
+          g.state.status === "completed" ||
+          g.state.status === "timed_out" ||
+          g.state.status === "out_of_credits"
       ));
 
   const toggleMute = () => {
@@ -147,8 +148,9 @@ export function EscapeRoomPanel({
         return { ok: false, message: json.error || "Submission failed." };
       }
 
-      // Immediately patch credits & wrong/timeout counts; hold question advancement briefly on solve so scene animation finishes smoothly!
+      // Immediately patch question attempts/available points & deadline (+5s on Bomb Defuse solve)
       const applyServerPatch = () => {
+        const shouldAdvance = Boolean(json.correct || json.question_closed);
         setLocalGames((prev) =>
           prev.map((bundle) => {
             if (bundle.config.round_number === roundNumber) {
@@ -156,28 +158,41 @@ export function EscapeRoomPanel({
                 ...bundle,
                 state: {
                   ...bundle.state,
-                  remaining_credits:
-                    json.remaining_credits ?? bundle.state.remaining_credits,
                   score_points: json.score_points ?? bundle.state.score_points,
                   board_tile: json.board_tile ?? bundle.state.board_tile,
-                  current_question_order: json.correct
+                  current_question_order: shouldAdvance
                     ? json.next_question_order ?? bundle.state.current_question_order
                     : bundle.state.current_question_order,
-                  status: json.round_completed
+                  status: json.round_timed_out
+                    ? "timed_out"
+                    : json.round_completed
                     ? "completed"
-                    : json.out_of_credits
-                    ? "out_of_credits"
                     : "in_progress",
-                  active_question_started_at: new Date().toISOString(),
+                  deadline_at:
+                    json.deadline_at !== undefined
+                      ? json.deadline_at
+                      : bundle.state.deadline_at,
+                  bonus_seconds:
+                    bundle.state.bonus_seconds +
+                    Number(json.bonus_seconds_added || 0),
+                  shared_remaining_seconds:
+                    json.shared_remaining_seconds !== undefined
+                      ? json.shared_remaining_seconds
+                      : bundle.state.shared_remaining_seconds,
                 },
                 questions: bundle.questions.map((q) =>
                   q.id === questionId
                     ? {
                         ...q,
                         is_solved: json.correct ? true : q.is_solved,
+                        question_closed: Boolean(json.question_closed) || q.question_closed,
+                        available_points:
+                          json.available_points !== undefined
+                            ? json.available_points
+                            : q.available_points,
                         attempts: q.attempts + 1,
                         points_awarded: json.correct
-                          ? json.points_awarded ?? q.points
+                          ? json.points_awarded ?? q.points_awarded
                           : q.points_awarded,
                       }
                     : q
@@ -185,7 +200,7 @@ export function EscapeRoomPanel({
               };
             }
             if (
-              (json.round_completed || json.out_of_credits) &&
+              (json.round_completed || json.round_timed_out) &&
               bundle.config.round_number === roundNumber + 1 &&
               bundle.state.status === "locked"
             ) {
@@ -201,7 +216,7 @@ export function EscapeRoomPanel({
       };
 
       if (json.correct) {
-        setTimeout(applyServerPatch, 850);
+        setTimeout(applyServerPatch, 750);
       } else {
         applyServerPatch();
       }
@@ -232,13 +247,10 @@ export function EscapeRoomPanel({
                   ...bundle,
                   state: {
                     ...bundle.state,
-                    remaining_credits:
-                      json.remaining_credits ?? bundle.state.remaining_credits,
+                    score_points: json.score_points ?? bundle.state.score_points,
                     timeouts_count: bundle.state.timeouts_count + 1,
-                    status: json.out_of_credits
-                      ? "out_of_credits"
-                      : bundle.state.status,
-                    active_question_started_at: new Date().toISOString(),
+                    status: json.round_timed_out ? "timed_out" : bundle.state.status,
+                    shared_remaining_seconds: 0,
                   },
                 }
               : bundle
@@ -267,7 +279,7 @@ export function EscapeRoomPanel({
       if (!res.ok) {
         return { ok: false, message: json.error || "Unable to unlock hint." };
       }
-      // Patch hint text & credits immediately at 0ms
+      // Patch hint text & available points immediately at 0ms
       setLocalGames((prev) =>
         prev.map((bundle) =>
           bundle.config.round_number === roundNumber
@@ -275,12 +287,20 @@ export function EscapeRoomPanel({
                 ...bundle,
                 state: {
                   ...bundle.state,
-                  remaining_credits:
-                    json.remaining_credits ?? bundle.state.remaining_credits,
+                  hint_used_count:
+                    bundle.state.hint_used_count + (json.already_used ? 0 : 1),
                 },
                 questions: bundle.questions.map((q) =>
                   q.id === questionId
-                    ? { ...q, hint_used: true, hint_text: json.hint_text || q.hint_text }
+                    ? {
+                        ...q,
+                        hint_used: true,
+                        hint_text: json.hint_text || q.hint_text,
+                        available_points:
+                          json.available_points !== undefined
+                            ? json.available_points
+                            : q.available_points,
+                      }
                     : q
                 ),
               }
@@ -319,14 +339,11 @@ export function EscapeRoomPanel({
               </div>
 
               <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-                <div className="inline-flex items-center gap-1.5 rounded-xl border border-amber-400/45 bg-amber-500/15 px-3 py-1.5 text-xs font-extrabold text-amber-200">
-                  <Coins className="h-4 w-4 text-amber-300" />
-                  <span>Credits: {activeBundle.state.remaining_credits}</span>
-                </div>
-
                 <div className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-400/45 bg-emerald-500/15 px-3 py-1.5 text-xs font-extrabold text-emerald-200">
                   <Trophy className="h-4 w-4 text-emerald-300" />
-                  <span>Score: {activeBundle.state.score_points}</span>
+                  <span>
+                    Score: {activeBundle.state.score_points} / {activeBundle.state.max_points} pts
+                  </span>
                 </div>
 
                 <div className="rounded-xl border border-slate-700 bg-slate-900 px-3 py-1.5 font-mono-tech text-xs font-bold text-white">
@@ -413,7 +430,7 @@ export function EscapeRoomPanel({
                   Exit Game World?
                 </h3>
                 <p className="text-xs sm:text-sm text-slate-300">
-                  Your solved questions, score, and remaining credits are saved in Supabase. You can resume anytime!
+                  Your solved questions, progress, and earned points are saved in Supabase. You can resume anytime!
                 </p>
                 <div className="flex items-center justify-end gap-2">
                   <button
@@ -466,7 +483,7 @@ export function EscapeRoomPanel({
               {round.title}
             </h2>
             <p className="text-xs sm:text-sm text-slate-300 mt-0.5">
-              Bridge Builder (10 pts) • Snakes & Ladders (10 pts) • Bomb Defuse (20 pts). Each round starts with <strong className="text-amber-300">10 credits</strong>!
+              Bridge Builder (10 pts) • Snakes & Ladders (10 pts) • Bomb Defuse (20 pts). Pure points scoring — Hints deduct <strong className="text-amber-300">1 pt</strong> per question!
             </p>
           </div>
 
@@ -509,7 +526,7 @@ export function EscapeRoomPanel({
           const maxGamePts = questions.reduce((s, q) => s + q.points, 0);
           const isLocked = state.status === "locked" || !config.is_enabled;
           const isDone = state.status === "completed";
-          const isOut = state.status === "out_of_credits";
+          const isTimedOut = state.status === "timed_out" || state.status === "out_of_credits";
 
           return (
             <div
@@ -534,7 +551,7 @@ export function EscapeRoomPanel({
                   </span>
                   {config.question_time_limit_sec && (
                     <span className="inline-flex items-center gap-1 rounded-full border border-rose-400/50 bg-rose-950/85 px-2.5 py-0.5 text-[10px] font-bold text-rose-200">
-                      <Timer className="h-3 w-3" /> {config.question_time_limit_sec}s / Q
+                      <Timer className="h-3 w-3" /> {config.question_time_limit_sec}s Shared Timer
                     </span>
                   )}
                 </div>
@@ -553,9 +570,9 @@ export function EscapeRoomPanel({
 
                 <div className="grid grid-cols-3 gap-2 rounded-2xl border border-slate-800 bg-slate-900/70 p-2.5 text-center">
                   <div>
-                    <p className="text-[10px] text-slate-400">Credits</p>
+                    <p className="text-[10px] text-slate-400">Pts / Q</p>
                     <p className="font-mono-tech text-xs font-extrabold text-amber-300">
-                      {state.remaining_credits} / {config.starting_credits}
+                      {config.round_number === 3 ? "4 pts" : "2 pts"}
                     </p>
                   </div>
                   <div>
@@ -587,13 +604,13 @@ export function EscapeRoomPanel({
                   >
                     <CheckCircle2 className="h-4 w-4" /> Completed ({state.score_points}/{maxGamePts} pts)
                   </button>
-                ) : isOut ? (
+                ) : isTimedOut ? (
                   <button
                     type="button"
                     onClick={() => handleEnterGame(config.round_number)}
                     className="w-full inline-flex items-center justify-center gap-2 rounded-2xl border border-amber-400/50 bg-amber-500/15 px-4 py-3 text-xs font-extrabold text-amber-200"
                   >
-                    <ShieldAlert className="h-4 w-4" /> Out of Credits ({state.score_points}/{maxGamePts} pts)
+                    <ShieldAlert className="h-4 w-4" /> Time Expired ({state.score_points}/{maxGamePts} pts)
                   </button>
                 ) : (
                   <button

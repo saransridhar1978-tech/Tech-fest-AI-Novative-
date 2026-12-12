@@ -6,7 +6,6 @@ import type { GameQuestionPublic } from "@/lib/coding-games-service";
 export function CodingQuestionPanel({
   question,
   hintCost,
-  remainingCredits,
   busy,
   lockedMessage,
   selectedOption,
@@ -16,7 +15,6 @@ export function CodingQuestionPanel({
 }: {
   question: GameQuestionPublic;
   hintCost: number;
-  remainingCredits: number;
   busy: boolean;
   lockedMessage?: string | null;
   selectedOption: string | null;
@@ -24,11 +22,12 @@ export function CodingQuestionPanel({
   onSelectOption: (key: "A" | "B" | "C" | "D") => void;
   onUseHint: () => void;
 }) {
-  const canAffordHint = remainingCredits >= hintCost;
+  const hintDisabled =
+    busy || question.hint_used || question.is_solved || question.question_closed;
 
   return (
     <div className="rounded-3xl border border-purple-500/35 bg-slate-950/90 backdrop-blur-xl p-4 sm:p-6 space-y-4 shadow-2xl">
-      {/* Question Header & Language Tag */}
+      {/* Question Header, Points Available & Single-Use Hint */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
         <div className="flex flex-wrap items-center gap-2">
           <span
@@ -41,31 +40,31 @@ export function CodingQuestionPanel({
             <Code2 className="h-3.5 w-3.5" />
             {question.language === "python" ? "Python" : "Java"}
           </span>
-          <span className="rounded-full border border-slate-700 bg-slate-900 px-2.5 py-0.5 text-[10px] font-bold uppercase text-slate-300">
-            {question.difficulty === "easy" ? "Easy" : "Slightly Tricky"}
+          <span className="rounded-full border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-0.5 font-mono-tech text-[11px] font-bold text-emerald-300">
+            Available: {question.available_points} / {question.points} pts
           </span>
-          <span className="font-mono-tech text-xs font-bold text-emerald-300">
-            +{question.points} pts
+          <span className="rounded-full border border-slate-700 bg-slate-900 px-2.5 py-0.5 font-mono-tech text-[10px] font-bold text-slate-300">
+            Attempts: {question.attempts}/{question.max_attempts}
           </span>
         </div>
 
-        {/* Separate HINT Button */}
+        {/* Single-Use Hint (-1 pt from this question's available points) */}
         <button
           type="button"
-          disabled={busy || question.hint_used || !canAffordHint}
+          disabled={hintDisabled}
           onClick={onUseHint}
           className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold transition ${
             question.hint_used
               ? "border-amber-400/40 bg-amber-500/10 text-amber-200 cursor-default"
-              : canAffordHint
+              : !hintDisabled
               ? "border-amber-400/60 bg-gradient-to-r from-amber-500/20 to-orange-500/20 text-amber-200 hover:brightness-125"
               : "border-slate-800 bg-slate-900 text-slate-500 cursor-not-allowed"
           }`}
         >
           <Lightbulb className="h-3.5 w-3.5 text-amber-300" />
           {question.hint_used
-            ? "Hint Unlocked"
-            : `Need a clue? Use ${hintCost} credits`}
+            ? `Hint Unlocked (-${hintCost} pt)`
+            : `Use Hint (-${hintCost} pt)`}
         </button>
       </div>
 
@@ -85,7 +84,7 @@ export function CodingQuestionPanel({
             <span className="h-2.5 w-2.5 rounded-full bg-amber-400/80" />
             <span className="h-2.5 w-2.5 rounded-full bg-emerald-400/80" />
             <span className="ml-2 uppercase tracking-wider">
-              {question.language === "python" ? "bridge_script.py" : "Adventure.java"}
+              {question.language === "python" ? "challenge.py" : "Challenge.java"}
             </span>
           </div>
           <span>READ OUTPUT CAREFULLY</span>

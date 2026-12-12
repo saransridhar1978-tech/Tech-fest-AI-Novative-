@@ -281,6 +281,9 @@ export interface LeaderboardEntry {
   round2_score: number;
   round3_score: number;
   round4_score: number;
+  bridge_score?: number;
+  snakes_score?: number;
+  bomb_score?: number;
   total_score: number;
   escape_completed: boolean;
   escape_time_seconds: number | null;

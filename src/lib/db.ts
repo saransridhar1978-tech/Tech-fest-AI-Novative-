@@ -483,6 +483,13 @@ CREATE INDEX IF NOT EXISTS idx_activity_logs_created_at ON activity_logs(created
 CREATE INDEX IF NOT EXISTS idx_activity_logs_team_id ON activity_logs(team_id);
 CREATE INDEX IF NOT EXISTS idx_activity_logs_type_created ON activity_logs(activity_type, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_activity_logs_round_num ON activity_logs(round_number);
+
+ALTER TABLE leaderboards ADD COLUMN IF NOT EXISTS bridge_score NUMERIC(8,2) NOT NULL DEFAULT 0;
+ALTER TABLE leaderboards ADD COLUMN IF NOT EXISTS snakes_score NUMERIC(8,2) NOT NULL DEFAULT 0;
+ALTER TABLE leaderboards ADD COLUMN IF NOT EXISTS bomb_score NUMERIC(8,2) NOT NULL DEFAULT 0;
+ALTER TABLE game_team_round_state ADD COLUMN IF NOT EXISTS deadline_at TIMESTAMPTZ;
+ALTER TABLE game_team_round_state ADD COLUMN IF NOT EXISTS bonus_seconds INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE game_question_progress ADD COLUMN IF NOT EXISTS question_closed BOOLEAN NOT NULL DEFAULT FALSE;
 `;
 
 export interface SafeDbDiagnostics {

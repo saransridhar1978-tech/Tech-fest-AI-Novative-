@@ -225,7 +225,7 @@ export async function POST(req: NextRequest) {
       const options = Array.isArray(body.options) ? body.options : [];
       const correctOption = String(body.correct_option || "A").toUpperCase();
       const hintText = String(body.hint_text || "").trim();
-      const points = Math.max(1, Number(body.points ?? 20));
+      const points = Math.max(1, Number(body.points ?? (roundNumber === 3 ? 4 : 2)));
       const difficulty = body.difficulty === "tricky" ? "tricky" : "easy";
 
       if (!title || !prompt || !codeSnippet || options.length !== 4 || !hintText) {

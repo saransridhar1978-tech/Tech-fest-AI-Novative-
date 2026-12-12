@@ -6,7 +6,7 @@ import {
   Unlock,
   Save,
   Plus,
-  Coins,
+  Trophy,
   Code2,
   CheckCircle2,
   Clock,
@@ -147,19 +147,15 @@ export function AdminEscapeManager({
   const [optD, setOptD] = useState("");
   const [qCorrect, setQCorrect] = useState("A");
   const [qHint, setQHint] = useState("");
-  const [qPoints, setQPoints] = useState("20");
+  const [qPoints, setQPoints] = useState("2");
 
-  // Credit config edits
+  // Points & Timer rule config edits
   const [cfgEdits, setCfgEdits] = useState<
     Record<
       number,
       {
-        starting_credits: string;
         hint_cost: string;
-        wrong_penalty: string;
-        timeout_penalty: string;
         question_time_limit_sec: string;
-        stop_on_zero_credits: boolean;
         is_enabled: boolean;
       }
     >
@@ -192,14 +188,10 @@ export function AdminEscapeManager({
 
   const getCfgForm = (c: AdminCodingGameConfig) =>
     cfgEdits[c.round_number] ?? {
-      starting_credits: String(c.starting_credits),
       hint_cost: String(c.hint_cost),
-      wrong_penalty: String(c.wrong_penalty),
-      timeout_penalty: String(c.timeout_penalty),
       question_time_limit_sec: c.question_time_limit_sec
         ? String(c.question_time_limit_sec)
         : "",
-      stop_on_zero_credits: c.stop_on_zero_credits,
       is_enabled: c.is_enabled,
     };
 
@@ -215,11 +207,7 @@ export function AdminEscapeManager({
         : null,
     };
     if (isSuperAdmin) {
-      payload.starting_credits = Number(f.starting_credits || 10);
-      payload.hint_cost = Number(f.hint_cost || 3);
-      payload.wrong_penalty = Number(f.wrong_penalty || 1);
-      payload.timeout_penalty = Number(f.timeout_penalty || 1);
-      payload.stop_on_zero_credits = f.stop_on_zero_credits;
+      payload.hint_cost = Number(f.hint_cost || 1);
     }
     const res = await fetch("/api/admin/coding-games", {
       method: "PATCH",
@@ -263,7 +251,7 @@ export function AdminEscapeManager({
     setOptD("");
     setQCorrect("A");
     setQHint("");
-    setQPoints("20");
+    setQPoints("2");
   };
 
   const saveQuestion = async (e: React.FormEvent) => {
@@ -401,7 +389,7 @@ export function AdminEscapeManager({
                 : "border border-slate-700 bg-slate-900 text-slate-300"
             }`}
           >
-            <Coins className="h-3.5 w-3.5" /> Credits & Rules
+            <Trophy className="h-3.5 w-3.5" /> Scoring & Rules
           </button>
         </div>
       </div>
@@ -468,6 +456,9 @@ export function AdminEscapeManager({
                     <span className="rounded-full bg-emerald-500/15 border border-emerald-500/40 px-2.5 py-0.5 text-[11px] font-bold text-emerald-300">
                       R4 Coding: {r4Pts} / 40
                     </span>
+                    <span className="rounded-full bg-slate-900 border border-slate-700 px-2.5 py-0.5 text-[10px] font-mono-tech text-amber-200">
+                      Bridge: {tStates.find((s) => s.round_number === 1)?.score_points ?? 0}/10 • Snakes: {tStates.find((s) => s.round_number === 2)?.score_points ?? 0}/10 • Bomb: {tStates.find((s) => s.round_number === 3)?.score_points ?? 0}/20
+                    </span>
                     <span className="rounded-full bg-amber-500/15 border border-amber-500/40 px-2.5 py-0.5 text-[11px] font-bold text-amber-200">
                       Hints: {totalHints} • Wrong: {totalWrong} • Timeouts: {totalTimeouts}
                     </span>
@@ -522,7 +513,7 @@ export function AdminEscapeManager({
                       (qp) => qp.round_number === cfg.round_number
                     );
                     const solvedCount = qpForRound.filter((q) => q.is_solved).length;
-                    const remCredits = st?.remaining_credits ?? cfg.starting_credits;
+                    const maxRoundPts = cfg.round_number === 3 ? 20 : 10;
                     const statusLabel = st?.status ?? (cfg.round_number === 1 ? "unlocked" : "locked");
 
                     return (
@@ -538,7 +529,7 @@ export function AdminEscapeManager({
                             className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${
                               statusLabel === "completed"
                                 ? "bg-emerald-500/20 text-emerald-300"
-                                : statusLabel === "out_of_credits"
+                                : statusLabel === "timed_out" || statusLabel === "out_of_credits"
                                 ? "bg-rose-500/20 text-rose-300"
                                 : statusLabel === "in_progress"
                                 ? "bg-cyan-500/20 text-cyan-200"
@@ -553,13 +544,13 @@ export function AdminEscapeManager({
                           <div>
                             <span className="text-slate-400 block text-[10px]">Score</span>
                             <span className="font-mono-tech font-bold text-emerald-300">
-                              {st?.score_points ?? 0}
+                              {st?.score_points ?? 0} / {maxRoundPts}
                             </span>
                           </div>
                           <div>
-                            <span className="text-slate-400 block text-[10px]">Credits</span>
+                            <span className="text-slate-400 block text-[10px]">Wrong / Hint</span>
                             <span className="font-mono-tech font-bold text-amber-300">
-                              {remCredits}
+                              {st?.wrong_attempts ?? 0}W • {st?.hint_used_count ?? 0}H
                             </span>
                           </div>
                           <div>
@@ -646,8 +637,7 @@ export function AdminEscapeManager({
                       <th className="py-2 pr-3">Round / Q</th>
                       <th className="py-2 pr-3">Answer</th>
                       <th className="py-2 pr-3">Result</th>
-                      <th className="py-2 pr-3">Credits</th>
-                      <th className="py-2 pr-3">Score</th>
+                      <th className="py-2 pr-3">Points</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-800/70 text-slate-200">
@@ -672,9 +662,6 @@ export function AdminEscapeManager({
                           >
                             {a.is_correct ? "Correct" : a.is_timeout ? "Timeout" : "Wrong"}
                           </span>
-                        </td>
-                        <td className="py-2 pr-3 font-mono-tech text-amber-300">
-                          -{a.credits_deducted} (left: {a.remaining_credits_after})
                         </td>
                         <td className="py-2 pr-3 font-mono-tech text-emerald-300">
                           +{a.points_awarded}
@@ -806,7 +793,7 @@ export function AdminEscapeManager({
               required
               value={qHint}
               onChange={(e) => setQHint(e.target.value)}
-              placeholder="Hint Clue (unlocked for 3 credits)"
+              placeholder="Hint Clue (deducts 1 pt when revealed)"
               className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white"
             />
 
@@ -870,14 +857,14 @@ export function AdminEscapeManager({
         </div>
       )}
 
-      {/* SECTION 3: CREDITS, PENALTIES & TIMER CONFIG (SUPER ADMIN PROTECTED) */}
+      {/* SECTION 3: SCORING, HINT & SHARED TIMER RULES (SUPER ADMIN PROTECTED) */}
       {section === "credits" && (
         <div className="space-y-4">
           {!isSuperAdmin && (
             <div className="flex items-center gap-2 rounded-2xl border border-amber-400/40 bg-amber-950/35 p-4 text-xs text-amber-200">
               <Crown className="h-4 w-4 shrink-0 text-amber-300" />
               <span>
-                Credit budgets and penalty rules are owner-protected and editable only by the <strong>Super Admin</strong>. You can toggle round availability or timers below.
+                Hint deductions and scoring penalty rules are owner-protected and editable only by the <strong>Super Admin</strong>. You can toggle round availability or timers below.
               </span>
             </div>
           )}
@@ -909,24 +896,26 @@ export function AdminEscapeManager({
                     </label>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-2 text-xs">
+                  <div className="rounded-2xl border border-slate-800 bg-slate-950/70 p-3 text-[11px] text-slate-300 space-y-1">
+                    {c.round_number === 3 ? (
+                      <>
+                        <p><strong className="text-emerald-300">Points:</strong> 4 pts/Q (20 max)</p>
+                        <p><strong className="text-amber-300">Wrong:</strong> -1 (1st), -2 (2nd), 3rd closes Q</p>
+                        <p><strong className="text-cyan-300">Timer:</strong> Single shared 30s countdown (+5s on solve)</p>
+                      </>
+                    ) : (
+                      <>
+                        <p><strong className="text-emerald-300">Points:</strong> 2 pts/Q (10 max)</p>
+                        <p><strong className="text-amber-300">Wrong:</strong> -0 (1st), -1 (2nd), 3rd closes Q</p>
+                        <p><strong className="text-cyan-300">Timer:</strong> No timer in Round {c.round_number}</p>
+                      </>
+                    )}
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-2 items-center text-xs">
                     <div>
                       <label className="text-[10px] text-slate-400 block mb-1">
-                        Starting Credits
-                      </label>
-                      <input
-                        type="number"
-                        disabled={!isSuperAdmin}
-                        value={form.starting_credits}
-                        onChange={(e) =>
-                          updateField({ starting_credits: e.target.value })
-                        }
-                        className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-white disabled:opacity-50"
-                      />
-                    </div>
-                    <div>
-                      <label className="text-[10px] text-slate-400 block mb-1">
-                        Hint Cost
+                        Hint Penalty (pts)
                       </label>
                       <input
                         type="number"
@@ -940,38 +929,7 @@ export function AdminEscapeManager({
                     </div>
                     <div>
                       <label className="text-[10px] text-slate-400 block mb-1">
-                        Wrong Penalty
-                      </label>
-                      <input
-                        type="number"
-                        disabled={!isSuperAdmin}
-                        value={form.wrong_penalty}
-                        onChange={(e) =>
-                          updateField({ wrong_penalty: e.target.value })
-                        }
-                        className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-white disabled:opacity-50"
-                      />
-                    </div>
-                    <div>
-                      <label className="text-[10px] text-slate-400 block mb-1">
-                        Timeout Penalty
-                      </label>
-                      <input
-                        type="number"
-                        disabled={!isSuperAdmin}
-                        value={form.timeout_penalty}
-                        onChange={(e) =>
-                          updateField({ timeout_penalty: e.target.value })
-                        }
-                        className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-white disabled:opacity-50"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-2 items-center text-xs">
-                    <div>
-                      <label className="text-[10px] text-slate-400 block mb-1">
-                        Q Timer (sec, optional)
+                        {c.round_number === 3 ? "Shared Timer (sec)" : "Timer (Optional)"}
                       </label>
                       <input
                         type="number"
@@ -985,19 +943,6 @@ export function AdminEscapeManager({
                         className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-white"
                       />
                     </div>
-                    <label className="inline-flex items-center gap-1.5 text-[11px] text-slate-300 mt-4">
-                      <input
-                        type="checkbox"
-                        disabled={!isSuperAdmin}
-                        checked={form.stop_on_zero_credits}
-                        onChange={(e) =>
-                          updateField({
-                            stop_on_zero_credits: e.target.checked,
-                          })
-                        }
-                      />
-                      Stop at 0 Credits
-                    </label>
                   </div>
 
                   <button

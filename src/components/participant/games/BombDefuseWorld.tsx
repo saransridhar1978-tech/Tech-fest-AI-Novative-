@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Trophy, ShieldAlert, Zap, AlertTriangle } from "lucide-react";
+import { Trophy, ShieldAlert, Zap, AlertTriangle, PlusCircle } from "lucide-react";
 import type { CodingGameRoundBundle } from "@/lib/coding-games-service";
 import { CodingQuestionPanel } from "./CodingQuestionPanel";
 import { playBonkSound, playClickSound, playVictoryFanfare } from "@/lib/sound";
@@ -25,6 +25,11 @@ export function BombDefuseWorld({
     ok: boolean;
     correct?: boolean;
     is_timeout?: boolean;
+    round_timed_out?: boolean;
+    question_closed?: boolean;
+    bonus_seconds_added?: number;
+    deadline_at?: string | null;
+    shared_remaining_seconds?: number | null;
     message?: string;
   }>;
   onTimeout: (questionId: string) => Promise<{
@@ -40,101 +45,94 @@ export function BombDefuseWorld({
     questions.find((q) => q.question_order === state.current_question_order) ??
     questions[questions.length - 1];
 
+  const [deadlineMs, setDeadlineMs] = useState<number>(() =>
+    state.deadline_at
+      ? new Date(state.deadline_at).getTime()
+      : Date.now() + (state.shared_remaining_seconds ?? limitSec) * 1000
+  );
   const [secondsLeft, setSecondsLeft] = useState<number>(
-    state.question_remaining_seconds ?? limitSec
+    state.shared_remaining_seconds ?? limitSec
   );
   const [animState, setAnimState] = useState<BombAnimState>("armed");
-  const [timerPausedOnClick, setTimerPausedOnClick] = useState(false);
+  const [bonusToast, setBonusToast] = useState<boolean>(false);
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
-  const [feedback, setFeedback] = useState<{ ok: boolean; text: string } | null>(
-    null
-  );
-  const timeoutFiredRef = useRef<string | null>(null);
+  const [feedback, setFeedback] = useState<{ ok: boolean; text: string } | null>(null);
+
+  const timeoutFiredRef = useRef<boolean>(false);
   const inFlightRef = useRef(false);
+  const prevSecRef = useRef<number>(secondsLeft);
 
-  // Sync strict 30-second countdown from server anchor whenever active question resets
+  // Synchronize authoritative server deadline whenever backend updates (start or +5s bonus)
   useEffect(() => {
-    if (state.status === "completed" || state.status === "out_of_credits") return;
-    setAnimState("armed");
-    setTimerPausedOnClick(false);
-    setSelectedOption(null);
-    timeoutFiredRef.current = null;
-
-    if (state.active_question_started_at) {
-      const elapsed = Math.floor(
-        (Date.now() - new Date(state.active_question_started_at).getTime()) / 1000
-      );
-      setSecondsLeft(Math.max(0, limitSec - elapsed));
-    } else {
-      setSecondsLeft(limitSec);
+    if (state.deadline_at) {
+      const parsed = new Date(state.deadline_at).getTime();
+      setDeadlineMs(parsed);
+      const rem = Math.max(0, Math.ceil((parsed - Date.now()) / 1000));
+      setSecondsLeft(rem);
+    } else if (state.shared_remaining_seconds !== null) {
+      setSecondsLeft(state.shared_remaining_seconds);
     }
-  }, [
-    activeQuestion?.id,
-    state.active_question_started_at,
-    state.wrong_attempts,
-    state.timeouts_count,
-    state.status,
-    limitSec,
-  ]);
+  }, [state.deadline_at, state.shared_remaining_seconds]);
 
+  // Clear selection smoothly when advancing to a new question (NEVER resets or pauses timer!)
+  useEffect(() => {
+    setSelectedOption(null);
+  }, [activeQuestion?.id]);
+
+  // Single continuous shared countdown for the ENTIRE Bomb Defuse game (never pauses on wrong or hint!)
   useEffect(() => {
     if (
       state.status === "completed" ||
+      state.status === "timed_out" ||
       state.status === "out_of_credits" ||
-      animState !== "armed" ||
-      timerPausedOnClick ||
       !activeQuestion
     ) {
       return;
     }
 
-    const interval = setInterval(() => {
-      setSecondsLeft((prev) => {
-        if (prev <= 1) {
-          const lockKey = `${activeQuestion.id}:${state.timeouts_count}:${state.wrong_attempts}`;
-          if (timeoutFiredRef.current !== lockKey) {
-            timeoutFiredRef.current = lockKey;
-            playBonkSound();
-            setAnimState("harmless_boom");
-            onTimeout(activeQuestion.id).then((res) => {
-              setFeedback({
-                ok: false,
-                text:
-                  res.message ||
-                  "TIME'S UP! Harmless neon glitter explosion! (-1 credit)",
-              });
-              setTimeout(() => {
-                setAnimState("armed");
-                setTimerPausedOnClick(false);
-              }, 900);
-            });
-          }
-          return 0;
-        }
-        if (prev <= 6) {
+    const tick = () => {
+      const rem = Math.max(0, Math.ceil((deadlineMs - Date.now()) / 1000));
+      setSecondsLeft(rem);
+
+      if (rem !== prevSecRef.current) {
+        prevSecRef.current = rem;
+        if (rem > 0 && rem <= 6) {
           playClickSound(880);
         }
-        return prev - 1;
-      });
-    }, 1000);
+      }
 
+      if (rem <= 0 && !timeoutFiredRef.current) {
+        timeoutFiredRef.current = true;
+        playBonkSound();
+        setAnimState("harmless_boom");
+        onTimeout(activeQuestion.id).then((res) => {
+          setFeedback({
+            ok: false,
+            text:
+              res.message ||
+              "TIME'S UP! Shared 30-second countdown reached 00:00 — final score saved.",
+          });
+        });
+      }
+    };
+
+    tick();
+    const interval = setInterval(tick, 250);
     return () => clearInterval(interval);
-  }, [
-    animState,
-    timerPausedOnClick,
-    activeQuestion,
-    limitSec,
-    onTimeout,
-    state.status,
-    state.timeouts_count,
-    state.wrong_attempts,
-  ]);
+  }, [deadlineMs, state.status, activeQuestion, onTimeout]);
 
   const handleSelectOption = async (opt: "A" | "B" | "C" | "D") => {
-    if (busy || inFlightRef.current || !activeQuestion || animState !== "armed") return;
+    if (
+      busy ||
+      inFlightRef.current ||
+      !activeQuestion ||
+      state.status === "completed" ||
+      state.status === "timed_out" ||
+      secondsLeft <= 0
+    ) {
+      return;
+    }
     inFlightRef.current = true;
-    // Immediately pause 30s countdown and show optimistic click at 0ms
-    setTimerPausedOnClick(true);
     setSelectedOption(opt);
     setFeedback(null);
 
@@ -142,57 +140,82 @@ export function BombDefuseWorld({
       const res = await onSubmitAnswer(activeQuestion.id, opt);
       if (!res.ok) {
         playBonkSound();
-        setTimerPausedOnClick(false);
         setSelectedOption(null);
         setFeedback({ ok: false, text: res.message || "Submission failed." });
+        return;
+      }
+
+      if (res.deadline_at) {
+        setDeadlineMs(new Date(res.deadline_at).getTime());
+      }
+
+      if (res.round_timed_out || res.is_timeout) {
+        playBonkSound();
+        setAnimState("harmless_boom");
+        setFeedback({
+          ok: false,
+          text: res.message || "Countdown reached 00:00! Game ended cleanly.",
+        });
         return;
       }
 
       if (res.correct) {
         playVictoryFanfare();
         setAnimState("defused_green");
+        setBonusToast(true);
         setFeedback({
           ok: true,
-          text: res.message || "CIRCUIT DEFUSED! Safety lights green!",
+          text: res.message || "Circuit unlocked! +5 seconds added!",
         });
+        setTimeout(() => {
+          setAnimState("armed");
+          setBonusToast(false);
+        }, 650);
       } else {
         playBonkSound();
         setAnimState("harmless_boom");
         setFeedback({
           ok: false,
-          text:
-            res.message ||
-            "WHOOPS! Harmless cartoon glitter blast! (-1 credit). Try again!",
+          text: res.message || "Incorrect! Timer keeps running — try again!",
         });
         setTimeout(() => {
           setAnimState("armed");
-          setTimerPausedOnClick(false);
           setSelectedOption(null);
-        }, 850);
+        }, 520);
       }
     } finally {
       inFlightRef.current = false;
     }
   };
 
-  if (state.status === "completed" || state.status === "out_of_credits") {
+  if (
+    state.status === "completed" ||
+    state.status === "timed_out" ||
+    state.status === "out_of_credits"
+  ) {
+    const timedOut = state.status === "timed_out";
     return (
       <div className="mx-auto max-w-3xl rounded-3xl border border-rose-400/50 bg-slate-950/90 p-8 text-center space-y-5 shadow-2xl">
-        {state.status === "completed" ? (
+        {!timedOut ? (
           <Trophy className="mx-auto h-16 w-16 text-amber-300 animate-bounce" />
         ) : (
-          <ShieldAlert className="mx-auto h-16 w-16 text-rose-400" />
+          <ShieldAlert className="mx-auto h-16 w-16 text-rose-400 animate-pulse" />
         )}
         <h2 className="text-2xl sm:text-3xl font-extrabold text-white">
-          {state.status === "completed"
+          {!timedOut
             ? "ALL CIRCUITS DEFUSED! ARENA CHAMPION!"
-            : "Out of Credits in Round 3"}
+            : "00:00 — BOMB DEFUSE COUNTDOWN ENDED"}
         </h2>
         <p className="text-sm text-slate-300">
-          Final Round 3 Score:{" "}
-          <span className="font-bold text-emerald-300">{state.score_points} / 20 pts</span>{" "}
-          • Credits Remaining:{" "}
-          <span className="font-bold text-amber-300">{state.remaining_credits}</span>
+          {timedOut
+            ? "The shared countdown hit zero and ended Bomb Defuse. Every point you earned before timeout has been safely saved!"
+            : `Solved all locks with +${state.bonus_seconds}s bonus time earned!`}
+        </p>
+        <p className="text-base text-slate-200">
+          Final Bomb Defuse Score:{" "}
+          <span className="font-mono-tech font-extrabold text-emerald-300">
+            {state.score_points} / {state.max_points} pts
+          </span>
         </p>
         <button
           type="button"
@@ -207,70 +230,74 @@ export function BombDefuseWorld({
 
   return (
     <div className="mx-auto max-w-6xl grid gap-5 lg:grid-cols-12 items-start">
-      {/* Left: Futuristic Cartoon Glitter-Bomb Device & Prominent 30s Timer */}
+      {/* Left: Futuristic Fictional Glitter-Bomb Console & ONE Shared 30s Countdown */}
       <div className="lg:col-span-5 relative overflow-hidden rounded-3xl border-2 border-purple-500/50 p-5 space-y-5 shadow-2xl">
-        {/* Custom Sci-Fi Vault Artwork */}
         <img
           src="/games/bomb-lab-bg.jpg"
           alt="Futuristic AI vault game background"
           className="absolute inset-0 h-full w-full object-cover"
         />
-        <div className="absolute inset-0 bg-slate-950/65" />
+        <div className="absolute inset-0 bg-slate-950/68" />
 
         <div className="relative z-10 space-y-4">
           {/* Harmless Toy Puzzle Banner */}
           <div className="flex items-center justify-between rounded-xl border border-amber-400/40 bg-slate-950/85 px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest text-amber-300">
-            <span>VIRTUAL GLITTER-CORE PUZZLE</span>
-            <span>FICTIONAL GAME DEVICE</span>
+            <span>SHARED TIMER • +5s PER SOLVE</span>
+            <span>FICTIONAL PUZZLE</span>
           </div>
 
-          {/* Giant 30-Second Digital Countdown */}
+          {/* Giant Continuous Digital Countdown */}
           <div
-            className={`rounded-2xl border-2 px-5 py-4 text-center transition-all ${
+            className={`relative rounded-2xl border-2 px-5 py-4 text-center transition-all ${
               animState === "defused_green"
                 ? "border-emerald-400 bg-emerald-950/80"
                 : animState === "harmless_boom"
-                ? "border-rose-500 bg-rose-950/90 animate-ping"
-                : secondsLeft <= 5
+                ? "border-rose-500 bg-rose-950/90"
+                : secondsLeft <= 6
                 ? "border-rose-500 bg-rose-950/85 animate-pulse"
-                : secondsLeft <= 10
+                : secondsLeft <= 12
                 ? "border-amber-400 bg-amber-950/80"
                 : "border-cyan-400/60 bg-slate-950/90"
             }`}
           >
+            {bonusToast && (
+              <div className="absolute -top-3 right-3 inline-flex items-center gap-1 rounded-full border border-emerald-300 bg-emerald-500 px-3 py-0.5 text-xs font-black text-slate-950 shadow-xl animate-bounce">
+                <PlusCircle className="h-3.5 w-3.5" /> +5s ADDED!
+              </div>
+            )}
             <p className="text-[10px] font-bold uppercase tracking-widest text-slate-300">
-              {animState === "defused_green"
-                ? "TIMER HALTED — LOCK DISARMED"
-                : "STRICT 30-SECOND CIRCUIT COUNTDOWN"}
+              SHARED BOMB DEFUSE COUNTDOWN (NO RESET)
             </p>
             <div
               className={`mt-1 font-mono-tech text-5xl sm:text-6xl font-black tracking-widest ${
                 animState === "defused_green"
                   ? "text-emerald-300"
-                  : secondsLeft <= 5
+                  : secondsLeft <= 6
                   ? "text-rose-400"
-                  : secondsLeft <= 10
+                  : secondsLeft <= 12
                   ? "text-amber-300"
                   : "text-cyan-300"
               }`}
             >
               00:{String(secondsLeft).padStart(2, "0")}
             </div>
+            <p className="mt-1 text-[11px] font-semibold text-slate-400">
+              Bonus Earned: +{state.bonus_seconds}s • Wrong answers deduct pts without pausing clock
+            </p>
           </div>
 
           {/* Illustrated Cartoon Defusal Core SVG */}
           <div className="relative flex items-center justify-center py-2">
             {animState === "harmless_boom" && (
-              <div className="absolute inset-0 z-30 flex flex-col items-center justify-center rounded-2xl bg-rose-600/35 backdrop-blur-sm animate-unlock">
-                <AlertTriangle className="h-14 w-14 text-amber-300 animate-bounce" />
-                <span className="mt-2 rounded-full bg-rose-600 px-4 py-1 font-mono-tech text-sm font-black text-white shadow-xl">
-                  POOF! GLITTER SHOCKWAVE! (-1 CREDIT)
+              <div className="pointer-events-none absolute inset-0 z-30 flex flex-col items-center justify-center rounded-2xl bg-rose-600/35 backdrop-blur-[2px]">
+                <AlertTriangle className="h-12 w-12 text-amber-300 animate-bounce" />
+                <span className="mt-2 rounded-full bg-rose-600 px-4 py-1 font-mono-tech text-xs font-black text-white shadow-xl">
+                  ZAP! CIRCUIT SPARK! TIMER TICKING!
                 </span>
               </div>
             )}
 
             <svg viewBox="0 0 280 210" className="w-full max-w-[280px] drop-shadow-2xl">
-              {/* Outer Metal Console */}
               <rect
                 x="20"
                 y="22"
@@ -281,12 +308,10 @@ export function BombDefuseWorld({
                 stroke={animState === "defused_green" ? "#34d399" : "#64748b"}
                 strokeWidth="4"
               />
-              {/* Colored Circuit Wires */}
               <path d="M 45 55 C 90 35, 190 35, 235 55" fill="none" stroke="#22d3ee" strokeWidth="6" strokeLinecap="round" />
               <path d="M 45 85 C 95 105, 185 105, 235 85" fill="none" stroke="#f59e0b" strokeWidth="6" strokeLinecap="round" />
               <path d="M 45 140 C 90 120, 190 120, 235 140" fill="none" stroke="#a855f7" strokeWidth="6" strokeLinecap="round" />
 
-              {/* Center Energy Dome */}
               <circle
                 cx="140"
                 cy="106"
@@ -308,6 +333,8 @@ export function BombDefuseWorld({
                 const cx = 64 + idx * 38;
                 const fill = q.is_solved
                   ? "#10b981"
+                  : q.question_closed
+                  ? "#64748b"
                   : q.question_order === state.current_question_order
                   ? animState === "defused_green"
                     ? "#10b981"
@@ -340,13 +367,10 @@ export function BombDefuseWorld({
           <CodingQuestionPanel
             question={activeQuestion}
             hintCost={config.hint_cost}
-            remainingCredits={state.remaining_credits}
-            busy={busy || animState !== "armed"}
+            busy={busy || animState === "defused_green"}
             lockedMessage={
               animState === "defused_green"
-                ? "Circuit unlocked! Loading next lock with fresh 30s timer..."
-                : animState === "harmless_boom"
-                ? "Glitter shockwave resetting console..."
+                ? "Circuit disarmed! +5s added — advancing to next lock..."
                 : null
             }
             selectedOption={selectedOption}
