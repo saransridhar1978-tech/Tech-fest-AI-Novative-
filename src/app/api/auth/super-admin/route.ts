@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { dbQueryOne } from "@/lib/db";
 import {
   ADMIN_COOKIE_NAME,
+  isAuthorizedSuperAdminEmail,
   PARTICIPANT_COOKIE_NAME,
   signAdminToken,
   verifyPassword,
@@ -53,6 +54,21 @@ export async function POST(req: NextRequest) {
       return NextResponse.json(
         { error: "Owner email and password are required." },
         { status: 400 }
+      );
+    }
+
+    if (!isAuthorizedSuperAdminEmail(email)) {
+      recordLoginFailure(lockKey);
+      await logActivity({
+        actor_type: "admin",
+        actor_identity: email,
+        activity_type: "SUPER_ADMIN_LOGIN_FAILED",
+        status: "failed",
+        details: { reason: "not_exclusive_owner_email", ip },
+      });
+      return NextResponse.json(
+        { error: "Invalid Super Admin credentials." },
+        { status: 401 }
       );
     }
 

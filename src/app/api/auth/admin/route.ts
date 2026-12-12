@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { dbExecute, dbQueryOne } from "@/lib/db";
 import {
   ADMIN_COOKIE_NAME,
+  OWNER_REAUTH_COOKIE_NAME,
   PARTICIPANT_COOKIE_NAME,
   hashPassword,
   signAdminToken,
@@ -250,5 +251,6 @@ export async function PATCH(req: NextRequest) {
 export async function DELETE() {
   const res = NextResponse.json({ ok: true });
   res.cookies.delete(ADMIN_COOKIE_NAME);
+  res.cookies.delete(OWNER_REAUTH_COOKIE_NAME);
   return res;
 }

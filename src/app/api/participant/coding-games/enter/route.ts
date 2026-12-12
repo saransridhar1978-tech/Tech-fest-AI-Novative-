@@ -84,9 +84,9 @@ export async function POST(req: NextRequest) {
         [team.id]
       );
 
-      // Round 3 (Bomb Defuse) gets ONE shared 30-second countdown deadline started ONLY ONCE
+      // Round 3 (Bomb Defuse) gets ONE shared 60-second countdown deadline started ONLY ONCE
       const initialLimitSec =
-        roundNumber === 3 ? Number(cfg.question_time_limit_sec ?? 30) : null;
+        roundNumber === 3 ? Number(cfg.question_time_limit_sec ?? 60) : null;
       const initialDeadlineIso =
         initialLimitSec !== null
           ? new Date(Date.now() + initialLimitSec * 1000).toISOString()

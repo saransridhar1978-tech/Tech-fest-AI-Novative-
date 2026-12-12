@@ -331,7 +331,7 @@ export async function getParticipantCodingGamesBundle(
         ...cfg,
         hint_cost: cfg.hint_cost ?? 1,
         question_time_limit_sec:
-          cfg.round_number === 3 ? cfg.question_time_limit_sec ?? 30 : null,
+          cfg.round_number === 3 ? cfg.question_time_limit_sec ?? 60 : null,
       },
       state: roundState,
       questions: roundQuestions,

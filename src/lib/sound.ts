@@ -94,3 +94,48 @@ export function playVictoryFanfare() {
     tone(f, 0.28, "triangle", 0.09, idx * 0.11);
   });
 }
+
+export function playExplosionSound() {
+  const ctx = getAudioCtx();
+  if (!ctx) return;
+  try {
+    const now = ctx.currentTime;
+    // Deep sub-bass impact drop (135Hz -> 28Hz)
+    const subOsc = ctx.createOscillator();
+    const subGain = ctx.createGain();
+    subOsc.type = "sine";
+    subOsc.frequency.setValueAtTime(135, now);
+    subOsc.frequency.exponentialRampToValueAtTime(28, now + 0.85);
+    subGain.gain.setValueAtTime(0.001, now);
+    subGain.gain.exponentialRampToValueAtTime(0.28, now + 0.03);
+    subGain.gain.exponentialRampToValueAtTime(0.001, now + 1.25);
+    subOsc.connect(subGain);
+    subGain.connect(ctx.destination);
+    subOsc.start(now);
+    subOsc.stop(now + 1.3);
+
+    // Filtered low-pass shockwave noise burst
+    const bufferSize = Math.floor(ctx.sampleRate * 1.4);
+    const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.36));
+    }
+    const noise = ctx.createBufferSource();
+    noise.buffer = buffer;
+    const filter = ctx.createBiquadFilter();
+    filter.type = "lowpass";
+    filter.frequency.setValueAtTime(1800, now);
+    filter.frequency.exponentialRampToValueAtTime(180, now + 1.2);
+    const nGain = ctx.createGain();
+    nGain.gain.setValueAtTime(0.26, now);
+    nGain.gain.exponentialRampToValueAtTime(0.001, now + 1.35);
+    noise.connect(filter);
+    filter.connect(nGain);
+    nGain.connect(ctx.destination);
+    noise.start(now);
+    noise.stop(now + 1.4);
+  } catch {
+    // Graceful no-op
+  }
+}

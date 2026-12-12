@@ -1,6 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { dbTransaction } from "@/lib/db";
-import { getAuthenticatedAdmin, hashPassword } from "@/lib/auth";
+import {
+  getAuthenticatedAdmin,
+  hashPassword,
+  isAuthorizedSuperAdminEmail,
+  verifyOwnerReauth,
+} from "@/lib/auth";
 import { logActivity } from "@/lib/activity";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 
@@ -36,13 +41,30 @@ export async function POST(req: NextRequest) {
     }
 
     const body = await req.json();
+    const reauth = await verifyOwnerReauth(
+      superAdmin,
+      body.owner_password || req.headers.get("x-owner-reauth")
+    );
+    if (!reauth.ok) {
+      return NextResponse.json(
+        {
+          error:
+            reauth.reason === "invalid_password"
+              ? "Incorrect Super Admin reauthentication password."
+              : "Super Admin reauthentication is required to create administrator accounts.",
+          code: "OWNER_REAUTH_REQUIRED",
+        },
+        { status: reauth.reason === "invalid_password" ? 401 : 428 }
+      );
+    }
+
     const name = String(body.name || "").trim();
     const email = String(body.email || "").trim().toLowerCase();
     const password = String(body.password || "");
     const confirmPassword = String(body.confirm_password || "");
     const requestedRole = String(body.role || "admin");
 
-    if (requestedRole === "super_admin") {
+    if (requestedRole === "super_admin" || isAuthorizedSuperAdminEmail(email)) {
       return NextResponse.json(
         { error: "Only one Super Admin (Owner) account is permitted." },
         { status: 403 }

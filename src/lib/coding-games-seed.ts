@@ -44,12 +44,12 @@ export const DEFAULT_GAME_ROUND_CONFIGS = [
     title: "Round 3 – Bomb Defuse",
     language: "Python + Java",
     description:
-      "Solve 5 mixed Python & Java puzzles (4 pts each, max 20 pts) before one shared 30-second countdown hits zero! Correct answers add +5 seconds.",
+      "Solve 5 mixed Python & Java puzzles (4 pts each, max 20 pts) before one shared 60-second countdown hits zero! Correct answers add +5 seconds.",
     starting_credits: 10,
     hint_cost: 1,
     wrong_penalty: 1,
     timeout_penalty: 4,
-    question_time_limit_sec: 30,
+    question_time_limit_sec: 60,
     stop_on_zero_credits: false,
     is_enabled: true,
   },
@@ -369,7 +369,7 @@ export const DEFAULT_GAME_QUESTIONS = [
     language: "python",
     difficulty: "tricky",
     title: "Master Core Lock 05 (Python) — Final Override",
-    prompt: "Final 30s Core Disarm! What word does this Python condition print?",
+    prompt: "Final Core Disarm! What word does this Python condition print?",
     code_snippet:
       'n = 6\nif n % 3 == 0 and n % 2 == 0:\n    print("DEFUSE")\nelif n % 2 == 0:\n    print("RETRY")\nelse:\n    print("WAIT")',
     options: [

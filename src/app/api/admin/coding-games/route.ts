@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getAuthenticatedAdmin } from "@/lib/auth";
+import { getAuthenticatedAdmin, verifyOwnerReauth } from "@/lib/auth";
 import { dbExecute, dbQuery, dbQueryOne } from "@/lib/db";
 import { logActivity } from "@/lib/activity";
 import { publishRealtimeEvent } from "@/lib/realtime";
@@ -75,10 +75,29 @@ export async function PATCH(req: NextRequest) {
         return NextResponse.json(
           {
             error:
-              "Forbidden: Only the Super Admin (Owner) can configure credit and penalty rules.",
+              "Forbidden: Only the Super Admin (Owner) can configure scoring and penalty rules.",
           },
           { status: 403 }
         );
+      }
+
+      if (touchesCreditsPolicy) {
+        const reauth = await verifyOwnerReauth(
+          admin,
+          body.owner_password || req.headers.get("x-owner-reauth")
+        );
+        if (!reauth.ok) {
+          return NextResponse.json(
+            {
+              error:
+                reauth.reason === "invalid_password"
+                  ? "Incorrect Super Admin reauthentication password."
+                  : "Super Admin reauthentication required to update scoring penalty rules.",
+              code: "OWNER_REAUTH_REQUIRED",
+            },
+            { status: reauth.reason === "invalid_password" ? 401 : 428 }
+          );
+        }
       }
 
       await dbExecute(

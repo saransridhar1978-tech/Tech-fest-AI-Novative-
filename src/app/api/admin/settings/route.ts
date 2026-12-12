@@ -1,5 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getAuthenticatedAdmin, hashPassword } from "@/lib/auth";
+import {
+  getAuthenticatedAdmin,
+  hashPassword,
+  isAuthorizedSuperAdminEmail,
+  verifyOwnerReauth,
+} from "@/lib/auth";
 import { dbExecute, dbQueryOne, dbTransaction } from "@/lib/db";
 import { publishRealtimeEvent } from "@/lib/realtime";
 import { logActivity } from "@/lib/activity";
@@ -15,7 +20,7 @@ export async function PATCH(req: NextRequest) {
   try {
     const body = await req.json();
 
-    // Admin account edit (Super Admin / Owner ONLY)
+    // Admin account edit (Super Admin / Owner ONLY + reauthentication)
     if (body.admin_id) {
       if (admin.role !== "super_admin") {
         return NextResponse.json(
@@ -24,6 +29,23 @@ export async function PATCH(req: NextRequest) {
               "Forbidden: Only the Super Admin (Owner) can modify administrator accounts.",
           },
           { status: 403 }
+        );
+      }
+
+      const reauth = await verifyOwnerReauth(
+        admin,
+        body.owner_password || req.headers.get("x-owner-reauth")
+      );
+      if (!reauth.ok) {
+        return NextResponse.json(
+          {
+            error:
+              reauth.reason === "invalid_password"
+                ? "Incorrect Super Admin reauthentication password."
+                : "Super Admin reauthentication required to modify administrator accounts.",
+            code: "OWNER_REAUTH_REQUIRED",
+          },
+          { status: reauth.reason === "invalid_password" ? 401 : 428 }
         );
       }
 
@@ -41,12 +63,21 @@ export async function PATCH(req: NextRequest) {
         );
       }
 
-      if (target.role === "super_admin") {
+      if (target.role === "super_admin" || isAuthorizedSuperAdminEmail(target.email)) {
         if (body.is_active === false || (body.role && body.role !== "super_admin")) {
           return NextResponse.json(
             {
               error:
                 "Owner Super Admin privileges cannot be downgraded or deactivated.",
+            },
+            { status: 403 }
+          );
+        }
+        if (typeof body.password === "string" && body.password.length > 0) {
+          return NextResponse.json(
+            {
+              error:
+                "Super Admin password must be updated through the verified current-password security form.",
             },
             { status: 403 }
           );
@@ -112,14 +143,32 @@ export async function PATCH(req: NextRequest) {
       "rules" in body ||
       "contact_info" in body;
 
-    if (touchesOwnerConfig && admin.role !== "super_admin") {
-      return NextResponse.json(
-        {
-          error:
-            "Forbidden: Only the Super Admin (Owner) can modify owner-level event configuration.",
-        },
-        { status: 403 }
+    if (touchesOwnerConfig) {
+      if (admin.role !== "super_admin") {
+        return NextResponse.json(
+          {
+            error:
+              "Forbidden: Only the Super Admin (Owner) can modify owner-level event configuration.",
+          },
+          { status: 403 }
+        );
+      }
+      const reauth = await verifyOwnerReauth(
+        admin,
+        body.owner_password || req.headers.get("x-owner-reauth")
       );
+      if (!reauth.ok) {
+        return NextResponse.json(
+          {
+            error:
+              reauth.reason === "invalid_password"
+                ? "Incorrect Super Admin reauthentication password."
+                : "Super Admin reauthentication required to update owner configuration.",
+            code: "OWNER_REAUTH_REQUIRED",
+          },
+          { status: reauth.reason === "invalid_password" ? 401 : 428 }
+        );
+      }
     }
 
     // Event & Participant Portal Settings update
@@ -192,6 +241,23 @@ export async function POST(req: NextRequest) {
 
   try {
     const body = await req.json();
+    const reauth = await verifyOwnerReauth(
+      admin,
+      body.owner_password || req.headers.get("x-owner-reauth")
+    );
+    if (!reauth.ok) {
+      return NextResponse.json(
+        {
+          error:
+            reauth.reason === "invalid_password"
+              ? "Incorrect Super Admin reauthentication password."
+              : "Super Admin reauthentication required to create administrator accounts.",
+          code: "OWNER_REAUTH_REQUIRED",
+        },
+        { status: reauth.reason === "invalid_password" ? 401 : 428 }
+      );
+    }
+
     const email = String(body.email || "").trim().toLowerCase();
     const name = String(body.name || "").trim();
     const password = String(body.password || "");
@@ -201,7 +267,7 @@ export async function POST(req: NextRequest) {
         : password;
     const requestedRole = String(body.role || "admin");
 
-    if (requestedRole === "super_admin") {
+    if (requestedRole === "super_admin" || isAuthorizedSuperAdminEmail(email)) {
       return NextResponse.json(
         { error: "Exactly one Super Admin (Owner) account is permitted." },
         { status: 403 }
@@ -321,6 +387,20 @@ export async function DELETE(req: NextRequest) {
           "Forbidden: Only the Super Admin (Owner) can remove administrator accounts.",
       },
       { status: 403 }
+    );
+  }
+
+  const reauth = await verifyOwnerReauth(admin, req.headers.get("x-owner-reauth"));
+  if (!reauth.ok) {
+    return NextResponse.json(
+      {
+        error:
+          reauth.reason === "invalid_password"
+            ? "Incorrect Super Admin reauthentication password."
+            : "Super Admin reauthentication required to remove administrator accounts.",
+        code: "OWNER_REAUTH_REQUIRED",
+      },
+      { status: reauth.reason === "invalid_password" ? 401 : 428 }
     );
   }
 

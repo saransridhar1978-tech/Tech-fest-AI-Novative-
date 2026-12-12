@@ -161,7 +161,7 @@ export async function POST(req: NextRequest) {
         };
       }
 
-      // Check shared server-authoritative 30s countdown ONLY for Bomb Defuse (Round 3)
+      // Check shared server-authoritative 60s countdown ONLY for Bomb Defuse (Round 3)
       const nowMs = Date.now();
       const deadlineMs = state.deadline_at
         ? new Date(state.deadline_at).getTime()
@@ -347,10 +347,11 @@ export async function POST(req: NextRequest) {
         );
 
         // Bomb Defuse adds +5 seconds to the single shared deadline on every correct answer
+        const defaultLimitMs = Number(cfg.question_time_limit_sec ?? 60) * 1000;
         const nextDeadlineIso =
           roundNumber === 3
             ? new Date(
-                (deadlineMs ?? nowMs + 30_000) + 5_000
+                (deadlineMs ?? nowMs + defaultLimitMs) + 5_000
               ).toISOString()
             : null;
 

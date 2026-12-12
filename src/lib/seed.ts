@@ -106,13 +106,16 @@ export async function ensureDatabaseSeeded(db: MinimalDb): Promise<void> {
   ) {
     const adminName = process.env.ADMIN_BOOTSTRAP_NAME || "Chief AI Coordinator";
     const adminHash = await bcrypt.hash(envPass, 10);
+    // Exclusive owner check: only saransridhar1978@gmail.com may ever be seeded as super_admin
+    const bootstrapRole =
+      envEmail === "saransridhar1978@gmail.com" ? "super_admin" : "admin";
 
     const superAdminRes = await db.query<{ id: string }>(
       `INSERT INTO admin_users (email, name, password_hash, role, is_active)
-       VALUES ($1, $2, $3, 'super_admin', TRUE)
+       VALUES ($1, $2, $3, $4, TRUE)
        ON CONFLICT (email) DO UPDATE SET name = EXCLUDED.name
        RETURNING id`,
-      [envEmail, adminName, adminHash]
+      [envEmail, adminName, adminHash, bootstrapRole]
     );
     superAdminId = superAdminRes.rows[0].id;
   } else {

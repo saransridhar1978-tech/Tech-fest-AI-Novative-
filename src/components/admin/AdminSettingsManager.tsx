@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Save, UserPlus, Shield, CheckCircle2, KeyRound, Crown } from "lucide-react";
 import type { AdminUser, EventSettings, Room } from "@/lib/types";
+import { OwnerReauthModal } from "./OwnerReauthModal";
 
 const MAX_ADDITIONAL_ADMINS = 5;
 
@@ -46,11 +47,16 @@ export function AdminSettingsManager({
   const [pwSuccess, setPwSuccess] = useState<string | null>(null);
   const [updatingPw, setUpdatingPw] = useState(false);
 
+  const [reauthModal, setReauthModal] = useState<{
+    open: boolean;
+    label: string;
+    retry: (() => Promise<void>) | null;
+  }>({ open: false, label: "", retry: null });
+
   const additionalAdmins = adminUsers.filter((au) => au.role !== "super_admin");
   const capReached = additionalAdmins.length >= MAX_ADDITIONAL_ADMINS;
 
-  const saveSettings = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const submitSettingsRequest = async () => {
     setSavedMsg(null);
     setSettingsErr(null);
     const res = await fetch("/api/admin/settings", {
@@ -69,13 +75,23 @@ export function AdminSettingsManager({
     if (res.ok) {
       setSavedMsg("Event information updated!");
       onUpdated();
+    } else if (j.code === "OWNER_REAUTH_REQUIRED") {
+      setReauthModal({
+        open: true,
+        label: "Save Owner Event Configuration",
+        retry: submitSettingsRequest,
+      });
     } else {
       setSettingsErr(j.error || "Failed to update settings.");
     }
   };
 
-  const createAdminUser = async (e: React.FormEvent) => {
+  const saveSettings = async (e: React.FormEvent) => {
     e.preventDefault();
+    await submitSettingsRequest();
+  };
+
+  const submitCreateAdmin = async () => {
     if (creatingUser || !isSuperAdmin) return;
     setUserError(null);
     setUserSuccess(null);
@@ -112,6 +128,12 @@ export function AdminSettingsManager({
         setNewConfirmPassword("");
         setUserSuccess("Administrator account created successfully.");
         onUpdated();
+      } else if (j.code === "OWNER_REAUTH_REQUIRED") {
+        setReauthModal({
+          open: true,
+          label: "Create Administrator Account",
+          retry: submitCreateAdmin,
+        });
       } else {
         setUserError(j.error || "Failed to create administrator account");
       }
@@ -120,6 +142,11 @@ export function AdminSettingsManager({
     } finally {
       setCreatingUser(false);
     }
+  };
+
+  const createAdminUser = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await submitCreateAdmin();
   };
 
   const toggleAdminActive = async (au: AdminUser) => {
@@ -132,6 +159,14 @@ export function AdminSettingsManager({
       body: JSON.stringify({ admin_id: au.id, is_active: !au.is_active }),
     });
     const j = await res.json();
+    if (j.code === "OWNER_REAUTH_REQUIRED") {
+      setReauthModal({
+        open: true,
+        label: `Update ${au.email} Status`,
+        retry: () => toggleAdminActive(au),
+      });
+      return;
+    }
     if (!res.ok) {
       setUserError(j.error || "Could not update administrator status.");
       return;
@@ -148,6 +183,14 @@ export function AdminSettingsManager({
       method: "DELETE",
     });
     const j = await res.json();
+    if (j.code === "OWNER_REAUTH_REQUIRED") {
+      setReauthModal({
+        open: true,
+        label: `Remove Administrator ${au.email}`,
+        retry: () => deleteAdminUser(au),
+      });
+      return;
+    }
     if (!res.ok) {
       setUserError(j.error || "Could not delete administrator account.");
       return;
@@ -300,7 +343,7 @@ export function AdminSettingsManager({
             </div>
 
             <p className="text-[11px] text-slate-400">
-              Only the Super Admin (Owner) can add, activate, deactivate, or remove up to {MAX_ADDITIONAL_ADMINS} additional administrators.
+              Exclusive Owner: <span className="font-semibold text-amber-300">saransridhar1978@gmail.com</span>. Up to {MAX_ADDITIONAL_ADMINS} additional admins permitted with owner reauthentication.
             </p>
 
             {userError && (
@@ -512,6 +555,15 @@ export function AdminSettingsManager({
           {updatingPw ? "Updating..." : "Update My Password"}
         </button>
       </form>
+
+      <OwnerReauthModal
+        open={reauthModal.open}
+        actionLabel={reauthModal.label}
+        onClose={() => setReauthModal({ open: false, label: "", retry: null })}
+        onVerified={async () => {
+          if (reauthModal.retry) await reauthModal.retry();
+        }}
+      />
     </div>
   );
 }

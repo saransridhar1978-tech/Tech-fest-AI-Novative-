@@ -17,6 +17,7 @@ import {
   EyeOff,
 } from "lucide-react";
 import type { LeaderboardEntry, Team } from "@/lib/types";
+import { OwnerReauthModal } from "./OwnerReauthModal";
 
 export interface AdminCodingGameConfig {
   round_number: number;
@@ -132,6 +133,11 @@ export function AdminEscapeManager({
   );
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [errMsg, setErrMsg] = useState<string | null>(null);
+  const [reauthModal, setReauthModal] = useState<{
+    open: boolean;
+    label: string;
+    retry: (() => Promise<void>) | null;
+  }>({ open: false, label: "", retry: null });
 
   // Question editor state
   const [editingQ, setEditingQ] = useState<AdminCodingGameQuestion | null>(null);
@@ -215,6 +221,14 @@ export function AdminEscapeManager({
       body: JSON.stringify(payload),
     });
     const j = await res.json();
+    if (j.code === "OWNER_REAUTH_REQUIRED") {
+      setReauthModal({
+        open: true,
+        label: `Save ${c.title} Penalty Rules`,
+        retry: () => saveRoundConfig(c),
+      });
+      return;
+    }
     if (!res.ok) {
       flash(null, j.error || "Could not save round rules.");
       return;
@@ -901,7 +915,7 @@ export function AdminEscapeManager({
                       <>
                         <p><strong className="text-emerald-300">Points:</strong> 4 pts/Q (20 max)</p>
                         <p><strong className="text-amber-300">Wrong:</strong> -1 (1st), -2 (2nd), 3rd closes Q</p>
-                        <p><strong className="text-cyan-300">Timer:</strong> Single shared 30s countdown (+5s on solve)</p>
+                        <p><strong className="text-cyan-300">Timer:</strong> Single shared 60s countdown (+5s on solve)</p>
                       </>
                     ) : (
                       <>
@@ -958,6 +972,14 @@ export function AdminEscapeManager({
           </div>
         </div>
       )}
+      <OwnerReauthModal
+        open={reauthModal.open}
+        actionLabel={reauthModal.label}
+        onClose={() => setReauthModal({ open: false, label: "", retry: null })}
+        onVerified={async () => {
+          if (reauthModal.retry) await reauthModal.retry();
+        }}
+      />
     </div>
   );
 }

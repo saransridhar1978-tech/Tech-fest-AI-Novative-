@@ -5,7 +5,13 @@ import { dbQueryOne } from "./db";
 import type { AdminRole } from "./types";
 
 export const ADMIN_COOKIE_NAME = "ai_arena_admin_session";
+export const OWNER_REAUTH_COOKIE_NAME = "ai_arena_owner_reauth";
 export const PARTICIPANT_COOKIE_NAME = "ai_arena_participant_session";
+export const SUPER_ADMIN_OWNER_EMAIL = "saransridhar1978@gmail.com";
+
+export function isAuthorizedSuperAdminEmail(email?: string | null): boolean {
+  return String(email || "").trim().toLowerCase() === SUPER_ADMIN_OWNER_EMAIL;
+}
 
 function getJwtSecret(): Uint8Array {
   const isStrictProduction =
@@ -74,6 +80,23 @@ export async function signAdminToken(
     .sign(getJwtSecret());
 }
 
+export interface OwnerReauthPayload {
+  sub: string;
+  email: string;
+  kind: "owner_reauth";
+}
+
+export async function signOwnerReauthToken(
+  sub: string,
+  email: string
+): Promise<string> {
+  return new SignJWT({ sub, email: email.trim().toLowerCase(), kind: "owner_reauth" })
+    .setProtectedHeader({ alg: "HS256" })
+    .setIssuedAt()
+    .setExpirationTime("10m")
+    .sign(getJwtSecret());
+}
+
 export async function signParticipantToken(
   payload: Omit<ParticipantSessionPayload, "kind">
 ): Promise<string> {
@@ -125,15 +148,65 @@ export async function getAuthenticatedAdmin(
   );
 
   if (!admin || !admin.is_active) return null;
-  if (allowedRoles && !allowedRoles.includes(admin.role)) return null;
+
+  // Enforce exclusive owner check: only saransridhar1978@gmail.com can ever hold super_admin privileges
+  const effectiveRole: AdminRole =
+    admin.role === "super_admin" && isAuthorizedSuperAdminEmail(admin.email)
+      ? "super_admin"
+      : admin.role === "super_admin"
+      ? "admin"
+      : admin.role;
+
+  if (allowedRoles && !allowedRoles.includes(effectiveRole)) return null;
 
   return {
     id: admin.id,
     email: admin.email,
     name: admin.name,
-    role: admin.role,
+    role: effectiveRole,
     assigned_room_id: admin.assigned_room_id,
   };
+}
+
+export async function hasValidOwnerReauthCookie(ownerId: string): Promise<boolean> {
+  const cookieStore = await cookies();
+  const reauthToken = cookieStore.get(OWNER_REAUTH_COOKIE_NAME)?.value;
+  if (!reauthToken) return false;
+  const payload = await verifySessionToken<OwnerReauthPayload>(reauthToken);
+  return Boolean(
+    payload &&
+      payload.kind === "owner_reauth" &&
+      payload.sub === ownerId &&
+      isAuthorizedSuperAdminEmail(payload.email)
+  );
+}
+
+export async function verifyOwnerReauth(
+  owner: VerifiedAdmin,
+  providedPassword?: string | null
+): Promise<{ ok: true } | { ok: false; reason: "not_owner" | "invalid_password" | "reauth_required" }> {
+  if (owner.role !== "super_admin" || !isAuthorizedSuperAdminEmail(owner.email)) {
+    return { ok: false, reason: "not_owner" };
+  }
+
+  if (await hasValidOwnerReauthCookie(owner.id)) {
+    return { ok: true };
+  }
+
+  const pwd = String(providedPassword || "");
+  if (!pwd) {
+    return { ok: false, reason: "reauth_required" };
+  }
+
+  const rec = await dbQueryOne<{ password_hash: string }>(
+    `SELECT password_hash FROM admin_users WHERE id = $1 AND role = 'super_admin'`,
+    [owner.id]
+  );
+  if (!rec) return { ok: false, reason: "not_owner" };
+  const matches = await verifyPassword(pwd, rec.password_hash);
+  if (!matches) return { ok: false, reason: "invalid_password" };
+
+  return { ok: true };
 }
 
 export interface VerifiedParticipantTeam {

@@ -48,6 +48,7 @@ CREATE TABLE IF NOT EXISTS admin_users (
   name VARCHAR(120) NOT NULL,
   password_hash TEXT NOT NULL,
   role VARCHAR(30) NOT NULL DEFAULT 'admin' CHECK (role IN ('super_admin', 'admin', 'evaluator')),
+  CONSTRAINT admin_users_exclusive_super_admin_chk CHECK (role <> 'super_admin' OR LOWER(TRIM(email)) = 'saransridhar1978@gmail.com'),
   assigned_room_id UUID REFERENCES rooms(id) ON DELETE SET NULL,
   is_active BOOLEAN NOT NULL DEFAULT TRUE,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
