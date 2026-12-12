@@ -21,6 +21,7 @@ import {
 import { AiArenaBackground } from "@/components/AiArenaBackground";
 import { ArenaLogo } from "@/components/ArenaLogo";
 import { BuzzerAlertSystem } from "@/components/BuzzerAlertSystem";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { SyncedCountdown } from "@/components/SyncedCountdown";
 import { LeaderboardTable } from "@/components/LeaderboardTable";
 import { SubmissionRoundPanel } from "@/components/participant/SubmissionRoundPanel";
@@ -271,6 +272,7 @@ export default function ParticipantPortalPage() {
           </div>
 
           <div className="flex items-center gap-2.5">
+            <ThemeToggle />
             <BuzzerAlertSystem
               buzzerSignal={buzzerSignal}
               buzzerMessage={latestBuzzerMsg}

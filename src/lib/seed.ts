@@ -195,7 +195,7 @@ export async function ensureDatabaseSeeded(db: MinimalDb): Promise<void> {
       max_file_size_mb: 10,
       allowed_formats: ["png", "jpg", "jpeg", "webp"],
       video_duration_limit_sec: null,
-      max_score: 100,
+      max_score: 10,
       instructions: [
         { title: "Study the Theme", content: "Read the active meme theme and inspect the admin reference examples carefully." },
         { title: "Generate & Caption", content: "Create your visual using your preferred AI image generator and craft a sharp, original caption." },
@@ -219,7 +219,7 @@ export async function ensureDatabaseSeeded(db: MinimalDb): Promise<void> {
       max_file_size_mb: 100,
       allowed_formats: ["mp4", "webm", "mov"],
       video_duration_limit_sec: 60,
-      max_score: 100,
+      max_score: 20,
       instructions: [
         { title: "Understand the Topic", content: "Build a cohesive micro-story centered around the assigned AI Movie Maker topic." },
         { title: "Check Duration Limits", content: "Keep your video strictly within the admin-configured duration limit (60 seconds)." },
@@ -243,7 +243,7 @@ export async function ensureDatabaseSeeded(db: MinimalDb): Promise<void> {
       max_file_size_mb: 15,
       allowed_formats: ["png", "jpg", "jpeg", "webp"],
       video_duration_limit_sec: null,
-      max_score: 100,
+      max_score: 30,
       instructions: [
         { title: "Inspect the Target Image", content: "Examine the currently active admin reference image — note framing, colors, lighting, textures, and mood." },
         { title: "Craft Your Prompt", content: "Write an exact, descriptive prompt and generate your closest visual recreation." },
@@ -267,7 +267,7 @@ export async function ensureDatabaseSeeded(db: MinimalDb): Promise<void> {
       max_file_size_mb: 10,
       allowed_formats: ["png", "jpg", "jpeg", "webp"],
       video_duration_limit_sec: null,
-      max_score: 150,
+      max_score: 40,
       instructions: [
         { title: "The NEXUS Lockdown", content: "NEXUS has sealed four sequential security layers. Each stage unlocks only after clearing the previous gate." },
         { title: "Collect Clue Fragments", content: "Every cleared challenge reveals a security clue inside your Mission Log needed to unlock Stage 4." },

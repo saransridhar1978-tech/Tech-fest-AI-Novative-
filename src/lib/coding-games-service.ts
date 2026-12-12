@@ -231,8 +231,76 @@ export async function syncCodingGamesToLeaderboard(teamId: string): Promise<void
        ON CONFLICT (team_id, round_id)
        DO UPDATE SET points = EXCLUDED.points, max_points = EXCLUDED.max_points, updated_at = NOW()
        RETURNING id`,
-      [teamId, round4.id, totalScore, round4.max_score || 300]
+      [teamId, round4.id, totalScore, round4.max_score || 40]
     );
+
+    const teamInfo = await dbQueryOne<{
+      escape_started_at: string | null;
+      escape_completed_at: string | null;
+    }>(
+      `SELECT escape_started_at, escape_completed_at FROM teams WHERE id = $1`,
+      [teamId]
+    );
+    const otherScores = await dbQueryOne<{ r1: string; r2: string; r3: string }>(
+      `SELECT
+         COALESCE(MAX(CASE WHEN r.round_number = 1 THEN s.points END), 0)::text AS r1,
+         COALESCE(MAX(CASE WHEN r.round_number = 2 THEN s.points END), 0)::text AS r2,
+         COALESCE(MAX(CASE WHEN r.round_number = 3 THEN s.points END), 0)::text AS r3
+       FROM scores s
+       JOIN rounds r ON r.id = s.round_id
+       WHERE s.team_id = $1`,
+      [teamId]
+    );
+    const r1 = Number(otherScores?.r1 ?? 0);
+    const r2 = Number(otherScores?.r2 ?? 0);
+    const r3 = Number(otherScores?.r3 ?? 0);
+    const overall = r1 + r2 + r3 + totalScore;
+    const escapeCompleted = Boolean(teamInfo?.escape_completed_at);
+    const escapeTimeSec =
+      teamInfo?.escape_started_at && teamInfo?.escape_completed_at
+        ? Math.max(
+            1,
+            Math.round(
+              (new Date(teamInfo.escape_completed_at).getTime() -
+                new Date(teamInfo.escape_started_at).getTime()) /
+                1000
+            )
+          )
+        : null;
+
+    await dbQueryOne(
+      `INSERT INTO leaderboards (
+         team_id, round1_score, round2_score, round3_score, round4_score,
+         total_score, escape_completed, escape_time_seconds, updated_at
+       ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, NOW())
+       ON CONFLICT (team_id)
+       DO UPDATE SET
+         round1_score = EXCLUDED.round1_score,
+         round2_score = EXCLUDED.round2_score,
+         round3_score = EXCLUDED.round3_score,
+         round4_score = EXCLUDED.round4_score,
+         total_score = EXCLUDED.total_score,
+         escape_completed = EXCLUDED.escape_completed,
+         escape_time_seconds = EXCLUDED.escape_time_seconds,
+         updated_at = NOW()
+       RETURNING id`,
+      [teamId, r1, r2, r3, totalScore, overall, escapeCompleted, escapeTimeSec]
+    );
+
+    // Single SQL window rank update (O(1) network round trip instead of N updates)
+    await dbQuery(
+      `UPDATE leaderboards l
+       SET rank_position = ranked.rk
+       FROM (
+         SELECT id,
+                ROW_NUMBER() OVER (
+                  ORDER BY total_score DESC, escape_completed DESC, COALESCE(escape_time_seconds, 999999) ASC
+                ) AS rk
+         FROM leaderboards
+       ) ranked
+       WHERE l.id = ranked.id`
+    );
+    return;
   }
   await recalculateLeaderboard();
 }

@@ -44,16 +44,19 @@ export function BombDefuseWorld({
     state.question_remaining_seconds ?? limitSec
   );
   const [animState, setAnimState] = useState<BombAnimState>("armed");
+  const [timerPausedOnClick, setTimerPausedOnClick] = useState(false);
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{ ok: boolean; text: string } | null>(
     null
   );
   const timeoutFiredRef = useRef<string | null>(null);
+  const inFlightRef = useRef(false);
 
   // Sync strict 30-second countdown from server anchor whenever active question resets
   useEffect(() => {
     if (state.status === "completed" || state.status === "out_of_credits") return;
     setAnimState("armed");
+    setTimerPausedOnClick(false);
     setSelectedOption(null);
     timeoutFiredRef.current = null;
 
@@ -79,6 +82,7 @@ export function BombDefuseWorld({
       state.status === "completed" ||
       state.status === "out_of_credits" ||
       animState !== "armed" ||
+      timerPausedOnClick ||
       !activeQuestion
     ) {
       return;
@@ -101,7 +105,8 @@ export function BombDefuseWorld({
               });
               setTimeout(() => {
                 setAnimState("armed");
-              }, 1150);
+                setTimerPausedOnClick(false);
+              }, 900);
             });
           }
           return 0;
@@ -116,6 +121,7 @@ export function BombDefuseWorld({
     return () => clearInterval(interval);
   }, [
     animState,
+    timerPausedOnClick,
     activeQuestion,
     limitSec,
     onTimeout,
@@ -125,37 +131,47 @@ export function BombDefuseWorld({
   ]);
 
   const handleSelectOption = async (opt: "A" | "B" | "C" | "D") => {
-    if (busy || !activeQuestion || animState !== "armed") return;
+    if (busy || inFlightRef.current || !activeQuestion || animState !== "armed") return;
+    inFlightRef.current = true;
+    // Immediately pause 30s countdown and show optimistic click at 0ms
+    setTimerPausedOnClick(true);
     setSelectedOption(opt);
     setFeedback(null);
 
-    const res = await onSubmitAnswer(activeQuestion.id, opt);
-    if (!res.ok) {
-      playBonkSound();
-      setFeedback({ ok: false, text: res.message || "Submission failed." });
-      return;
-    }
-
-    if (res.correct) {
-      playVictoryFanfare();
-      setAnimState("defused_green");
-      setFeedback({
-        ok: true,
-        text: res.message || "CIRCUIT DEFUSED! Safety lights green!",
-      });
-    } else {
-      playBonkSound();
-      setAnimState("harmless_boom");
-      setFeedback({
-        ok: false,
-        text:
-          res.message ||
-          "WHOOPS! Harmless cartoon glitter blast! (-1 credit). Try again!",
-      });
-      setTimeout(() => {
-        setAnimState("armed");
+    try {
+      const res = await onSubmitAnswer(activeQuestion.id, opt);
+      if (!res.ok) {
+        playBonkSound();
+        setTimerPausedOnClick(false);
         setSelectedOption(null);
-      }, 1150);
+        setFeedback({ ok: false, text: res.message || "Submission failed." });
+        return;
+      }
+
+      if (res.correct) {
+        playVictoryFanfare();
+        setAnimState("defused_green");
+        setFeedback({
+          ok: true,
+          text: res.message || "CIRCUIT DEFUSED! Safety lights green!",
+        });
+      } else {
+        playBonkSound();
+        setAnimState("harmless_boom");
+        setFeedback({
+          ok: false,
+          text:
+            res.message ||
+            "WHOOPS! Harmless cartoon glitter blast! (-1 credit). Try again!",
+        });
+        setTimeout(() => {
+          setAnimState("armed");
+          setTimerPausedOnClick(false);
+          setSelectedOption(null);
+        }, 850);
+      }
+    } finally {
+      inFlightRef.current = false;
     }
   };
 
@@ -174,7 +190,7 @@ export function BombDefuseWorld({
         </h2>
         <p className="text-sm text-slate-300">
           Final Round 3 Score:{" "}
-          <span className="font-bold text-emerald-300">{state.score_points} pts</span>{" "}
+          <span className="font-bold text-emerald-300">{state.score_points} / 20 pts</span>{" "}
           • Credits Remaining:{" "}
           <span className="font-bold text-amber-300">{state.remaining_credits}</span>
         </p>

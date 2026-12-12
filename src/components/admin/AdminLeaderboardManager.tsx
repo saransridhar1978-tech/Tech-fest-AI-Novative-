@@ -18,7 +18,7 @@ export function AdminLeaderboardManager({
 }) {
   const [selectedTeamId, setSelectedTeamId] = useState(teams[0]?.id || "");
   const [roundNum, setRoundNum] = useState("1");
-  const [points, setPoints] = useState("85");
+  const [points, setPoints] = useState("10");
   const [winnerTeamId, setWinnerTeamId] = useState(
     entries[0]?.team_id || teams[0]?.id || ""
   );

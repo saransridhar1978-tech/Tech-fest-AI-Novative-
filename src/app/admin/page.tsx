@@ -24,6 +24,7 @@ import {
 import { AiArenaBackground } from "@/components/AiArenaBackground";
 import { ArenaLogo } from "@/components/ArenaLogo";
 import { BuzzerAlertSystem } from "@/components/BuzzerAlertSystem";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { formatSeconds } from "@/components/SyncedCountdown";
 import { AdminTimerControl } from "@/components/admin/AdminTimerControl";
 import { AdminBuzzerControl } from "@/components/admin/AdminBuzzerControl";
@@ -237,6 +238,7 @@ export default function AdminDashboardPage() {
           </div>
 
           <div className="flex items-center gap-2.5">
+            <ThemeToggle />
             <BuzzerAlertSystem
               buzzerSignal={buzzerSignal}
               buzzerMessage={latestBuzzerMsg}
@@ -549,6 +551,7 @@ export default function AdminDashboardPage() {
           {activeTab === "escape" && (
             <AdminEscapeManager
               teams={data.teams}
+              leaderboard={data.leaderboard}
               adminRole={data.admin.role}
               codingGamesAdmin={data.coding_games_admin}
               onUpdated={loadData}

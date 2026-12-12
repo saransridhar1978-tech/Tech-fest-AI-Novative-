@@ -64,7 +64,7 @@ export const DEFAULT_GAME_QUESTIONS = [
     question_order: 1,
     language: "python",
     difficulty: "easy",
-    title: "River Span 01 — Print Addition",
+    title: "River Span 01 — Broken Bridge",
     prompt: "What will be the output of this Python code?",
     code_snippet: "x = 5\ny = 3\nprint(x + y)",
     options: [
@@ -75,15 +75,15 @@ export const DEFAULT_GAME_QUESTIONS = [
     ],
     correct_option: "B",
     hint_text: "Python uses + to add two integer numbers together.",
-    points: 20,
-    checkpoint_meta: { bridge_name: "Neon Brook Bridge", car_stop_pct: 28 },
+    points: 2,
+    checkpoint_meta: { scene_type: "broken_bridge", scene_name: "Neon Valley Bridge" },
   },
   {
     round_number: 1,
     question_order: 2,
     language: "python",
     difficulty: "easy",
-    title: "Valley Crossing 02 — String Repeat",
+    title: "Highway Check 02 — Police Checkpoint",
     prompt: "What will Python print to the screen?",
     code_snippet: 'name = "AI"\nprint(name * 2)',
     options: [
@@ -94,15 +94,15 @@ export const DEFAULT_GAME_QUESTIONS = [
     ],
     correct_option: "B",
     hint_text: "Multiplying a text string by 2 repeats the exact word twice.",
-    points: 20,
-    checkpoint_meta: { bridge_name: "Emerald Gorge Bridge", car_stop_pct: 32 },
+    points: 2,
+    checkpoint_meta: { scene_type: "police_checkpoint", scene_name: "Mountain Police Gate" },
   },
   {
     round_number: 1,
     question_order: 3,
     language: "python",
     difficulty: "easy",
-    title: "Canyon Gate 03 — If / Else Check",
+    title: "Mountain Pass 03 — Rockslide Rescue",
     prompt: "What output is displayed by this if/else check?",
     code_snippet: 'score = 12\nif score > 10:\n    print("PASS")\nelse:\n    print("FAIL")',
     options: [
@@ -113,15 +113,15 @@ export const DEFAULT_GAME_QUESTIONS = [
     ],
     correct_option: "C",
     hint_text: "Compare 12 with 10 — since 12 > 10 is true, Python picks the first branch.",
-    points: 20,
-    checkpoint_meta: { bridge_name: "Twin Falls Bridge", car_stop_pct: 34 },
+    points: 2,
+    checkpoint_meta: { scene_type: "rockslide_rescue", scene_name: "Rocky Cliff Pass" },
   },
   {
     round_number: 1,
     question_order: 4,
     language: "python",
     difficulty: "easy",
-    title: "Timber Gap 04 — Basic List Index",
+    title: "Autumn Meadow 04 — Animal Crossing",
     prompt: "Which value gets printed from the Python list?",
     code_snippet: "nums = [10, 20, 30]\nprint(nums[1])",
     options: [
@@ -132,15 +132,15 @@ export const DEFAULT_GAME_QUESTIONS = [
     ],
     correct_option: "B",
     hint_text: "Python list positions start at index 0 (10 is at index 0).",
-    points: 20,
-    checkpoint_meta: { bridge_name: "Cyber Pine Bridge", car_stop_pct: 30 },
+    points: 2,
+    checkpoint_meta: { scene_type: "animal_crossing", scene_name: "Autumn Deer Trail" },
   },
   {
     round_number: 1,
     question_order: 5,
     language: "python",
     difficulty: "tricky",
-    title: "Grand Viaduct 05 — For Loop Sum",
+    title: "Tech Plaza 05 — Destination Reached",
     prompt: "Carefully trace this Python loop! What is the final printed number?",
     code_snippet: "total = 0\nfor i in range(1, 4):\n    total += i\nprint(total)",
     options: [
@@ -151,8 +151,8 @@ export const DEFAULT_GAME_QUESTIONS = [
     ],
     correct_option: "B",
     hint_text: "range(1, 4) loops over 1, 2, and 3 (it stops before 4).",
-    points: 20,
-    checkpoint_meta: { bridge_name: "Horizon Victory Viaduct", car_stop_pct: 36 },
+    points: 2,
+    checkpoint_meta: { scene_type: "destination_reached", scene_name: "AI ARENA Tech Plaza" },
   },
 
   // ========================
@@ -174,7 +174,7 @@ export const DEFAULT_GAME_QUESTIONS = [
     ],
     correct_option: "C",
     hint_text: "Java adds the two int variables a and b before printing.",
-    points: 20,
+    points: 2,
     checkpoint_meta: {
       checkpoint_type: "ladder",
       checkpoint_tile: 4,
@@ -199,7 +199,7 @@ export const DEFAULT_GAME_QUESTIONS = [
     ],
     correct_option: "B",
     hint_text: "Check whether 40 is greater than or equal to 50. If false, else runs.",
-    points: 20,
+    points: 2,
     checkpoint_meta: {
       checkpoint_type: "snake",
       checkpoint_tile: 12,
@@ -224,7 +224,7 @@ export const DEFAULT_GAME_QUESTIONS = [
     ],
     correct_option: "C",
     hint_text: "The while loop stops the exact moment n reaches 4 (because 4 < 4 is false).",
-    points: 20,
+    points: 2,
     checkpoint_meta: {
       checkpoint_type: "ladder",
       checkpoint_tile: 15,
@@ -249,7 +249,7 @@ export const DEFAULT_GAME_QUESTIONS = [
     ],
     correct_option: "B",
     hint_text: "Java array positions start at 0, so arr[0] is 4 and arr[2] is 12.",
-    points: 20,
+    points: 2,
     checkpoint_meta: {
       checkpoint_type: "snake",
       checkpoint_tile: 25,
@@ -274,7 +274,7 @@ export const DEFAULT_GAME_QUESTIONS = [
     ],
     correct_option: "B",
     hint_text: "i % 2 == 0 is true only for even numbers between 1 and 5.",
-    points: 20,
+    points: 2,
     checkpoint_meta: {
       checkpoint_type: "ladder",
       checkpoint_tile: 27,
@@ -302,7 +302,7 @@ export const DEFAULT_GAME_QUESTIONS = [
     ],
     correct_option: "B",
     hint_text: "range(3) starts from 0 and prints 3 numbers total.",
-    points: 20,
+    points: 4,
     checkpoint_meta: { circuit_name: "Cyan Spark Circuit", wire_color: "cyan" },
   },
   {
@@ -322,7 +322,7 @@ export const DEFAULT_GAME_QUESTIONS = [
     ],
     correct_option: "B",
     hint_text: 'Count the total number of letters in "JAVA".',
-    points: 20,
+    points: 4,
     checkpoint_meta: { circuit_name: "Amber Pulse Circuit", wire_color: "amber" },
   },
   {
@@ -341,7 +341,7 @@ export const DEFAULT_GAME_QUESTIONS = [
     ],
     correct_option: "B",
     hint_text: "append(1) adds one new element to the 2-item list.",
-    points: 20,
+    points: 4,
     checkpoint_meta: { circuit_name: "Emerald Pulse Wire", wire_color: "emerald" },
   },
   {
@@ -360,7 +360,7 @@ export const DEFAULT_GAME_QUESTIONS = [
     ],
     correct_option: "B",
     hint_text: "Java evaluates multiplication (*) before addition (+).",
-    points: 20,
+    points: 4,
     checkpoint_meta: { circuit_name: "Purple Relay Wire", wire_color: "purple" },
   },
   {
@@ -380,7 +380,7 @@ export const DEFAULT_GAME_QUESTIONS = [
     ],
     correct_option: "B",
     hint_text: "Check whether 6 divides evenly by both 3 and 2 in the very first if condition.",
-    points: 20,
+    points: 4,
     checkpoint_meta: { circuit_name: "Master Overdrive Core", wire_color: "rose" },
   },
 ] as const;

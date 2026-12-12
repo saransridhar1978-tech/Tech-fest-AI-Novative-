@@ -16,7 +16,7 @@ import {
   Eye,
   EyeOff,
 } from "lucide-react";
-import type { Team } from "@/lib/types";
+import type { LeaderboardEntry, Team } from "@/lib/types";
 
 export interface AdminCodingGameConfig {
   round_number: number;
@@ -105,6 +105,7 @@ export interface AdminCodingGamesPayload {
 
 export function AdminEscapeManager({
   teams,
+  leaderboard = [],
   adminRole = "admin",
   codingGamesAdmin,
   onUpdated,
@@ -112,6 +113,7 @@ export function AdminEscapeManager({
   stages?: unknown[];
   teamProgress?: unknown[];
   teams: Team[];
+  leaderboard?: LeaderboardEntry[];
   round4Games?: unknown[];
   round4Progress?: unknown[];
   adminRole?: string;
@@ -440,6 +442,13 @@ export function AdminEscapeManager({
               0
             );
 
+            const lbEntry = leaderboard.find((l) => l.team_id === t.id);
+            const r1Pts = Number(lbEntry?.round1_score ?? 0);
+            const r2Pts = Number(lbEntry?.round2_score ?? 0);
+            const r3Pts = Number(lbEntry?.round3_score ?? 0);
+            const r4Pts = totalPts || Number(lbEntry?.round4_score ?? 0);
+            const overallPts = r1Pts + r2Pts + r3Pts + r4Pts;
+
             return (
               <div
                 key={t.id}
@@ -453,8 +462,11 @@ export function AdminEscapeManager({
                     <span className="text-sm font-extrabold text-white">
                       {t.team_name}
                     </span>
+                    <span className="rounded-full bg-cyan-500/15 border border-cyan-500/40 px-2.5 py-0.5 text-[11px] font-bold text-cyan-200">
+                      Overall: {overallPts} / 100
+                    </span>
                     <span className="rounded-full bg-emerald-500/15 border border-emerald-500/40 px-2.5 py-0.5 text-[11px] font-bold text-emerald-300">
-                      Total: {totalPts} pts
+                      R4 Coding: {r4Pts} / 40
                     </span>
                     <span className="rounded-full bg-amber-500/15 border border-amber-500/40 px-2.5 py-0.5 text-[11px] font-bold text-amber-200">
                       Hints: {totalHints} • Wrong: {totalWrong} • Timeouts: {totalTimeouts}
@@ -471,6 +483,30 @@ export function AdminEscapeManager({
                   >
                     <RotateCcw className="h-3 w-3" /> Reset All 3 Rounds
                   </button>
+                </div>
+
+                {/* Competition 4-Round Score Strip (/100) */}
+                <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 rounded-2xl border border-slate-800 bg-slate-950/60 px-3.5 py-2 text-[11px] font-mono-tech">
+                  <div>
+                    <span className="text-slate-400">R1 Meme: </span>
+                    <span className="font-bold text-white">{r1Pts}/10</span>
+                  </div>
+                  <div>
+                    <span className="text-slate-400">R2 Movie: </span>
+                    <span className="font-bold text-white">{r2Pts}/20</span>
+                  </div>
+                  <div>
+                    <span className="text-slate-400">R3 Image: </span>
+                    <span className="font-bold text-white">{r3Pts}/30</span>
+                  </div>
+                  <div>
+                    <span className="text-slate-400">R4 Coding: </span>
+                    <span className="font-bold text-emerald-300">{r4Pts}/40</span>
+                  </div>
+                  <div>
+                    <span className="text-slate-400">Total: </span>
+                    <span className="font-bold text-cyan-300">{overallPts}/100</span>
+                  </div>
                 </div>
 
                 {/* Per-Round Telemetry Cards */}

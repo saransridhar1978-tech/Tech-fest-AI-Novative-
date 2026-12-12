@@ -74,12 +74,12 @@ export function LeaderboardTable({
                 <th className="px-4 py-3.5">Rank</th>
                 <th className="px-4 py-3.5">Team</th>
                 <th className="px-4 py-3.5">Room</th>
-                <th className="px-4 py-3.5 text-right">R1 Meme</th>
-                <th className="px-4 py-3.5 text-right">R2 Movie</th>
-                <th className="px-4 py-3.5 text-right">R3 Prompt</th>
-                <th className="px-4 py-3.5 text-right">R4 Escape</th>
-                <th className="px-4 py-3.5 text-right">Total</th>
-                <th className="px-4 py-3.5">Escape Status</th>
+                <th className="px-4 py-3.5 text-right">R1 Meme /10</th>
+                <th className="px-4 py-3.5 text-right">R2 Movie /20</th>
+                <th className="px-4 py-3.5 text-right">R3 Prompt /30</th>
+                <th className="px-4 py-3.5 text-right">R4 Coding /40</th>
+                <th className="px-4 py-3.5 text-right">Overall /100</th>
+                <th className="px-4 py-3.5">Round 4 Status</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-800/60">
@@ -132,19 +132,19 @@ export function LeaderboardTable({
                       {row.room_number || "—"}
                     </td>
                     <td className="px-4 py-3.5 text-right font-mono-tech text-slate-200">
-                      {Number(row.round1_score)}
+                      {Number(row.round1_score)} <span className="text-[10px] text-slate-500">/10</span>
                     </td>
                     <td className="px-4 py-3.5 text-right font-mono-tech text-slate-200">
-                      {Number(row.round2_score)}
+                      {Number(row.round2_score)} <span className="text-[10px] text-slate-500">/20</span>
                     </td>
                     <td className="px-4 py-3.5 text-right font-mono-tech text-slate-200">
-                      {Number(row.round3_score)}
+                      {Number(row.round3_score)} <span className="text-[10px] text-slate-500">/30</span>
                     </td>
                     <td className="px-4 py-3.5 text-right font-mono-tech text-slate-200">
-                      {Number(row.round4_score)}
+                      {Number(row.round4_score)} <span className="text-[10px] text-slate-500">/40</span>
                     </td>
                     <td className="px-4 py-3.5 text-right font-mono-tech text-base font-bold text-cyan-300">
-                      {Number(row.total_score)}
+                      {Number(row.total_score)} <span className="text-xs font-normal text-slate-400">/100</span>
                     </td>
                     <td className="px-4 py-3.5">
                       {row.escape_completed ? (

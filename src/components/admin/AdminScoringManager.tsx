@@ -17,7 +17,7 @@ export function AdminScoringManager({
 }) {
   const [selectedTeamId, setSelectedTeamId] = useState(teams[0]?.id || "");
   const [roundNumber, setRoundNumber] = useState(1);
-  const [points, setPoints] = useState("85");
+  const [points, setPoints] = useState("10");
   const [remarks, setRemarks] = useState("");
   const [saving, setSaving] = useState(false);
 
@@ -122,11 +122,11 @@ export function AdminScoringManager({
               <tr className="border-b border-slate-800 bg-slate-950/60 uppercase tracking-wider text-slate-400">
                 <th className="px-4 py-3">Rank</th>
                 <th className="px-4 py-3">Team</th>
-                <th className="px-4 py-3">R1 Meme</th>
-                <th className="px-4 py-3">R2 Movie</th>
-                <th className="px-4 py-3">R3 Image</th>
-                <th className="px-4 py-3">R4 Escape</th>
-                <th className="px-4 py-3">Total Score</th>
+                <th className="px-4 py-3">R1 Meme /10</th>
+                <th className="px-4 py-3">R2 Movie /20</th>
+                <th className="px-4 py-3">R3 Image /30</th>
+                <th className="px-4 py-3">R4 Coding /40</th>
+                <th className="px-4 py-3">Overall /100</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-800/70">
@@ -148,12 +148,12 @@ export function AdminScoringManager({
                         {row.team_code}
                       </span>
                     </td>
-                    <td className="px-4 py-3 font-mono-tech text-slate-200">{Number(row.round1_score)}</td>
-                    <td className="px-4 py-3 font-mono-tech text-slate-200">{Number(row.round2_score)}</td>
-                    <td className="px-4 py-3 font-mono-tech text-slate-200">{Number(row.round3_score)}</td>
-                    <td className="px-4 py-3 font-mono-tech text-slate-200">{Number(row.round4_score)}</td>
+                    <td className="px-4 py-3 font-mono-tech text-slate-200">{Number(row.round1_score)} /10</td>
+                    <td className="px-4 py-3 font-mono-tech text-slate-200">{Number(row.round2_score)} /20</td>
+                    <td className="px-4 py-3 font-mono-tech text-slate-200">{Number(row.round3_score)} /30</td>
+                    <td className="px-4 py-3 font-mono-tech text-slate-200">{Number(row.round4_score)} /40</td>
                     <td className="px-4 py-3 font-mono-tech font-bold text-cyan-300">
-                      {Number(row.total_score)}
+                      {Number(row.total_score)} /100
                     </td>
                   </tr>
                 ))

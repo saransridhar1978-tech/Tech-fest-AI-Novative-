@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Play,
   Lock,
@@ -18,6 +18,7 @@ import {
 import type { Round } from "@/lib/types";
 import type { CodingGameRoundBundle } from "@/lib/coding-games-service";
 import { isSoundMuted, setSoundMuted } from "@/lib/sound";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { BridgeBuilderWorld } from "@/components/participant/games/BridgeBuilderWorld";
 import { SnakesLaddersWorld } from "@/components/participant/games/SnakesLaddersWorld";
 import { BombDefuseWorld } from "@/components/participant/games/BombDefuseWorld";
@@ -60,29 +61,35 @@ export function EscapeRoomPanel({
   escapeCompletedAt: string | null;
   onProgressUpdated: () => void;
 }) {
+  // Local mirror enables instant (<150ms) state patching on answers/hints while syncing silently
+  const [localGames, setLocalGames] = useState<CodingGameRoundBundle[]>(codingGames);
   const [activeGameNum, setActiveGameNum] = useState<number | null>(null);
   const [confirmExitOpen, setConfirmExitOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [lobbyError, setLobbyError] = useState<string | null>(null);
   const [muted, setMuted] = useState(() => isSoundMuted());
 
-  const totalScore = codingGames.reduce((s, g) => s + g.state.score_points, 0);
-  const totalMax = codingGames.reduce(
+  useEffect(() => {
+    setLocalGames(codingGames);
+  }, [codingGames]);
+
+  const totalScore = localGames.reduce((s, g) => s + g.state.score_points, 0);
+  const totalMax = localGames.reduce(
     (s, g) => s + g.questions.reduce((qs, q) => qs + q.points, 0),
     0
   );
-  const totalSolved = codingGames.reduce(
+  const totalSolved = localGames.reduce(
     (s, g) => s + g.questions.filter((q) => q.is_solved).length,
     0
   );
-  const totalQuestions = codingGames.reduce(
+  const totalQuestions = localGames.reduce(
     (s, g) => s + g.questions.length,
     0
   );
   const allConcluded =
     Boolean(escapeCompletedAt) ||
-    (codingGames.length === 3 &&
-      codingGames.every(
+    (localGames.length === 3 &&
+      localGames.every(
         (g) =>
           g.state.status === "completed" || g.state.status === "out_of_credits"
       ));
@@ -107,8 +114,11 @@ export function EscapeRoomPanel({
         setLobbyError(json.error || "Unable to enter this game round.");
         return;
       }
-      onProgressUpdated();
+      if (Array.isArray(json.rounds)) {
+        setLocalGames(json.rounds);
+      }
       setActiveGameNum(roundNumber);
+      onProgressUpdated();
     } catch {
       setLobbyError("Network error while launching game environment.");
     } finally {
@@ -136,7 +146,65 @@ export function EscapeRoomPanel({
       if (!res.ok) {
         return { ok: false, message: json.error || "Submission failed." };
       }
-      onProgressUpdated();
+
+      // Immediately patch credits & wrong/timeout counts; hold question advancement briefly on solve so scene animation finishes smoothly!
+      const applyServerPatch = () => {
+        setLocalGames((prev) =>
+          prev.map((bundle) => {
+            if (bundle.config.round_number === roundNumber) {
+              return {
+                ...bundle,
+                state: {
+                  ...bundle.state,
+                  remaining_credits:
+                    json.remaining_credits ?? bundle.state.remaining_credits,
+                  score_points: json.score_points ?? bundle.state.score_points,
+                  board_tile: json.board_tile ?? bundle.state.board_tile,
+                  current_question_order: json.correct
+                    ? json.next_question_order ?? bundle.state.current_question_order
+                    : bundle.state.current_question_order,
+                  status: json.round_completed
+                    ? "completed"
+                    : json.out_of_credits
+                    ? "out_of_credits"
+                    : "in_progress",
+                  active_question_started_at: new Date().toISOString(),
+                },
+                questions: bundle.questions.map((q) =>
+                  q.id === questionId
+                    ? {
+                        ...q,
+                        is_solved: json.correct ? true : q.is_solved,
+                        attempts: q.attempts + 1,
+                        points_awarded: json.correct
+                          ? json.points_awarded ?? q.points
+                          : q.points_awarded,
+                      }
+                    : q
+                ),
+              };
+            }
+            if (
+              (json.round_completed || json.out_of_credits) &&
+              bundle.config.round_number === roundNumber + 1 &&
+              bundle.state.status === "locked"
+            ) {
+              return {
+                ...bundle,
+                state: { ...bundle.state, status: "unlocked" },
+              };
+            }
+            return bundle;
+          })
+        );
+        onProgressUpdated();
+      };
+
+      if (json.correct) {
+        setTimeout(applyServerPatch, 850);
+      } else {
+        applyServerPatch();
+      }
       return json;
     } finally {
       setBusy(false);
@@ -156,7 +224,28 @@ export function EscapeRoomPanel({
         }),
       });
       const json = await res.json();
-      onProgressUpdated();
+      if (res.ok) {
+        setLocalGames((prev) =>
+          prev.map((bundle) =>
+            bundle.config.round_number === roundNumber
+              ? {
+                  ...bundle,
+                  state: {
+                    ...bundle.state,
+                    remaining_credits:
+                      json.remaining_credits ?? bundle.state.remaining_credits,
+                    timeouts_count: bundle.state.timeouts_count + 1,
+                    status: json.out_of_credits
+                      ? "out_of_credits"
+                      : bundle.state.status,
+                    active_question_started_at: new Date().toISOString(),
+                  },
+                }
+              : bundle
+          )
+        );
+        onProgressUpdated();
+      }
       return res.ok ? json : { ok: false, message: json.error };
     } finally {
       setBusy(false);
@@ -178,6 +267,26 @@ export function EscapeRoomPanel({
       if (!res.ok) {
         return { ok: false, message: json.error || "Unable to unlock hint." };
       }
+      // Patch hint text & credits immediately at 0ms
+      setLocalGames((prev) =>
+        prev.map((bundle) =>
+          bundle.config.round_number === roundNumber
+            ? {
+                ...bundle,
+                state: {
+                  ...bundle.state,
+                  remaining_credits:
+                    json.remaining_credits ?? bundle.state.remaining_credits,
+                },
+                questions: bundle.questions.map((q) =>
+                  q.id === questionId
+                    ? { ...q, hint_used: true, hint_text: json.hint_text || q.hint_text }
+                    : q
+                ),
+              }
+            : bundle
+        )
+      );
       onProgressUpdated();
       return json;
     } finally {
@@ -187,7 +296,7 @@ export function EscapeRoomPanel({
 
   const activeBundle =
     activeGameNum !== null
-      ? codingGames.find((g) => g.config.round_number === activeGameNum) ?? null
+      ? localGames.find((g) => g.config.round_number === activeGameNum) ?? null
       : null;
 
   return (
@@ -195,10 +304,8 @@ export function EscapeRoomPanel({
       {/* FULL-SCREEN IMMERSIVE GAME WORLD OVERLAY */}
       {activeBundle && (
         <div className="fixed inset-0 z-50 overflow-y-auto bg-[#030712]">
-          {/* Atmospheric Radial Glow */}
           <div className="pointer-events-none fixed inset-0 bg-[radial-gradient(ellipse_at_top,rgba(56,189,248,0.12),transparent_60%)]" />
 
-          {/* Dedicated Immersive Game HUD Header */}
           <header className="sticky top-0 z-40 border-b border-white/10 bg-slate-950/90 backdrop-blur-xl">
             <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
               <div className="flex items-center gap-2.5">
@@ -212,23 +319,26 @@ export function EscapeRoomPanel({
               </div>
 
               <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-                {/* Credits Display */}
                 <div className="inline-flex items-center gap-1.5 rounded-xl border border-amber-400/45 bg-amber-500/15 px-3 py-1.5 text-xs font-extrabold text-amber-200">
                   <Coins className="h-4 w-4 text-amber-300" />
                   <span>Credits: {activeBundle.state.remaining_credits}</span>
                 </div>
 
-                {/* Score Display */}
                 <div className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-400/45 bg-emerald-500/15 px-3 py-1.5 text-xs font-extrabold text-emerald-200">
                   <Trophy className="h-4 w-4 text-emerald-300" />
                   <span>Score: {activeBundle.state.score_points}</span>
                 </div>
 
-                {/* Question Number Indicator */}
                 <div className="rounded-xl border border-slate-700 bg-slate-900 px-3 py-1.5 font-mono-tech text-xs font-bold text-white">
-                  Q {Math.min(activeBundle.state.current_question_order, activeBundle.questions.length)} /{" "}
-                  {activeBundle.questions.length}
+                  Q{" "}
+                  {Math.min(
+                    activeBundle.state.current_question_order,
+                    activeBundle.questions.length
+                  )}{" "}
+                  / {activeBundle.questions.length}
                 </div>
+
+                <ThemeToggle compact />
 
                 <button
                   type="button"
@@ -254,7 +364,6 @@ export function EscapeRoomPanel({
             </div>
           </header>
 
-          {/* Active Immersive Game Stage */}
           <main className="relative z-10 px-4 py-6 sm:px-6">
             {activeBundle.config.game_key === "bridge_builder" && (
               <BridgeBuilderWorld
@@ -297,7 +406,6 @@ export function EscapeRoomPanel({
             )}
           </main>
 
-          {/* Back / Exit Confirmation Modal */}
           {confirmExitOpen && (
             <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
               <div className="w-full max-w-sm rounded-3xl border border-purple-500/40 bg-slate-950 p-6 space-y-4 shadow-2xl">
@@ -305,7 +413,7 @@ export function EscapeRoomPanel({
                   Exit Game World?
                 </h3>
                 <p className="text-xs sm:text-sm text-slate-300">
-                  Your solved questions, score, and remaining credits are saved automatically in Supabase. You can resume anytime!
+                  Your solved questions, score, and remaining credits are saved in Supabase. You can resume anytime!
                 </p>
                 <div className="flex items-center justify-end gap-2">
                   <button
@@ -332,7 +440,6 @@ export function EscapeRoomPanel({
         </div>
       )}
 
-      {/* GRAND CELEBRATION BANNER */}
       {allConcluded && (
         <div className="animate-unlock rounded-3xl border-2 border-amber-400/60 bg-gradient-to-r from-purple-950/90 via-amber-950/40 to-emerald-950/80 p-7 text-center space-y-2.5 shadow-2xl">
           <Trophy className="mx-auto h-12 w-12 text-amber-300 animate-bounce" />
@@ -340,33 +447,35 @@ export function EscapeRoomPanel({
             ALL THREE CODING GAMES COMPLETED!
           </h2>
           <p className="text-sm text-amber-100">
-            Solved {totalSolved} / {totalQuestions} coding challenges for a total of{" "}
-            <span className="font-bold text-emerald-300">{totalScore} / {totalMax} points</span>!
+            Solved {totalSolved} / {totalQuestions} coding challenges for{" "}
+            <span className="font-bold text-emerald-300">
+              {totalScore} / {totalMax} Round 4 points
+            </span>
+            !
           </p>
         </div>
       )}
 
-      {/* LOBBY HEADER & SUMMARY */}
       <div className="glass-card rounded-3xl border border-purple-500/35 p-5 sm:p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <span className="inline-flex items-center gap-1.5 rounded-full border border-cyan-400/40 bg-cyan-500/15 px-3 py-0.5 text-[11px] font-bold uppercase tracking-widest text-cyan-200">
-              <Sparkles className="h-3.5 w-3.5" /> Three Immersive Coding Game Rounds
+              <Sparkles className="h-3.5 w-3.5" /> Three Immersive Coding Game Rounds (40 Pts Total)
             </span>
             <h2 className="mt-1.5 text-xl sm:text-2xl font-extrabold text-white">
               {round.title}
             </h2>
             <p className="text-xs sm:text-sm text-slate-300 mt-0.5">
-              Each round starts with <strong className="text-amber-300">10 credits</strong>. Wrong answers cost 1 credit, optional Hints cost 3 credits, and every solved code challenge animates the game world!
+              Bridge Builder (10 pts) • Snakes & Ladders (10 pts) • Bomb Defuse (20 pts). Each round starts with <strong className="text-amber-300">10 credits</strong>!
             </p>
           </div>
 
           <div className="rounded-2xl border border-cyan-500/35 bg-slate-950/85 px-4 py-2.5 text-right">
             <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-              Arena Score & Progress
+              Round 4 Score & Progress
             </p>
             <p className="font-mono-tech text-sm sm:text-base font-extrabold text-cyan-300">
-              {totalSolved}/{totalQuestions} Challenges • {totalScore} pts
+              {totalSolved}/{totalQuestions} Challenges • {totalScore} / 40 pts
             </p>
           </div>
         </div>
@@ -391,12 +500,13 @@ export function EscapeRoomPanel({
         )}
       </div>
 
-      {/* THREE GAME ROUND CARDS WITH ARTWORK PREVIEWS & ENTER GAME BUTTONS */}
+      {/* THREE GAME ROUND CARDS */}
       <div className="grid gap-6 lg:grid-cols-3">
-        {codingGames.map((g) => {
+        {localGames.map((g) => {
           const { config, state, questions } = g;
           const accent = ROUND_ACCENTS[config.round_number] || ROUND_ACCENTS[1];
           const solvedCount = questions.filter((q) => q.is_solved).length;
+          const maxGamePts = questions.reduce((s, q) => s + q.points, 0);
           const isLocked = state.status === "locked" || !config.is_enabled;
           const isDone = state.status === "completed";
           const isOut = state.status === "out_of_credits";
@@ -404,11 +514,10 @@ export function EscapeRoomPanel({
           return (
             <div
               key={config.game_key}
-              className={`group overflow-hidden rounded-3xl border bg-slate-950/85 flex flex-col shadow-2xl transition ${
+              className={`glass-card-hover group overflow-hidden rounded-3xl border bg-slate-950/85 flex flex-col shadow-2xl ${
                 isLocked ? "border-slate-800 opacity-60" : accent.border
               }`}
             >
-              {/* Artwork Preview Banner */}
               <div className="relative h-44 w-full overflow-hidden">
                 <img
                   src={ROUND_ARTWORK[config.round_number] || ROUND_ARTWORK[1]}
@@ -437,7 +546,6 @@ export function EscapeRoomPanel({
                 </div>
               </div>
 
-              {/* Card Details & Credits/Score Telemetry */}
               <div className="flex-1 p-5 flex flex-col justify-between space-y-4">
                 <p className="text-xs text-slate-300 leading-relaxed">
                   {config.description}
@@ -459,7 +567,7 @@ export function EscapeRoomPanel({
                   <div>
                     <p className="text-[10px] text-slate-400">Score</p>
                     <p className="font-mono-tech text-xs font-extrabold text-emerald-300">
-                      {state.score_points} pts
+                      {state.score_points} / {maxGamePts}
                     </p>
                   </div>
                 </div>
@@ -477,7 +585,7 @@ export function EscapeRoomPanel({
                     onClick={() => handleEnterGame(config.round_number)}
                     className="w-full inline-flex items-center justify-center gap-2 rounded-2xl border border-emerald-400/50 bg-emerald-500/15 px-4 py-3 text-xs font-extrabold text-emerald-200 hover:bg-emerald-500/25"
                   >
-                    <CheckCircle2 className="h-4 w-4" /> Completed ({state.score_points} pts)
+                    <CheckCircle2 className="h-4 w-4" /> Completed ({state.score_points}/{maxGamePts} pts)
                   </button>
                 ) : isOut ? (
                   <button
@@ -485,7 +593,7 @@ export function EscapeRoomPanel({
                     onClick={() => handleEnterGame(config.round_number)}
                     className="w-full inline-flex items-center justify-center gap-2 rounded-2xl border border-amber-400/50 bg-amber-500/15 px-4 py-3 text-xs font-extrabold text-amber-200"
                   >
-                    <ShieldAlert className="h-4 w-4" /> Out of Credits ({state.score_points} pts)
+                    <ShieldAlert className="h-4 w-4" /> Out of Credits ({state.score_points}/{maxGamePts} pts)
                   </button>
                 ) : (
                   <button

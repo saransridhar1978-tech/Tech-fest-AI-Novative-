@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { AiArenaBackground } from "@/components/AiArenaBackground";
 import { ArenaLogo } from "@/components/ArenaLogo";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 export type AuthView =
   | "participant_login"
@@ -285,6 +286,9 @@ export function UnifiedLoginPortal({
   return (
     <div className="relative min-h-screen flex flex-col items-center justify-center px-4 py-10 overflow-x-hidden">
       <AiArenaBackground />
+      <div className="fixed top-4 right-4 z-50">
+        <ThemeToggle />
+      </div>
 
       <div className="relative z-10 w-full max-w-md space-y-6">
         {/* Top Branding & Title */}

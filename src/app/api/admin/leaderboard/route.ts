@@ -56,8 +56,8 @@ export async function PATCH(req: NextRequest) {
           [
             body.team_id,
             round.id,
-            Math.max(0, body.points),
-            round.max_score || 100,
+            Math.max(0, Math.min(round.max_score || 100, body.points)),
+            round.max_score || 40,
             body.remarks ?? "Updated via Admin Leaderboard",
             admin.id,
           ]
