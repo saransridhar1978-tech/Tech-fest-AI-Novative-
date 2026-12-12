@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getAuthenticatedAdmin } from "@/lib/auth";
 import { dbExecute, dbQuery, dbQueryOne } from "@/lib/db";
 import { computeLiveTimer } from "@/lib/realtime";
+import { getPublicRound4Games } from "@/lib/round4-games";
 
 export const dynamic = "force-dynamic";
 
@@ -184,6 +185,14 @@ export async function GET() {
        ORDER BY t.team_code ASC, rs.stage_order ASC`
     );
 
+    const round4Progress = await dbQuery(
+      `SELECT r4.*, t.team_name, t.team_code, rm.room_number
+       FROM round4_challenge_progress r4
+       JOIN teams t ON t.id = r4.team_id
+       LEFT JOIN rooms rm ON rm.id = t.room_id
+       ORDER BY t.team_code ASC, r4.game_number ASC, r4.challenge_number ASC`
+    );
+
     const leaderboard = await dbQuery(
       `SELECT l.*, t.team_code, t.team_name, t.leader_name, rm.room_number
        FROM leaderboards l
@@ -288,6 +297,8 @@ export async function GET() {
       submissions,
       escape_stages: escapeStages,
       team_progress: teamProgress,
+      round4_games: getPublicRound4Games(),
+      round4_progress: round4Progress,
       leaderboard,
       settings,
       admin_users: adminUsers,

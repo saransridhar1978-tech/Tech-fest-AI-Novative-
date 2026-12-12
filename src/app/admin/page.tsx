@@ -33,10 +33,14 @@ import { AdminParticipantsManager } from "@/components/admin/AdminParticipantsMa
 import { AdminPortalControl } from "@/components/admin/AdminPortalControl";
 import { AdminSubmissionsManager } from "@/components/admin/AdminSubmissionsManager";
 import { AdminScoringManager } from "@/components/admin/AdminScoringManager";
-import { AdminEscapeManager } from "@/components/admin/AdminEscapeManager";
+import {
+  AdminEscapeManager,
+  type AdminRound4ProgressRow,
+} from "@/components/admin/AdminEscapeManager";
 import { AdminLeaderboardManager } from "@/components/admin/AdminLeaderboardManager";
 import { AdminActivityRecords } from "@/components/admin/AdminActivityRecords";
 import { AdminSettingsManager } from "@/components/admin/AdminSettingsManager";
+import type { Round4GameMeta } from "@/lib/round4-games";
 import type {
   ActivityLog,
   AdminUser,
@@ -102,6 +106,8 @@ interface AdminOverviewData {
     points_earned: number;
     submitted_answer: string | null;
   }>;
+  round4_games?: Round4GameMeta[];
+  round4_progress?: AdminRound4ProgressRow[];
   leaderboard: LeaderboardEntry[];
   settings: EventSettings;
   admin_users: (AdminUser & { assigned_room_number?: string | null })[];
@@ -201,7 +207,7 @@ export default function AdminDashboardPage() {
     { id: "leaderboard", label: "Leaderboard", icon: Trophy },
     {
       id: "escape",
-      label: "Escape Room & Q&A",
+      label: "Round 4 Games Monitor",
       icon: LockKeyhole,
       badge: pendingApprovalsCount || undefined,
     },
@@ -547,6 +553,8 @@ export default function AdminDashboardPage() {
               stages={data.escape_stages}
               teamProgress={data.team_progress}
               teams={data.teams}
+              round4Games={data.round4_games ?? []}
+              round4Progress={data.round4_progress ?? []}
               onUpdated={loadData}
             />
           )}

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getAuthenticatedParticipant } from "@/lib/auth";
 import { dbExecute, dbQuery, dbQueryOne } from "@/lib/db";
 import { computeLiveTimer } from "@/lib/realtime";
+import { getPublicRound4Games } from "@/lib/round4-games";
 
 export const dynamic = "force-dynamic";
 
@@ -185,6 +186,15 @@ type PortalDbBundle = {
     completed_at: string | null;
     status: string;
   }>;
+  round4_progress: Array<{
+    game_number: number;
+    game_key: string;
+    challenge_number: number;
+    status: "unlocked" | "completed";
+    attempts: number;
+    score_awarded: number;
+    completed_at: string | null;
+  }>;
   leaderboard: unknown[];
 };
 
@@ -291,6 +301,15 @@ export async function GET() {
             FROM team_round_access WHERE team_id = $1 ORDER BY round_number ASC
           ) tra
         ), '[]'::json) AS round_access,
+        COALESCE((
+          SELECT json_agg(row_to_json(r4p))
+          FROM (
+            SELECT game_number, game_key, challenge_number, status, attempts, score_awarded, completed_at
+            FROM round4_challenge_progress
+            WHERE team_id = $1
+            ORDER BY game_number ASC, challenge_number ASC
+          ) r4p
+        ), '[]'::json) AS round4_progress,
         CASE
           WHEN COALESCE((SELECT results_published FROM event_settings WHERE id = 1), FALSE) THEN
             COALESCE((
@@ -391,6 +410,8 @@ export async function GET() {
       }),
       submissions,
       escape_stages: escapeStages,
+      round4_games: getPublicRound4Games(),
+      round4_progress: bundle.round4_progress || [],
       released_scores: bundle.released_scores,
       leaderboard: bundle.leaderboard,
       server_now: new Date().toISOString(),

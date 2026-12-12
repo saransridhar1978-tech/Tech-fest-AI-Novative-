@@ -22,6 +22,21 @@ import type {
   RiddleStageAdmin,
   Team,
 } from "@/lib/types";
+import type { Round4GameMeta } from "@/lib/round4-games";
+
+export interface AdminRound4ProgressRow {
+  team_id: string;
+  team_name: string;
+  team_code: string;
+  room_number: string | null;
+  game_number: number;
+  game_key: string;
+  challenge_number: number;
+  status: "unlocked" | "completed";
+  attempts: number;
+  score_awarded: number;
+  completed_at: string | null;
+}
 
 interface TeamProgressRow {
   id: string;
@@ -43,11 +58,15 @@ export function AdminEscapeManager({
   stages,
   teamProgress,
   teams,
+  round4Games = [],
+  round4Progress = [],
   onUpdated,
 }: {
   stages: RiddleStageAdmin[];
   teamProgress: TeamProgressRow[];
   teams: Team[];
+  round4Games?: Round4GameMeta[];
+  round4Progress?: AdminRound4ProgressRow[];
   onUpdated: () => void;
 }) {
   const [editingStageId, setEditingStageId] = useState<string | null>(null);
@@ -239,6 +258,34 @@ export function AdminEscapeManager({
     onUpdated();
   };
 
+  const runRound4Action = async (
+    action: "reset_team" | "unlock_game" | "complete_challenge",
+    teamId: string,
+    gameNumber?: number,
+    challengeNumber?: number
+  ) => {
+    await fetch("/api/admin/round4/team-action", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action, teamId, gameNumber, challengeNumber }),
+    });
+    onUpdated();
+  };
+
+  const formatDuration = (startIso: string | null, endIso: string | null) => {
+    if (!startIso) return "Not Started";
+    const endMs = endIso ? new Date(endIso).getTime() : Date.now();
+    const sec = Math.max(
+      0,
+      Math.round((endMs - new Date(startIso).getTime()) / 1000)
+    );
+    const m = Math.floor(sec / 60);
+    const s = sec % 60;
+    return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}${
+      endIso ? "" : " (live)"
+    }`;
+  };
+
   const awaitingApprovals = teamProgress.filter(
     (p) => p.status === "awaiting_approval"
   );
@@ -247,6 +294,162 @@ export function AdminEscapeManager({
 
   return (
     <div className="space-y-6">
+      {/* Round 4 Four-Game Live Monitor */}
+      <div className="glass-card rounded-3xl border border-cyan-500/35 p-6 space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
+          <div>
+            <h3 className="text-lg sm:text-xl font-extrabold text-white">
+              Round 4 Live Four-Game Monitor (20 Challenges)
+            </h3>
+            <p className="text-xs text-slate-400">
+              Monitor each team across Bridge Builder 🧱, Robot Rescue 🤖, Bomb Defuse 💣, and Final Boss 🏆 — including challenge-wise scores, total points, and completion times.
+            </p>
+          </div>
+          <span className="rounded-full bg-cyan-500/15 border border-cyan-400/40 px-3 py-1 text-xs font-bold text-cyan-200">
+            {teams.length} Registered Teams
+          </span>
+        </div>
+
+        <div className="space-y-4">
+          {teams.map((t) => {
+            const rows = round4Progress.filter((r) => r.team_id === t.id);
+            const totalR4Score = rows.reduce(
+              (sum, r) => sum + Number(r.score_awarded || 0),
+              0
+            );
+            const completedTotal = rows.filter(
+              (r) => r.status === "completed"
+            ).length;
+            const timeLabel = formatDuration(
+              t.escape_started_at,
+              t.escape_completed_at
+            );
+
+            return (
+              <div
+                key={t.id}
+                className="rounded-2xl border border-slate-800 bg-slate-950/75 p-4 space-y-3"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-mono-tech text-xs font-bold text-cyan-300">
+                      {t.team_code}
+                    </span>
+                    <span className="text-sm font-bold text-white">
+                      {t.team_name}
+                    </span>
+                    <span className="rounded-full bg-emerald-500/15 border border-emerald-500/40 px-2.5 py-0.5 text-[11px] font-bold text-emerald-300">
+                      {completedTotal} / 20 Challenges • {totalR4Score} / 200 pts
+                    </span>
+                    <span className="rounded-full bg-slate-800 px-2.5 py-0.5 text-[11px] font-mono-tech text-amber-200">
+                      Time: {timeLabel}
+                    </span>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => runRound4Action("reset_team", t.id)}
+                    className="inline-flex items-center gap-1 rounded-lg border border-rose-500/40 bg-rose-950/30 px-2.5 py-1 text-[11px] font-semibold text-rose-300 hover:bg-rose-950/60"
+                  >
+                    <RotateCcw className="h-3 w-3" /> Reset 4-Game Progress
+                  </button>
+                </div>
+
+                {/* 4 Games Breakdown + Challenge-Wise Score Cells */}
+                <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+                  {round4Games.map((g) => {
+                    const gRows = rows.filter(
+                      (r) => r.game_number === g.game_number
+                    );
+                    const gCleared = gRows.filter(
+                      (r) => r.status === "completed"
+                    ).length;
+                    const gScore = gRows.reduce(
+                      (s, r) => s + Number(r.score_awarded || 0),
+                      0
+                    );
+                    const gUnlocked =
+                      g.game_number === 1 ||
+                      gRows.length > 0 ||
+                      rows.filter(
+                        (r) =>
+                          r.game_number === g.game_number - 1 &&
+                          r.status === "completed"
+                      ).length >= 5;
+
+                    return (
+                      <div
+                        key={g.game_key}
+                        className="rounded-xl border border-slate-800 bg-slate-900/70 p-3 space-y-2"
+                      >
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="font-bold text-white">
+                            {g.emoji} {g.title}
+                          </span>
+                          <span className="font-mono-tech text-cyan-300 font-bold">
+                            {gCleared}/5 ({gScore} pts)
+                          </span>
+                        </div>
+
+                        <div className="grid grid-cols-5 gap-1">
+                          {[1, 2, 3, 4, 5].map((ch) => {
+                            const cell = gRows.find(
+                              (r) => r.challenge_number === ch
+                            );
+                            const done = cell?.status === "completed";
+                            return (
+                              <button
+                                key={ch}
+                                type="button"
+                                title={
+                                  done
+                                    ? `Challenge ${ch}: +${cell?.score_awarded} pts`
+                                    : `Click to mark Challenge ${ch} complete`
+                                }
+                                onClick={() =>
+                                  !done &&
+                                  runRound4Action(
+                                    "complete_challenge",
+                                    t.id,
+                                    g.game_number,
+                                    ch
+                                  )
+                                }
+                                className={`rounded-md py-1 text-[10px] font-mono-tech font-bold border ${
+                                  done
+                                    ? "border-emerald-500/50 bg-emerald-500/20 text-emerald-200"
+                                    : cell?.status === "unlocked"
+                                    ? "border-cyan-500/40 bg-cyan-950/40 text-cyan-200 hover:bg-cyan-900/60"
+                                    : "border-slate-800 bg-slate-950 text-slate-500 hover:border-purple-400/40"
+                                }`}
+                              >
+                                {done ? `+${cell?.score_awarded}` : `C${ch}`}
+                              </button>
+                            );
+                          })}
+                        </div>
+
+                        {!gUnlocked && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              runRound4Action("unlock_game", t.id, g.game_number)
+                            }
+                            className="w-full rounded-lg border border-purple-500/40 bg-purple-600/20 py-1 text-[10px] font-bold text-purple-200 hover:bg-purple-600/35"
+                          >
+                            Unlock {g.title}
+                          </button>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
       {awaitingApprovals.length > 0 && (
         <div className="glass-card rounded-3xl border-2 border-amber-500/60 bg-amber-950/20 p-5 space-y-3">
           <div className="flex items-center gap-2 text-amber-300 font-bold text-sm uppercase tracking-wider">
