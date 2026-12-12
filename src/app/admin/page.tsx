@@ -206,7 +206,14 @@ export default function AdminDashboardPage() {
       badge: pendingApprovalsCount || undefined,
     },
     { id: "activity", label: "Activity Records", icon: ClipboardList },
-    { id: "settings", label: "Admin & Settings", icon: Settings },
+    {
+      id: "settings",
+      label:
+        data.admin.role === "super_admin"
+          ? "Owner & Admin Settings"
+          : "Account Security",
+      icon: Settings,
+    },
   ];
 
   const monitoredTeams = data.teams;

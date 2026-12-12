@@ -1,27 +1,31 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   Mail,
   Lock,
   ShieldCheck,
+  Crown,
   Users,
   UserCheck,
+  User,
   ArrowRight,
   AlertCircle,
   CheckCircle2,
   Cpu,
+  KeyRound,
+  ArrowLeft,
 } from "lucide-react";
 import { AiArenaBackground } from "@/components/AiArenaBackground";
 import { ArenaLogo } from "@/components/ArenaLogo";
 
-type PortalSelection = "participant" | "admin";
-type AuthView =
+export type AuthView =
   | "participant_login"
   | "participant_register"
   | "admin_login"
-  | "admin_register";
+  | "super_admin_login";
 
 export function UnifiedLoginPortal({
   initialView = "participant_login",
@@ -30,6 +34,10 @@ export function UnifiedLoginPortal({
 }) {
   const router = useRouter();
   const [view, setView] = useState<AuthView>(initialView);
+
+  // Subtle bottom-left profile popup (Participant screens only)
+  const [profileMenuOpen, setProfileMenuOpen] = useState(false);
+  const profileMenuRef = useRef<HTMLDivElement | null>(null);
 
   // Participant Login State
   const [partEmail, setPartEmail] = useState("");
@@ -45,24 +53,57 @@ export function UnifiedLoginPortal({
   // Admin Login State (Email ID + Password)
   const [adminEmail, setAdminEmail] = useState("");
   const [adminPassword, setAdminPassword] = useState("");
+  const [suggestSuperPortal, setSuggestSuperPortal] = useState(false);
 
-  // Admin Registration State
-  const [adminRegName, setAdminRegName] = useState("");
-  const [adminRegEmail, setAdminRegEmail] = useState("");
-  const [adminRegPassword, setAdminRegPassword] = useState("");
-  const [adminRegConfirm, setAdminRegConfirm] = useState("");
+  // Super Admin Login State (Owner Email + Password)
+  const [superEmail, setSuperEmail] = useState("");
+  const [superPassword, setSuperPassword] = useState("");
+
+  // Safe Password Recovery Panel
+  const [showRecovery, setShowRecovery] = useState(false);
+  const [recoverEmail, setRecoverEmail] = useState("");
+  const [recoverLoading, setRecoverLoading] = useState(false);
 
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
-  const selectedPortal: PortalSelection =
-    view === "admin_login" || view === "admin_register" ? "admin" : "participant";
+  useEffect(() => {
+    setView(initialView);
+    setError(null);
+    setSuccess(null);
+    setShowRecovery(false);
+    setSuggestSuperPortal(false);
+  }, [initialView]);
+
+  useEffect(() => {
+    if (!profileMenuOpen) return;
+    const onPointerDown = (e: MouseEvent) => {
+      if (
+        profileMenuRef.current &&
+        !profileMenuRef.current.contains(e.target as Node)
+      ) {
+        setProfileMenuOpen(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setProfileMenuOpen(false);
+    };
+    document.addEventListener("mousedown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [profileMenuOpen]);
 
   const switchView = (next: AuthView) => {
     setView(next);
     setError(null);
     setSuccess(null);
+    setShowRecovery(false);
+    setSuggestSuperPortal(false);
+    setProfileMenuOpen(false);
   };
 
   const handleParticipantLogin = async (e: React.FormEvent) => {
@@ -140,6 +181,7 @@ export function UnifiedLoginPortal({
     if (submitting) return;
     setError(null);
     setSuccess(null);
+    setSuggestSuperPortal(false);
     setSubmitting(true);
 
     try {
@@ -153,6 +195,9 @@ export function UnifiedLoginPortal({
       });
       const json = await res.json();
       if (!res.ok) {
+        if (json.code === "USE_SUPER_ADMIN_PORTAL") {
+          setSuggestSuperPortal(true);
+        }
         setError(json.error || "Invalid administrator email ID or password.");
         return;
       }
@@ -165,48 +210,77 @@ export function UnifiedLoginPortal({
     }
   };
 
-  const handleAdminRegister = async (e: React.FormEvent) => {
+  const handleSuperAdminLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     if (submitting) return;
     setError(null);
     setSuccess(null);
-
-    if (adminRegPassword !== adminRegConfirm) {
-      setError("Password and Confirm Password do not match.");
-      return;
-    }
-
     setSubmitting(true);
+
     try {
-      const res = await fetch("/api/auth/admin/register", {
+      const res = await fetch("/api/auth/super-admin", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          name: adminRegName,
-          email: adminRegEmail,
-          password: adminRegPassword,
-          confirm_password: adminRegConfirm,
+          email: superEmail,
+          password: superPassword,
         }),
       });
       const json = await res.json();
       if (!res.ok) {
-        setError(json.error || "Could not complete administrator registration.");
+        setError(json.error || "Invalid Super Admin credentials.");
         return;
       }
-      setAdminEmail(adminRegEmail.trim().toLowerCase());
-      setAdminPassword("");
-      setAdminRegName("");
-      setAdminRegEmail("");
-      setAdminRegPassword("");
-      setAdminRegConfirm("");
-      setView("admin_login");
-      setSuccess(json.message || "Admin Registration Successful!");
+      router.push(json.redirect || "/admin");
+      router.refresh();
     } catch {
-      setError("Network error during administrator registration.");
+      setError("Network error during Super Admin login. Please try again.");
     } finally {
       setSubmitting(false);
     }
   };
+
+  const handlePasswordRecovery = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (recoverLoading) return;
+    setError(null);
+    setSuccess(null);
+    setRecoverLoading(true);
+    try {
+      const accountType =
+        view === "admin_login"
+          ? "admin"
+          : view === "super_admin_login"
+          ? "super_admin"
+          : "participant";
+      const res = await fetch("/api/auth/recover", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: recoverEmail,
+          account_type: accountType,
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        setError(json.error || "Unable to submit recovery request.");
+        return;
+      }
+      setSuccess(
+        json.message ||
+          "If an account matches that email, your recovery request has been logged."
+      );
+      setRecoverEmail("");
+      setShowRecovery(false);
+    } catch {
+      setError("Network error during password recovery request.");
+    } finally {
+      setRecoverLoading(false);
+    }
+  };
+
+  const isMainParticipantScreen =
+    view === "participant_login" || view === "participant_register";
 
   return (
     <div className="relative min-h-screen flex flex-col items-center justify-center px-4 py-10 overflow-x-hidden">
@@ -230,44 +304,25 @@ export function UnifiedLoginPortal({
           </p>
         </div>
 
-        {/* Two Portal Options on First Page */}
-        <div className="grid grid-cols-2 gap-3">
-          <button
-            type="button"
-            onClick={() => switchView("participant_login")}
-            className={`flex items-center justify-center gap-2 rounded-2xl border px-4 py-3 text-xs sm:text-sm font-bold tracking-wide transition ${
-              selectedPortal === "participant"
-                ? "border-cyan-400 bg-gradient-to-r from-cyan-500/25 to-blue-600/25 text-white shadow-lg shadow-cyan-500/20"
-                : "border-slate-800 bg-slate-950/70 text-slate-400 hover:border-cyan-500/40 hover:text-cyan-200"
-            }`}
-          >
-            <Users className="h-4 w-4 text-cyan-400" />
-            PARTICIPANT LOGIN
-          </button>
-
-          <button
-            type="button"
-            onClick={() => switchView("admin_login")}
-            className={`flex items-center justify-center gap-2 rounded-2xl border px-4 py-3 text-xs sm:text-sm font-bold tracking-wide transition ${
-              selectedPortal === "admin"
-                ? "border-purple-400 bg-gradient-to-r from-purple-600/30 to-indigo-600/25 text-white shadow-lg shadow-purple-500/20"
-                : "border-slate-800 bg-slate-950/70 text-slate-400 hover:border-purple-500/40 hover:text-purple-200"
-            }`}
-          >
-            <ShieldCheck className="h-4 w-4 text-purple-400" />
-            ADMIN LOGIN
-          </button>
-        </div>
-
         {/* Main Glassmorphism Auth Card */}
         <div className="glass-card rounded-3xl border border-purple-500/35 p-6 sm:p-8 shadow-2xl shadow-purple-950/50 space-y-5 transition-all duration-300">
           {error && (
             <div
               role="alert"
-              className="flex items-start gap-2.5 rounded-xl border border-rose-500/40 bg-rose-950/60 p-3.5 text-xs sm:text-sm text-rose-200"
+              className="flex flex-col gap-1.5 rounded-xl border border-rose-500/40 bg-rose-950/60 p-3.5 text-xs sm:text-sm text-rose-200"
             >
-              <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-rose-400" />
-              <span>{error}</span>
+              <div className="flex items-start gap-2.5">
+                <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-rose-400" />
+                <span>{error}</span>
+              </div>
+              {suggestSuperPortal && (
+                <Link
+                  href="/super-admin/login"
+                  className="ml-6 text-xs font-semibold text-amber-300 hover:text-amber-200 underline underline-offset-2"
+                >
+                  Open Owner / Super Admin Portal →
+                </Link>
+              )}
             </div>
           )}
 
@@ -313,12 +368,21 @@ export function UnifiedLoginPortal({
               </div>
 
               <div>
-                <label
-                  htmlFor="part-login-password"
-                  className="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5"
-                >
-                  Password
-                </label>
+                <div className="flex items-center justify-between mb-1.5">
+                  <label
+                    htmlFor="part-login-password"
+                    className="block text-xs font-semibold uppercase tracking-wider text-slate-300"
+                  >
+                    Password
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => setShowRecovery((v) => !v)}
+                    className="text-[11px] font-medium text-cyan-300/80 hover:text-cyan-200"
+                  >
+                    Forgot password?
+                  </button>
+                </div>
                 <div className="relative">
                   <Lock className="absolute left-3.5 top-3 h-4 w-4 text-purple-400" />
                   <input
@@ -343,7 +407,7 @@ export function UnifiedLoginPortal({
                 <ArrowRight className="h-4 w-4" />
               </button>
 
-              <p className="pt-2 text-center text-xs text-slate-400">
+              <p className="pt-2 border-t border-slate-800/80 text-center text-xs text-slate-400">
                 New to AI ARENA?{" "}
                 <button
                   type="button"
@@ -494,23 +558,14 @@ export function UnifiedLoginPortal({
 
           {view === "admin_login" && (
             <form onSubmit={handleAdminLogin} className="space-y-4">
-              <div className="flex items-center justify-between gap-2 border-b border-slate-800/80 pb-3">
-                <div>
-                  <h2 className="text-lg font-bold text-white flex items-center gap-2">
-                    <ShieldCheck className="h-5 w-5 text-purple-400" />
-                    Administrator Login
-                  </h2>
-                  <p className="text-xs text-slate-400">
-                    Sign in with Administrator Email ID and Password.
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => switchView("admin_register")}
-                  className="shrink-0 rounded-lg border border-purple-400/50 bg-purple-500/15 px-2.5 py-1 text-[11px] font-bold text-purple-200 hover:bg-purple-500/25 transition"
-                >
-                  Register as Admin
-                </button>
+              <div className="border-b border-slate-800/80 pb-3">
+                <h2 className="text-lg font-bold text-white flex items-center gap-2">
+                  <ShieldCheck className="h-5 w-5 text-purple-400" />
+                  Administrator Login
+                </h2>
+                <p className="text-xs text-slate-400">
+                  Authorized coordinators & evaluators sign in here.
+                </p>
               </div>
 
               <div>
@@ -536,12 +591,21 @@ export function UnifiedLoginPortal({
               </div>
 
               <div>
-                <label
-                  htmlFor="admin-login-password"
-                  className="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5"
-                >
-                  Administrator Password
-                </label>
+                <div className="flex items-center justify-between mb-1.5">
+                  <label
+                    htmlFor="admin-login-password"
+                    className="block text-xs font-semibold uppercase tracking-wider text-slate-300"
+                  >
+                    Administrator Password
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => setShowRecovery((v) => !v)}
+                    className="text-[11px] font-medium text-purple-300/80 hover:text-purple-200"
+                  >
+                    Forgot password?
+                  </button>
+                </div>
                 <div className="relative">
                   <Lock className="absolute left-3.5 top-3 h-4 w-4 text-purple-400" />
                   <input
@@ -562,121 +626,95 @@ export function UnifiedLoginPortal({
                 disabled={submitting}
                 className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-purple-600/30 transition hover:brightness-110 disabled:opacity-50"
               >
-                {submitting ? "Verifying Admin..." : "Login"}
+                {submitting ? "Verifying Admin..." : "Login to Admin Portal"}
                 <ArrowRight className="h-4 w-4" />
               </button>
 
-              <p className="pt-2 border-t border-slate-800/80 text-center text-xs text-slate-400">
-                New administrator?{" "}
-                <button
-                  type="button"
-                  onClick={() => switchView("admin_register")}
-                  className="font-semibold text-purple-300 hover:text-purple-200 underline underline-offset-2"
+              <div className="pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs text-slate-400">
+                <Link
+                  href="/"
+                  className="inline-flex items-center gap-1 hover:text-cyan-300 transition"
                 >
-                  Register as Admin
-                </button>
-              </p>
+                  <ArrowLeft className="h-3.5 w-3.5" />
+                  Participant Login
+                </Link>
+                <Link
+                  href="/super-admin/login"
+                  className="inline-flex items-center gap-1 text-amber-300/80 hover:text-amber-200 transition"
+                >
+                  <Crown className="h-3.5 w-3.5" />
+                  Super Admin
+                </Link>
+              </div>
             </form>
           )}
 
-          {view === "admin_register" && (
-            <form onSubmit={handleAdminRegister} className="space-y-3.5">
-              <div className="flex items-center justify-between gap-2 border-b border-slate-800/80 pb-3">
+          {view === "super_admin_login" && (
+            <form onSubmit={handleSuperAdminLogin} className="space-y-4">
+              <div className="border-b border-slate-800/80 pb-3 flex items-center justify-between gap-2">
                 <div>
                   <h2 className="text-lg font-bold text-white flex items-center gap-2">
-                    <ShieldCheck className="h-5 w-5 text-purple-400" />
-                    Admin Registration
+                    <Crown className="h-5 w-5 text-amber-400" />
+                    Super Admin Login
                   </h2>
                   <p className="text-xs text-slate-400">
-                    Create an administrator account using your email and password.
+                    Owner-exclusive command & security authentication.
                   </p>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => switchView("admin_login")}
-                  className="shrink-0 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1 text-[11px] font-bold text-slate-300 hover:text-white transition"
-                >
-                  Log in
-                </button>
+                <span className="shrink-0 rounded-full border border-amber-400/40 bg-amber-500/15 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-300">
+                  Owner Only
+                </span>
               </div>
 
               <div>
                 <label
-                  htmlFor="admin-reg-name"
-                  className="block text-[11px] font-semibold uppercase tracking-wider text-slate-300 mb-1"
+                  htmlFor="super-login-email"
+                  className="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1.5"
                 >
-                  Administrator Full Name *
+                  Owner Email Address
                 </label>
                 <div className="relative">
-                  <UserCheck className="absolute left-3 top-2.5 h-4 w-4 text-purple-400" />
+                  <Mail className="absolute left-3.5 top-3 h-4 w-4 text-amber-400" />
                   <input
-                    id="admin-reg-name"
-                    type="text"
-                    required
-                    value={adminRegName}
-                    onChange={(e) => setAdminRegName(e.target.value)}
-                    placeholder="Full Name"
-                    className="w-full rounded-xl border border-slate-700/80 bg-slate-950/80 pl-9 pr-3 py-2 text-sm text-white placeholder:text-slate-500 focus:border-purple-400 focus:outline-none"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label
-                  htmlFor="admin-reg-email"
-                  className="block text-[11px] font-semibold uppercase tracking-wider text-slate-300 mb-1"
-                >
-                  Email Address *
-                </label>
-                <div className="relative">
-                  <Mail className="absolute left-3 top-2.5 h-4 w-4 text-purple-400" />
-                  <input
-                    id="admin-reg-email"
+                    id="super-login-email"
                     type="email"
                     required
-                    value={adminRegEmail}
-                    onChange={(e) => setAdminRegEmail(e.target.value)}
-                    placeholder="admin@college.edu"
-                    className="w-full rounded-xl border border-slate-700/80 bg-slate-950/80 pl-9 pr-3 py-2 text-sm text-white placeholder:text-slate-500 focus:border-purple-400 focus:outline-none"
+                    autoComplete="email"
+                    value={superEmail}
+                    onChange={(e) => setSuperEmail(e.target.value)}
+                    placeholder="owner@domain.com"
+                    className="w-full rounded-xl border border-slate-700/80 bg-slate-950/80 pl-10 pr-4 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-amber-400 focus:outline-none transition"
                   />
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
+              <div>
+                <div className="flex items-center justify-between mb-1.5">
                   <label
-                    htmlFor="admin-reg-password"
-                    className="block text-[11px] font-semibold uppercase tracking-wider text-slate-300 mb-1"
+                    htmlFor="super-login-password"
+                    className="block text-xs font-semibold uppercase tracking-wider text-slate-300"
                   >
-                    Password *
+                    Owner Password
                   </label>
-                  <input
-                    id="admin-reg-password"
-                    type="password"
-                    required
-                    minLength={8}
-                    value={adminRegPassword}
-                    onChange={(e) => setAdminRegPassword(e.target.value)}
-                    placeholder="Min 8 chars"
-                    className="w-full rounded-xl border border-slate-700/80 bg-slate-950/80 px-3.5 py-2 text-sm text-white placeholder:text-slate-500 focus:border-purple-400 focus:outline-none"
-                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowRecovery((v) => !v)}
+                    className="text-[11px] font-medium text-amber-300/80 hover:text-amber-200"
+                  >
+                    Forgot password?
+                  </button>
                 </div>
-                <div>
-                  <label
-                    htmlFor="admin-reg-confirm"
-                    className="block text-[11px] font-semibold uppercase tracking-wider text-slate-300 mb-1"
-                  >
-                    Confirm Password *
-                  </label>
+                <div className="relative">
+                  <Lock className="absolute left-3.5 top-3 h-4 w-4 text-amber-400" />
                   <input
-                    id="admin-reg-confirm"
+                    id="super-login-password"
                     type="password"
                     required
-                    minLength={8}
-                    value={adminRegConfirm}
-                    onChange={(e) => setAdminRegConfirm(e.target.value)}
-                    placeholder="Re-enter password"
-                    className="w-full rounded-xl border border-slate-700/80 bg-slate-950/80 px-3.5 py-2 text-sm text-white placeholder:text-slate-500 focus:border-purple-400 focus:outline-none"
+                    autoComplete="current-password"
+                    value={superPassword}
+                    onChange={(e) => setSuperPassword(e.target.value)}
+                    placeholder="••••••••••••"
+                    className="w-full rounded-xl border border-slate-700/80 bg-slate-950/80 pl-10 pr-4 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-amber-400 focus:outline-none transition"
                   />
                 </div>
               </div>
@@ -684,26 +722,108 @@ export function UnifiedLoginPortal({
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full mt-1 inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 px-5 py-2.5 text-sm font-bold text-white shadow-lg shadow-purple-600/30 transition hover:brightness-110 disabled:opacity-50"
+                className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-amber-500 via-orange-600 to-purple-600 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-amber-600/20 transition hover:brightness-110 disabled:opacity-50"
               >
-                {submitting ? "Creating Administrator..." : "Register Administrator"}
+                {submitting ? "Authenticating Owner..." : "Enter Owner Console"}
                 <ArrowRight className="h-4 w-4" />
               </button>
 
-              <p className="pt-2 border-t border-slate-800/80 text-center text-xs text-slate-400">
-                Already registered?{" "}
+              <div className="pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs text-slate-400">
+                <Link
+                  href="/"
+                  className="inline-flex items-center gap-1 hover:text-cyan-300 transition"
+                >
+                  <ArrowLeft className="h-3.5 w-3.5" />
+                  Participant Login
+                </Link>
+                <Link
+                  href="/admin/login"
+                  className="inline-flex items-center gap-1 hover:text-purple-300 transition"
+                >
+                  <ShieldCheck className="h-3.5 w-3.5" />
+                  Admin Login
+                </Link>
+              </div>
+            </form>
+          )}
+
+          {/* Safe Non-Enumerating Password Recovery */}
+          {showRecovery && (
+            <form
+              onSubmit={handlePasswordRecovery}
+              className="rounded-2xl border border-slate-700/70 bg-slate-950/85 p-4 space-y-3"
+            >
+              <div className="flex items-center justify-between">
+                <span className="inline-flex items-center gap-1.5 text-xs font-bold text-cyan-200">
+                  <KeyRound className="h-3.5 w-3.5 text-cyan-400" />
+                  Safe Password Recovery
+                </span>
                 <button
                   type="button"
-                  onClick={() => switchView("admin_login")}
-                  className="font-semibold text-purple-300 hover:text-purple-200 underline underline-offset-2"
+                  onClick={() => setShowRecovery(false)}
+                  className="text-[11px] text-slate-400 hover:text-white"
                 >
-                  Log in
+                  Close
                 </button>
+              </div>
+              <p className="text-[11px] text-slate-400 leading-relaxed">
+                Submit your registered email to log a verified password reset request with the AI ARENA coordinators.
               </p>
+              <div className="flex gap-2">
+                <input
+                  type="email"
+                  required
+                  value={recoverEmail}
+                  onChange={(e) => setRecoverEmail(e.target.value)}
+                  placeholder="Registered email address"
+                  className="flex-1 rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white placeholder:text-slate-500 focus:border-cyan-400 focus:outline-none"
+                />
+                <button
+                  type="submit"
+                  disabled={recoverLoading}
+                  className="rounded-xl bg-cyan-600/80 px-3.5 py-2 text-xs font-bold text-white hover:bg-cyan-500 disabled:opacity-50"
+                >
+                  {recoverLoading ? "..." : "Request"}
+                </button>
+              </div>
             </form>
           )}
         </div>
       </div>
+
+      {/* Subtle bottom-left profile icon dropdown on main Participant view */}
+      {isMainParticipantScreen && (
+        <div ref={profileMenuRef} className="fixed bottom-4 left-4 z-50">
+          {profileMenuOpen && (
+            <div
+              role="menu"
+              aria-label="Profile options"
+              className="mb-2 w-44 rounded-xl border border-slate-700/80 bg-slate-950/95 p-1.5 shadow-2xl backdrop-blur-xl"
+            >
+              <Link
+                href="/admin/login"
+                role="menuitem"
+                onClick={() => setProfileMenuOpen(false)}
+                className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-medium text-slate-200 hover:bg-purple-500/15 hover:text-purple-200 transition"
+              >
+                <ShieldCheck className="h-3.5 w-3.5 text-purple-400" />
+                <span>Admin Login</span>
+              </Link>
+            </div>
+          )}
+
+          <button
+            type="button"
+            aria-label="Account options"
+            aria-expanded={profileMenuOpen}
+            aria-haspopup="menu"
+            onClick={() => setProfileMenuOpen((v) => !v)}
+            className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-700/60 bg-slate-900/75 text-slate-400 backdrop-blur-md shadow-lg transition hover:border-cyan-400/50 hover:text-cyan-300 focus:outline-none focus:ring-2 focus:ring-cyan-500/40"
+          >
+            <User className="h-4 w-4" />
+          </button>
+        </div>
+      )}
     </div>
   );
 }

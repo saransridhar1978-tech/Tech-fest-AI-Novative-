@@ -31,6 +31,19 @@ export async function GET(req: NextRequest) {
   const conditions: string[] = [];
   const params: unknown[] = [];
 
+  // Hide Super Admin identity & logs from ordinary admins
+  if (admin.role !== "super_admin") {
+    conditions.push(
+      `NOT (
+        activity_type LIKE 'SUPER_ADMIN_%'
+        OR COALESCE(details->>'role', '') = 'super_admin'
+        OR LOWER(actor_identity) IN (
+          SELECT LOWER(email) FROM admin_users WHERE role = 'super_admin'
+        )
+      )`
+    );
+  }
+
   if (dateParam) {
     params.push(dateParam);
     conditions.push(

@@ -7,7 +7,13 @@ import {
   verifyPassword,
 } from "@/lib/auth";
 import { logActivity } from "@/lib/activity";
-import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
+import {
+  checkLoginFailureLock,
+  checkRateLimit,
+  clearLoginFailures,
+  getClientIp,
+  recordLoginFailure,
+} from "@/lib/rate-limit";
 
 export async function POST(req: NextRequest) {
   try {
@@ -24,6 +30,19 @@ export async function POST(req: NextRequest) {
           error: `Too many login attempts. Retry in ${
             rlPair.retryAfterSec || rlIp.retryAfterSec
           }s.`,
+        },
+        { status: 429 }
+      );
+    }
+
+    const lockKey = `part-fail:${ip}:${email || "blank"}`;
+    const lockState = checkLoginFailureLock(lockKey);
+    if (lockState.locked) {
+      return NextResponse.json(
+        {
+          error: `Login temporarily locked due to repeated failed attempts. Retry in ${Math.ceil(
+            lockState.retryAfterSec / 60
+          )}m.`,
         },
         { status: 429 }
       );
@@ -57,6 +76,7 @@ export async function POST(req: NextRequest) {
     );
 
     if (!team || !team.password_hash) {
+      recordLoginFailure(lockKey);
       await logActivity({
         actor_type: "participant",
         actor_identity: email,
@@ -89,6 +109,7 @@ export async function POST(req: NextRequest) {
 
     const validPart = await verifyPassword(password, team.password_hash);
     if (!validPart) {
+      const failRes = recordLoginFailure(lockKey);
       await logActivity({
         team_id: team.id,
         team_code: team.team_code,
@@ -97,13 +118,15 @@ export async function POST(req: NextRequest) {
         actor_identity: team.leader_email,
         activity_type: "LOGIN_FAILED",
         status: "failed",
-        details: { reason: "invalid_password", ip },
+        details: { reason: "invalid_password", ip, locked: failRes.locked },
       });
       return NextResponse.json(
         { error: "Invalid Team Email ID or password." },
         { status: 401 }
       );
     }
+
+    clearLoginFailures(lockKey);
 
     await dbExecute(
       `UPDATE teams SET last_login_at = NOW(), updated_at = NOW() WHERE id = $1`,

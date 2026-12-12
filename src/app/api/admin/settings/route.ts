@@ -1,8 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAuthenticatedAdmin, hashPassword } from "@/lib/auth";
-import { dbExecute, dbQueryOne } from "@/lib/db";
+import { dbExecute, dbQueryOne, dbTransaction } from "@/lib/db";
 import { publishRealtimeEvent } from "@/lib/realtime";
 import { logActivity } from "@/lib/activity";
+
+const MAX_ADDITIONAL_ADMINS = 5;
 
 export async function PATCH(req: NextRequest) {
   const admin = await getAuthenticatedAdmin(["super_admin", "admin"]);
@@ -13,13 +15,51 @@ export async function PATCH(req: NextRequest) {
   try {
     const body = await req.json();
 
-    // Admin account edit (toggle active, role, password reset) if body.admin_id is specified
+    // Admin account edit (Super Admin / Owner ONLY)
     if (body.admin_id) {
-      const targetId = String(body.admin_id);
-      if (targetId === admin.id && body.is_active === false) {
+      if (admin.role !== "super_admin") {
         return NextResponse.json(
-          { error: "You cannot deactivate your own active administrator account." },
-          { status: 400 }
+          {
+            error:
+              "Forbidden: Only the Super Admin (Owner) can modify administrator accounts.",
+          },
+          { status: 403 }
+        );
+      }
+
+      const targetId = String(body.admin_id);
+      const target = await dbQueryOne<{
+        id: string;
+        email: string;
+        role: string;
+      }>(`SELECT id, email, role FROM admin_users WHERE id = $1`, [targetId]);
+
+      if (!target) {
+        return NextResponse.json(
+          { error: "Administrator account not found." },
+          { status: 404 }
+        );
+      }
+
+      if (target.role === "super_admin") {
+        if (body.is_active === false || (body.role && body.role !== "super_admin")) {
+          return NextResponse.json(
+            {
+              error:
+                "Owner Super Admin privileges cannot be downgraded or deactivated.",
+            },
+            { status: 403 }
+          );
+        }
+      }
+
+      if (body.role === "super_admin" && target.role !== "super_admin") {
+        return NextResponse.json(
+          {
+            error:
+              "Forbidden: Cannot promote additional admins to Super Admin (Owner).",
+          },
+          { status: 403 }
         );
       }
 
@@ -29,13 +69,11 @@ export async function PATCH(req: NextRequest) {
           : null;
 
       const requestedRole =
-        body.role && ["super_admin", "admin", "evaluator"].includes(String(body.role))
+        target.role === "super_admin"
+          ? null
+          : body.role && ["admin", "evaluator"].includes(String(body.role))
           ? String(body.role)
           : null;
-      const safeRole =
-        requestedRole === "super_admin" && admin.role !== "super_admin"
-          ? "admin"
-          : requestedRole;
 
       await dbExecute(
         `UPDATE admin_users
@@ -48,7 +86,7 @@ export async function PATCH(req: NextRequest) {
         [
           targetId,
           body.name ? String(body.name).trim() : null,
-          safeRole,
+          requestedRole,
           typeof body.is_active === "boolean" ? body.is_active : null,
           nextHash,
         ]
@@ -65,9 +103,29 @@ export async function PATCH(req: NextRequest) {
       return NextResponse.json({ ok: true });
     }
 
+    // Owner-only event configuration fields
+    const touchesOwnerConfig =
+      "event_name" in body ||
+      "tagline" in body ||
+      "intro_text" in body ||
+      "schedule" in body ||
+      "rules" in body ||
+      "contact_info" in body;
+
+    if (touchesOwnerConfig && admin.role !== "super_admin") {
+      return NextResponse.json(
+        {
+          error:
+            "Forbidden: Only the Super Admin (Owner) can modify owner-level event configuration.",
+        },
+        { status: 403 }
+      );
+    }
+
     // Event & Participant Portal Settings update
-    const hasPortalConfig =
-      Boolean(body.portal_config && typeof body.portal_config === "object");
+    const hasPortalConfig = Boolean(
+      body.portal_config && typeof body.portal_config === "object"
+    );
 
     await dbExecute(
       `UPDATE event_settings
@@ -121,10 +179,13 @@ export async function PATCH(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
-  const admin = await getAuthenticatedAdmin(["super_admin", "admin"]);
+  const admin = await getAuthenticatedAdmin(["super_admin"]);
   if (!admin) {
     return NextResponse.json(
-      { error: "Only authenticated administrators can create additional admin accounts." },
+      {
+        error:
+          "Forbidden: Only the Super Admin (Owner) can add or authorize administrator accounts.",
+      },
       { status: 403 }
     );
   }
@@ -135,15 +196,23 @@ export async function POST(req: NextRequest) {
     const name = String(body.name || "").trim();
     const password = String(body.password || "");
     const confirmPassword =
-      body.confirm_password !== undefined ? String(body.confirm_password || "") : password;
-    const requestedRole = ["super_admin", "admin", "evaluator"].includes(body.role)
-      ? String(body.role)
-      : "admin";
-    const role =
-      requestedRole === "super_admin" && admin.role !== "super_admin"
-        ? "admin"
-        : requestedRole;
-    const assignedRoomId = body.assigned_room_id ? String(body.assigned_room_id) : null;
+      body.confirm_password !== undefined
+        ? String(body.confirm_password || "")
+        : password;
+    const requestedRole = String(body.role || "admin");
+
+    if (requestedRole === "super_admin") {
+      return NextResponse.json(
+        { error: "Exactly one Super Admin (Owner) account is permitted." },
+        { status: 403 }
+      );
+    }
+
+    const role: "admin" | "evaluator" =
+      requestedRole === "evaluator" ? "evaluator" : "admin";
+    const assignedRoomId = body.assigned_room_id
+      ? String(body.assigned_room_id)
+      : null;
 
     if (!name || !email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       return NextResponse.json(
@@ -164,38 +233,63 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const existingAdmin = await dbQueryOne<{ id: string }>(
-      `SELECT id FROM admin_users WHERE LOWER(TRIM(email)) = $1`,
-      [email]
-    );
-    if (existingAdmin) {
-      return NextResponse.json(
-        { error: "An administrator account with this email already exists." },
-        { status: 409 }
-      );
-    }
+    const passwordHash = await hashPassword(password);
 
-    const participantCollision = await dbQueryOne<{ id: string }>(
-      `SELECT id FROM teams WHERE LOWER(TRIM(leader_email)) = $1`,
-      [email]
-    );
-    if (participantCollision) {
-      return NextResponse.json(
-        {
+    const outcome = await dbTransaction(async (tx) => {
+      await tx.query(
+        `SELECT id FROM admin_users WHERE role = 'super_admin' FOR UPDATE`
+      );
+
+      const countRes = await tx.query<{ cnt: string }>(
+        `SELECT COUNT(*)::text AS cnt FROM admin_users WHERE role <> 'super_admin'`
+      );
+      const currentCount = Number(countRes.rows[0]?.cnt ?? 0);
+      if (currentCount >= MAX_ADDITIONAL_ADMINS) {
+        return {
+          error: `Maximum limit of ${MAX_ADDITIONAL_ADMINS} additional administrators has been reached.`,
+          status: 409 as const,
+        };
+      }
+
+      const existingAdmin = await tx.query<{ id: string }>(
+        `SELECT id FROM admin_users WHERE LOWER(TRIM(email)) = $1`,
+        [email]
+      );
+      if (existingAdmin.rows.length > 0) {
+        return {
+          error: "An administrator account with this email already exists.",
+          status: 409 as const,
+        };
+      }
+
+      const participantCollision = await tx.query<{ id: string }>(
+        `SELECT id FROM teams WHERE LOWER(TRIM(leader_email)) = $1`,
+        [email]
+      );
+      if (participantCollision.rows.length > 0) {
+        return {
           error:
             "This email is registered to a participant team. Administrator accounts must use a separate email.",
-        },
-        { status: 409 }
+          status: 409 as const,
+        };
+      }
+
+      const inserted = await tx.query(
+        `INSERT INTO admin_users (email, name, password_hash, role, assigned_room_id, is_active)
+         VALUES ($1, $2, $3, $4, $5, TRUE)
+         RETURNING id, email, name, role, assigned_room_id, is_active, created_at`,
+        [email, name, passwordHash, role, assignedRoomId]
+      );
+
+      return { admin_user: inserted.rows[0], status: 201 as const };
+    });
+
+    if ("error" in outcome) {
+      return NextResponse.json(
+        { error: outcome.error },
+        { status: outcome.status }
       );
     }
-
-    const passwordHash = await hashPassword(password);
-    const created = await dbQueryOne(
-      `INSERT INTO admin_users (email, name, password_hash, role, assigned_room_id, is_active)
-       VALUES ($1, $2, $3, $4, $5, TRUE)
-       RETURNING id, email, name, role, assigned_room_id, is_active, created_at`,
-      [email, name, passwordHash, role, assignedRoomId]
-    );
 
     await logActivity({
       actor_type: "admin",
@@ -205,7 +299,10 @@ export async function POST(req: NextRequest) {
       details: { created_email: email, role },
     });
 
-    return NextResponse.json({ admin_user: created }, { status: 201 });
+    return NextResponse.json(
+      { admin_user: outcome.admin_user },
+      { status: 201 }
+    );
   } catch (error) {
     console.error("Create admin user error:", error);
     return NextResponse.json(
@@ -216,19 +313,36 @@ export async function POST(req: NextRequest) {
 }
 
 export async function DELETE(req: NextRequest) {
-  const admin = await getAuthenticatedAdmin(["super_admin", "admin"]);
+  const admin = await getAuthenticatedAdmin(["super_admin"]);
   if (!admin) {
-    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    return NextResponse.json(
+      {
+        error:
+          "Forbidden: Only the Super Admin (Owner) can remove administrator accounts.",
+      },
+      { status: 403 }
+    );
   }
 
   const adminId = req.nextUrl.searchParams.get("adminId");
   if (!adminId) {
     return NextResponse.json({ error: "adminId is required" }, { status: 400 });
   }
-  if (adminId === admin.id) {
+
+  const target = await dbQueryOne<{ id: string; role: string }>(
+    `SELECT id, role FROM admin_users WHERE id = $1`,
+    [adminId]
+  );
+  if (!target) {
     return NextResponse.json(
-      { error: "You cannot delete your own active administrator account." },
-      { status: 400 }
+      { error: "Administrator account not found." },
+      { status: 404 }
+    );
+  }
+  if (target.role === "super_admin" || target.id === admin.id) {
+    return NextResponse.json(
+      { error: "The Super Admin (Owner) account cannot be deleted." },
+      { status: 403 }
     );
   }
 

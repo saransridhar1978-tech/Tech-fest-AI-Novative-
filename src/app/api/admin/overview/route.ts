@@ -193,7 +193,7 @@ export async function GET() {
     );
 
     const adminUsers =
-      admin.role === "super_admin" || admin.role === "admin"
+      admin.role === "super_admin"
         ? await dbQuery(
             `SELECT a.id, a.email, a.name, a.role, a.assigned_room_id,
                     rm.room_number AS assigned_room_number, a.is_active, a.created_at
@@ -219,9 +219,22 @@ export async function GET() {
        ORDER BY ek.round_number ASC, t.team_code ASC`
     );
 
-    const activityLogs = await dbQuery(
-      `SELECT * FROM activity_logs ORDER BY created_at DESC LIMIT 60`
-    );
+    const activityLogs =
+      admin.role === "super_admin"
+        ? await dbQuery(
+            `SELECT * FROM activity_logs ORDER BY created_at DESC LIMIT 60`
+          )
+        : await dbQuery(
+            `SELECT * FROM activity_logs
+             WHERE NOT (
+               activity_type LIKE 'SUPER_ADMIN_%'
+               OR COALESCE(details->>'role', '') = 'super_admin'
+               OR LOWER(actor_identity) IN (
+                 SELECT LOWER(email) FROM admin_users WHERE role = 'super_admin'
+               )
+             )
+             ORDER BY created_at DESC LIMIT 60`
+          );
 
     const roomAccessRecords = await dbQuery(
       `SELECT rar.*, t.team_name, t.team_code
