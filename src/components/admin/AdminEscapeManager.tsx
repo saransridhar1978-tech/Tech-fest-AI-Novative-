@@ -2,274 +2,342 @@
 
 import { useState } from "react";
 import {
-  Plus,
-  Lock,
-  Unlock,
-  CheckCircle2,
   RotateCcw,
-  Trash2,
-  Edit3,
+  Unlock,
   Save,
+  Plus,
+  Coins,
+  Code2,
+  CheckCircle2,
+  Clock,
   ShieldAlert,
+  Crown,
+  Edit3,
   Eye,
   EyeOff,
-  Compass,
-  Gem,
 } from "lucide-react";
-import type {
-  EscapeActivityType,
-  EscapeGameConfig,
-  RiddleStageAdmin,
-  Team,
-} from "@/lib/types";
-import type { Round4GameMeta } from "@/lib/round4-games";
+import type { Team } from "@/lib/types";
 
-export interface AdminRound4ProgressRow {
+export interface AdminCodingGameConfig {
+  round_number: number;
+  game_key: string;
+  title: string;
+  language: string;
+  description: string;
+  starting_credits: number;
+  hint_cost: number;
+  wrong_penalty: number;
+  timeout_penalty: number;
+  question_time_limit_sec: number | null;
+  stop_on_zero_credits: boolean;
+  is_enabled: boolean;
+}
+
+export interface AdminCodingGameQuestion {
+  id: string;
+  round_number: number;
+  question_order: number;
+  language: "python" | "java";
+  difficulty: "easy" | "tricky";
+  title: string;
+  prompt: string;
+  code_snippet: string;
+  options: Array<{ key: string; text: string }>;
+  correct_option: string;
+  hint_text: string;
+  points: number;
+  is_enabled: boolean;
+}
+
+export interface AdminCodingTeamState {
   team_id: string;
   team_name: string;
   team_code: string;
-  room_number: string | null;
-  game_number: number;
-  game_key: string;
-  challenge_number: number;
-  status: "unlocked" | "completed";
-  attempts: number;
-  score_awarded: number;
+  round_number: number;
+  remaining_credits: number;
+  score_points: number;
+  current_question_order: number;
+  board_tile: number;
+  hint_used_count: number;
+  wrong_attempts: number;
+  timeouts_count: number;
+  status: string;
+  started_at: string | null;
   completed_at: string | null;
 }
 
-interface TeamProgressRow {
-  id: string;
+export interface AdminCodingQuestionProgress {
   team_id: string;
+  round_number: number;
+  question_id: string;
+  question_order: number;
+  hint_used: boolean;
+  is_solved: boolean;
+  attempts: number;
+  timeouts: number;
+  credits_spent: number;
+  points_awarded: number;
+}
+
+export interface AdminCodingAttemptRow {
+  id: string;
   team_name: string;
   team_code: string;
-  room_number: string | null;
-  stage_id: string;
-  stage_order: number;
-  stage_title: string;
-  activity_type: string;
-  status: "locked" | "unlocked" | "awaiting_approval" | "completed";
-  attempts: number;
-  points_earned: number;
-  submitted_answer: string | null;
+  round_number: number;
+  question_order: number;
+  question_title: string;
+  selected_option: string | null;
+  is_correct: boolean;
+  is_timeout: boolean;
+  credits_deducted: number;
+  remaining_credits_after: number;
+  points_awarded: number;
+  created_at: string;
+}
+
+export interface AdminCodingGamesPayload {
+  configs: AdminCodingGameConfig[];
+  questions: AdminCodingGameQuestion[];
+  team_states: AdminCodingTeamState[];
+  question_progress: AdminCodingQuestionProgress[];
+  recent_attempts: AdminCodingAttemptRow[];
 }
 
 export function AdminEscapeManager({
-  stages,
-  teamProgress,
   teams,
-  round4Games = [],
-  round4Progress = [],
+  adminRole = "admin",
+  codingGamesAdmin,
   onUpdated,
 }: {
-  stages: RiddleStageAdmin[];
-  teamProgress: TeamProgressRow[];
+  stages?: unknown[];
+  teamProgress?: unknown[];
   teams: Team[];
-  round4Games?: Round4GameMeta[];
-  round4Progress?: AdminRound4ProgressRow[];
+  round4Games?: unknown[];
+  round4Progress?: unknown[];
+  adminRole?: string;
+  codingGamesAdmin?: AdminCodingGamesPayload;
   onUpdated: () => void;
 }) {
-  const [editingStageId, setEditingStageId] = useState<string | null>(null);
-  const [title, setTitle] = useState("");
-  const [activityType, setActivityType] =
-    useState<EscapeActivityType>("route_finder");
-  const [difficulty, setDifficulty] = useState<
-    "easy" | "medium" | "hard" | "expert"
-  >("medium");
-  const [description, setDescription] = useState("");
-  const [prompt, setPrompt] = useState("");
-  const [optionsText, setOptionsText] = useState("");
-  const [correctAnswer, setCorrectAnswer] = useState("");
-  const [hintText, setHintText] = useState("");
-  const [explanationText, setExplanationText] = useState("");
-  const [points, setPoints] = useState("35");
-  const [stageOrder, setStageOrder] = useState(String(stages.length + 1));
+  const isSuperAdmin = adminRole === "super_admin";
+  const configs = codingGamesAdmin?.configs ?? [];
+  const questions = codingGamesAdmin?.questions ?? [];
+  const teamStates = codingGamesAdmin?.team_states ?? [];
+  const questionProgress = codingGamesAdmin?.question_progress ?? [];
+  const recentAttempts = codingGamesAdmin?.recent_attempts ?? [];
 
-  // Interactive Grid Builder state (for route_finder / treasure_hunter)
-  const [gridRows, setGridRows] = useState("5");
-  const [gridCols, setGridCols] = useState("5");
-  const [startCoord, setStartCoord] = useState<[number, number]>([0, 0]);
-  const [doorCoord, setDoorCoord] = useState<[number, number]>([4, 4]);
-  const [treasureCoord, setTreasureCoord] = useState<[number, number]>([3, 2]);
-  const [blockedCells, setBlockedCells] = useState<[number, number][]>([
-    [1, 1],
-    [2, 2],
-  ]);
-  const [landmarksJson, setLandmarksJson] = useState("[]");
+  const [section, setSection] = useState<"monitor" | "questions" | "credits">(
+    "monitor"
+  );
+  const [statusMsg, setStatusMsg] = useState<string | null>(null);
+  const [errMsg, setErrMsg] = useState<string | null>(null);
 
-  const startEdit = (st: RiddleStageAdmin) => {
-    setEditingStageId(st.id);
-    setTitle(st.title);
-    setActivityType(st.activity_type);
-    setDifficulty(st.difficulty || "medium");
-    setDescription(st.description);
-    setPrompt(st.prompt || "");
-    setOptionsText((st.options || []).join("\n"));
-    setCorrectAnswer(st.correct_answer || "");
-    setHintText(st.hint_text || "");
-    setExplanationText(st.explanation || "");
-    setPoints(String(st.points));
-    setStageOrder(String(st.stage_order));
+  // Question editor state
+  const [editingQ, setEditingQ] = useState<AdminCodingGameQuestion | null>(null);
+  const [qRound, setQRound] = useState<number>(1);
+  const [qLang, setQLang] = useState<"python" | "java">("python");
+  const [qDiff, setQDiff] = useState<"easy" | "tricky">("easy");
+  const [qTitle, setQTitle] = useState("");
+  const [qPrompt, setQPrompt] = useState("");
+  const [qCode, setQCode] = useState("");
+  const [optA, setOptA] = useState("");
+  const [optB, setOptB] = useState("");
+  const [optC, setOptC] = useState("");
+  const [optD, setOptD] = useState("");
+  const [qCorrect, setQCorrect] = useState("A");
+  const [qHint, setQHint] = useState("");
+  const [qPoints, setQPoints] = useState("20");
 
-    const cfg: EscapeGameConfig = st.game_config || {};
-    setGridRows(String(cfg.rows ?? 5));
-    setGridCols(String(cfg.cols ?? 5));
-    setStartCoord(cfg.start ?? [0, 0]);
-    setDoorCoord(cfg.door ?? [4, 4]);
-    setTreasureCoord(cfg.treasure_pos ?? [3, 2]);
-    setBlockedCells(cfg.blocked ?? []);
-    setLandmarksJson(JSON.stringify(cfg.landmarks ?? [], null, 2));
+  // Credit config edits
+  const [cfgEdits, setCfgEdits] = useState<
+    Record<
+      number,
+      {
+        starting_credits: string;
+        hint_cost: string;
+        wrong_penalty: string;
+        timeout_penalty: string;
+        question_time_limit_sec: string;
+        stop_on_zero_credits: boolean;
+        is_enabled: boolean;
+      }
+    >
+  >({});
+
+  const flash = (ok: string | null, err: string | null) => {
+    setStatusMsg(ok);
+    setErrMsg(err);
   };
 
-  const resetForm = () => {
-    setEditingStageId(null);
-    setTitle("");
-    setActivityType("route_finder");
-    setDifficulty("medium");
-    setDescription("");
-    setPrompt("");
-    setOptionsText("");
-    setCorrectAnswer("");
-    setHintText("");
-    setExplanationText("");
-    setPoints("35");
-    setStageOrder(String(stages.length + 1));
-    setGridRows("5");
-    setGridCols("5");
-    setStartCoord([0, 0]);
-    setDoorCoord([4, 4]);
-    setTreasureCoord([3, 2]);
-    setBlockedCells([]);
-    setLandmarksJson("[]");
-  };
-
-  const toggleBlockedCell = (r: number, c: number) => {
-    if (
-      (r === startCoord[0] && c === startCoord[1]) ||
-      (r === doorCoord[0] && c === doorCoord[1]) ||
-      (activityType === "treasure_hunter" &&
-        r === treasureCoord[0] &&
-        c === treasureCoord[1])
-    ) {
+  const runTeamAction = async (
+    action: "unlock_round" | "reset_team_round" | "reset_team_all",
+    teamId: string,
+    roundNumber = 1
+  ) => {
+    flash(null, null);
+    const res = await fetch("/api/admin/coding-games", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action, teamId, roundNumber }),
+    });
+    const j = await res.json();
+    if (!res.ok) {
+      flash(null, j.error || "Team action failed.");
       return;
     }
-    setBlockedCells((prev) =>
-      prev.some(([br, bc]) => br === r && bc === c)
-        ? prev.filter(([br, bc]) => !(br === r && bc === c))
-        : [...prev, [r, c]]
-    );
+    flash("Team game progress updated.", null);
+    onUpdated();
   };
 
-  const handleSaveStage = async (e: React.FormEvent) => {
-    e.preventDefault();
-    let parsedLandmarks = [];
-    try {
-      const parsed = JSON.parse(landmarksJson || "[]");
-      if (Array.isArray(parsed)) parsedLandmarks = parsed;
-    } catch {
-      parsedLandmarks = [];
-    }
-
-    const isGridMode =
-      activityType === "route_finder" || activityType === "treasure_hunter";
-
-    const gameConfig: EscapeGameConfig = isGridMode
-      ? {
-          rows: Math.max(3, Math.min(8, Number(gridRows || 5))),
-          cols: Math.max(3, Math.min(8, Number(gridCols || 5))),
-          start: startCoord,
-          door: doorCoord,
-          blocked: blockedCells,
-          ...(activityType === "treasure_hunter"
-            ? { treasure_pos: treasureCoord }
-            : {}),
-          landmarks: parsedLandmarks,
-        }
-      : {};
-
-    const payload = {
-      title,
-      activity_type: activityType,
-      difficulty,
-      description,
-      prompt,
-      options: optionsText
-        .split("\n")
-        .map((s) => s.trim())
-        .filter(Boolean),
-      correct_answer: correctAnswer,
-      hint_text: hintText,
-      explanation: explanationText || null,
-      points: Number(points || 25),
-      stage_order: Number(stageOrder || stages.length + 1),
-      game_config: gameConfig,
+  const getCfgForm = (c: AdminCodingGameConfig) =>
+    cfgEdits[c.round_number] ?? {
+      starting_credits: String(c.starting_credits),
+      hint_cost: String(c.hint_cost),
+      wrong_penalty: String(c.wrong_penalty),
+      timeout_penalty: String(c.timeout_penalty),
+      question_time_limit_sec: c.question_time_limit_sec
+        ? String(c.question_time_limit_sec)
+        : "",
+      stop_on_zero_credits: c.stop_on_zero_credits,
+      is_enabled: c.is_enabled,
     };
 
-    const url = editingStageId
-      ? `/api/admin/escape/stages/${editingStageId}`
-      : "/api/admin/escape/stages";
-    const method = editingStageId ? "PATCH" : "POST";
-
-    const res = await fetch(url, {
-      method,
+  const saveRoundConfig = async (c: AdminCodingGameConfig) => {
+    flash(null, null);
+    const f = getCfgForm(c);
+    const payload: Record<string, unknown> = {
+      type: "round_config",
+      round_number: c.round_number,
+      is_enabled: f.is_enabled,
+      question_time_limit_sec: f.question_time_limit_sec
+        ? Number(f.question_time_limit_sec)
+        : null,
+    };
+    if (isSuperAdmin) {
+      payload.starting_credits = Number(f.starting_credits || 10);
+      payload.hint_cost = Number(f.hint_cost || 3);
+      payload.wrong_penalty = Number(f.wrong_penalty || 1);
+      payload.timeout_penalty = Number(f.timeout_penalty || 1);
+      payload.stop_on_zero_credits = f.stop_on_zero_credits;
+    }
+    const res = await fetch("/api/admin/coding-games", {
+      method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
     });
+    const j = await res.json();
+    if (!res.ok) {
+      flash(null, j.error || "Could not save round rules.");
+      return;
+    }
+    flash(`Saved ${c.title} settings!`, null);
+    onUpdated();
+  };
 
-    if (res.ok) {
-      resetForm();
+  const loadQuestionIntoForm = (q: AdminCodingGameQuestion) => {
+    setEditingQ(q);
+    setQRound(q.round_number);
+    setQLang(q.language);
+    setQDiff(q.difficulty);
+    setQTitle(q.title);
+    setQPrompt(q.prompt);
+    setQCode(q.code_snippet);
+    setOptA(q.options.find((o) => o.key === "A")?.text || "");
+    setOptB(q.options.find((o) => o.key === "B")?.text || "");
+    setOptC(q.options.find((o) => o.key === "C")?.text || "");
+    setOptD(q.options.find((o) => o.key === "D")?.text || "");
+    setQCorrect(q.correct_option);
+    setQHint(q.hint_text);
+    setQPoints(String(q.points));
+  };
+
+  const resetQuestionForm = () => {
+    setEditingQ(null);
+    setQTitle("");
+    setQPrompt("");
+    setQCode("");
+    setOptA("");
+    setOptB("");
+    setOptC("");
+    setOptD("");
+    setQCorrect("A");
+    setQHint("");
+    setQPoints("20");
+  };
+
+  const saveQuestion = async (e: React.FormEvent) => {
+    e.preventDefault();
+    flash(null, null);
+    const options = [
+      { key: "A", text: optA.trim() },
+      { key: "B", text: optB.trim() },
+      { key: "C", text: optC.trim() },
+      { key: "D", text: optD.trim() },
+    ];
+    if (editingQ) {
+      const res = await fetch("/api/admin/coding-games", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          type: "question",
+          id: editingQ.id,
+          title: qTitle,
+          prompt: qPrompt,
+          code_snippet: qCode,
+          options,
+          correct_option: qCorrect,
+          hint_text: qHint,
+          points: Number(qPoints),
+          difficulty: qDiff,
+        }),
+      });
+      const j = await res.json();
+      if (!res.ok) {
+        flash(null, j.error || "Failed to update question.");
+        return;
+      }
+      flash("Updated coding question.", null);
+      resetQuestionForm();
+      onUpdated();
+    } else {
+      const res = await fetch("/api/admin/coding-games", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "create_question",
+          round_number: qRound,
+          language: qLang,
+          difficulty: qDiff,
+          title: qTitle,
+          prompt: qPrompt,
+          code_snippet: qCode,
+          options,
+          correct_option: qCorrect,
+          hint_text: qHint,
+          points: Number(qPoints),
+        }),
+      });
+      const j = await res.json();
+      if (!res.ok) {
+        flash(null, j.error || "Failed to create question.");
+        return;
+      }
+      flash("Added new coding question!", null);
+      resetQuestionForm();
       onUpdated();
     }
   };
 
-  const toggleStageLock = async (st: RiddleStageAdmin) => {
-    await fetch(`/api/admin/escape/stages/${st.id}`, {
+  const toggleQuestionEnabled = async (q: AdminCodingGameQuestion) => {
+    const res = await fetch("/api/admin/coding-games", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ is_locked_by_admin: !st.is_locked_by_admin }),
+      body: JSON.stringify({
+        type: "question",
+        id: q.id,
+        is_enabled: !q.is_enabled,
+      }),
     });
-    onUpdated();
-  };
-
-  const toggleStageEnabled = async (st: RiddleStageAdmin) => {
-    await fetch(`/api/admin/escape/stages/${st.id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ is_enabled: !st.is_enabled }),
-    });
-    onUpdated();
-  };
-
-  const deleteStage = async (id: string) => {
-    await fetch(`/api/admin/escape/stages/${id}`, { method: "DELETE" });
-    onUpdated();
-  };
-
-  const runTeamAction = async (
-    action: "approve_stage" | "unlock_stage" | "reset_team",
-    teamId: string,
-    stageId?: string
-  ) => {
-    await fetch("/api/admin/escape/team-action", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action, teamId, stageId }),
-    });
-    onUpdated();
-  };
-
-  const runRound4Action = async (
-    action: "reset_team" | "unlock_game" | "complete_challenge",
-    teamId: string,
-    gameNumber?: number,
-    challengeNumber?: number
-  ) => {
-    await fetch("/api/admin/round4/team-action", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action, teamId, gameNumber, challengeNumber }),
-    });
-    onUpdated();
+    if (res.ok) onUpdated();
   };
 
   const formatDuration = (startIso: string | null, endIso: string | null) => {
@@ -286,160 +354,241 @@ export function AdminEscapeManager({
     }`;
   };
 
-  const awaitingApprovals = teamProgress.filter(
-    (p) => p.status === "awaiting_approval"
-  );
-  const previewRows = Math.max(3, Math.min(8, Number(gridRows || 5)));
-  const previewCols = Math.max(3, Math.min(8, Number(gridCols || 5)));
-
   return (
     <div className="space-y-6">
-      {/* Round 4 Four-Game Live Monitor */}
-      <div className="glass-card rounded-3xl border border-cyan-500/35 p-6 space-y-5">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
-          <div>
-            <h3 className="text-lg sm:text-xl font-extrabold text-white">
-              Round 4 Live Four-Game Monitor (20 Challenges)
-            </h3>
-            <p className="text-xs text-slate-400">
-              Monitor each team across Bridge Builder 🧱, Robot Rescue 🤖, Bomb Defuse 💣, and Final Boss 🏆 — including challenge-wise scores, total points, and completion times.
-            </p>
-          </div>
-          <span className="rounded-full bg-cyan-500/15 border border-cyan-400/40 px-3 py-1 text-xs font-bold text-cyan-200">
-            {teams.length} Registered Teams
-          </span>
+      {/* Navigation Pills */}
+      <div className="glass-card rounded-3xl border border-cyan-500/35 p-5 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h3 className="text-lg sm:text-xl font-extrabold text-white">
+            AI Coding Game Rounds Monitor & Control
+          </h3>
+          <p className="text-xs text-slate-400">
+            Bridge Builder (Python) • Snakes & Ladders (Java) • Bomb Defuse (Python + Java)
+          </p>
         </div>
 
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => setSection("monitor")}
+            className={`rounded-xl px-3.5 py-2 text-xs font-bold transition ${
+              section === "monitor"
+                ? "bg-gradient-to-r from-cyan-500 to-blue-600 text-white"
+                : "border border-slate-700 bg-slate-900 text-slate-300"
+            }`}
+          >
+            Team Performance Monitor
+          </button>
+          <button
+            type="button"
+            onClick={() => setSection("questions")}
+            className={`rounded-xl px-3.5 py-2 text-xs font-bold transition ${
+              section === "questions"
+                ? "bg-gradient-to-r from-purple-600 to-indigo-600 text-white"
+                : "border border-slate-700 bg-slate-900 text-slate-300"
+            }`}
+          >
+            Questions ({questions.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setSection("credits")}
+            className={`inline-flex items-center gap-1 rounded-xl px-3.5 py-2 text-xs font-bold transition ${
+              section === "credits"
+                ? "bg-gradient-to-r from-amber-500 to-orange-600 text-slate-950"
+                : "border border-slate-700 bg-slate-900 text-slate-300"
+            }`}
+          >
+            <Coins className="h-3.5 w-3.5" /> Credits & Rules
+          </button>
+        </div>
+      </div>
+
+      {statusMsg && (
+        <div className="flex items-center gap-2 rounded-2xl border border-emerald-500/40 bg-emerald-950/50 p-3 text-xs text-emerald-200">
+          <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+          <span>{statusMsg}</span>
+        </div>
+      )}
+      {errMsg && (
+        <div className="flex items-center gap-2 rounded-2xl border border-rose-500/40 bg-rose-950/50 p-3 text-xs text-rose-200">
+          <ShieldAlert className="h-4 w-4 text-rose-400" />
+          <span>{errMsg}</span>
+        </div>
+      )}
+
+      {/* SECTION 1: LIVE TEAM PERFORMANCE MONITOR */}
+      {section === "monitor" && (
         <div className="space-y-4">
           {teams.map((t) => {
-            const rows = round4Progress.filter((r) => r.team_id === t.id);
-            const totalR4Score = rows.reduce(
-              (sum, r) => sum + Number(r.score_awarded || 0),
+            const tStates = teamStates.filter((s) => s.team_id === t.id);
+            const tQP = questionProgress.filter((qp) => qp.team_id === t.id);
+            const totalPts = tStates.reduce(
+              (sum, s) => sum + Number(s.score_points || 0),
               0
             );
-            const completedTotal = rows.filter(
-              (r) => r.status === "completed"
-            ).length;
-            const timeLabel = formatDuration(
-              t.escape_started_at,
-              t.escape_completed_at
+            const totalHints = tStates.reduce(
+              (sum, s) => sum + Number(s.hint_used_count || 0),
+              0
+            );
+            const totalWrong = tStates.reduce(
+              (sum, s) => sum + Number(s.wrong_attempts || 0),
+              0
+            );
+            const totalTimeouts = tStates.reduce(
+              (sum, s) => sum + Number(s.timeouts_count || 0),
+              0
             );
 
             return (
               <div
                 key={t.id}
-                className="rounded-2xl border border-slate-800 bg-slate-950/75 p-4 space-y-3"
+                className="glass-card rounded-3xl border border-slate-800 p-5 space-y-4"
               >
-                <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="font-mono-tech text-xs font-bold text-cyan-300">
                       {t.team_code}
                     </span>
-                    <span className="text-sm font-bold text-white">
+                    <span className="text-sm font-extrabold text-white">
                       {t.team_name}
                     </span>
                     <span className="rounded-full bg-emerald-500/15 border border-emerald-500/40 px-2.5 py-0.5 text-[11px] font-bold text-emerald-300">
-                      {completedTotal} / 20 Challenges • {totalR4Score} / 200 pts
+                      Total: {totalPts} pts
                     </span>
-                    <span className="rounded-full bg-slate-800 px-2.5 py-0.5 text-[11px] font-mono-tech text-amber-200">
-                      Time: {timeLabel}
+                    <span className="rounded-full bg-amber-500/15 border border-amber-500/40 px-2.5 py-0.5 text-[11px] font-bold text-amber-200">
+                      Hints: {totalHints} • Wrong: {totalWrong} • Timeouts: {totalTimeouts}
+                    </span>
+                    <span className="rounded-full bg-slate-800 px-2.5 py-0.5 text-[11px] font-mono-tech text-slate-300">
+                      Duration: {formatDuration(t.escape_started_at, t.escape_completed_at)}
                     </span>
                   </div>
 
                   <button
                     type="button"
-                    onClick={() => runRound4Action("reset_team", t.id)}
-                    className="inline-flex items-center gap-1 rounded-lg border border-rose-500/40 bg-rose-950/30 px-2.5 py-1 text-[11px] font-semibold text-rose-300 hover:bg-rose-950/60"
+                    onClick={() => runTeamAction("reset_team_all", t.id, 1)}
+                    className="inline-flex items-center gap-1 rounded-xl border border-rose-500/40 bg-rose-950/40 px-3 py-1.5 text-[11px] font-bold text-rose-200 hover:bg-rose-950/70"
                   >
-                    <RotateCcw className="h-3 w-3" /> Reset 4-Game Progress
+                    <RotateCcw className="h-3 w-3" /> Reset All 3 Rounds
                   </button>
                 </div>
 
-                {/* 4 Games Breakdown + Challenge-Wise Score Cells */}
-                <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
-                  {round4Games.map((g) => {
-                    const gRows = rows.filter(
-                      (r) => r.game_number === g.game_number
+                {/* Per-Round Telemetry Cards */}
+                <div className="grid gap-3 md:grid-cols-3">
+                  {configs.map((cfg) => {
+                    const st = tStates.find(
+                      (s) => s.round_number === cfg.round_number
                     );
-                    const gCleared = gRows.filter(
-                      (r) => r.status === "completed"
-                    ).length;
-                    const gScore = gRows.reduce(
-                      (s, r) => s + Number(r.score_awarded || 0),
-                      0
+                    const qRows = questions.filter(
+                      (q) => q.round_number === cfg.round_number && q.is_enabled
                     );
-                    const gUnlocked =
-                      g.game_number === 1 ||
-                      gRows.length > 0 ||
-                      rows.filter(
-                        (r) =>
-                          r.game_number === g.game_number - 1 &&
-                          r.status === "completed"
-                      ).length >= 5;
+                    const qpForRound = tQP.filter(
+                      (qp) => qp.round_number === cfg.round_number
+                    );
+                    const solvedCount = qpForRound.filter((q) => q.is_solved).length;
+                    const remCredits = st?.remaining_credits ?? cfg.starting_credits;
+                    const statusLabel = st?.status ?? (cfg.round_number === 1 ? "unlocked" : "locked");
 
                     return (
                       <div
-                        key={g.game_key}
-                        className="rounded-xl border border-slate-800 bg-slate-900/70 p-3 space-y-2"
+                        key={cfg.round_number}
+                        className="rounded-2xl border border-slate-800 bg-slate-950/75 p-3.5 space-y-2.5"
                       >
                         <div className="flex items-center justify-between text-xs">
-                          <span className="font-bold text-white">
-                            {g.emoji} {g.title}
+                          <span className="font-bold text-white truncate">
+                            {cfg.title}
                           </span>
-                          <span className="font-mono-tech text-cyan-300 font-bold">
-                            {gCleared}/5 ({gScore} pts)
+                          <span
+                            className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${
+                              statusLabel === "completed"
+                                ? "bg-emerald-500/20 text-emerald-300"
+                                : statusLabel === "out_of_credits"
+                                ? "bg-rose-500/20 text-rose-300"
+                                : statusLabel === "in_progress"
+                                ? "bg-cyan-500/20 text-cyan-200"
+                                : "bg-slate-800 text-slate-400"
+                            }`}
+                          >
+                            {statusLabel.replace(/_/g, " ")}
                           </span>
                         </div>
 
+                        <div className="grid grid-cols-3 gap-1.5 text-center rounded-xl bg-slate-900/80 p-2 text-[11px]">
+                          <div>
+                            <span className="text-slate-400 block text-[10px]">Score</span>
+                            <span className="font-mono-tech font-bold text-emerald-300">
+                              {st?.score_points ?? 0}
+                            </span>
+                          </div>
+                          <div>
+                            <span className="text-slate-400 block text-[10px]">Credits</span>
+                            <span className="font-mono-tech font-bold text-amber-300">
+                              {remCredits}
+                            </span>
+                          </div>
+                          <div>
+                            <span className="text-slate-400 block text-[10px]">Solved</span>
+                            <span className="font-mono-tech font-bold text-cyan-300">
+                              {solvedCount}/{qRows.length}
+                            </span>
+                          </div>
+                        </div>
+
+                        {/* Question-Wise Performance Chips */}
                         <div className="grid grid-cols-5 gap-1">
-                          {[1, 2, 3, 4, 5].map((ch) => {
-                            const cell = gRows.find(
-                              (r) => r.challenge_number === ch
-                            );
-                            const done = cell?.status === "completed";
+                          {qRows.map((q) => {
+                            const qp = qpForRound.find((x) => x.question_id === q.id);
                             return (
-                              <button
-                                key={ch}
-                                type="button"
-                                title={
-                                  done
-                                    ? `Challenge ${ch}: +${cell?.score_awarded} pts`
-                                    : `Click to mark Challenge ${ch} complete`
-                                }
-                                onClick={() =>
-                                  !done &&
-                                  runRound4Action(
-                                    "complete_challenge",
-                                    t.id,
-                                    g.game_number,
-                                    ch
-                                  )
-                                }
-                                className={`rounded-md py-1 text-[10px] font-mono-tech font-bold border ${
-                                  done
+                              <div
+                                key={q.id}
+                                title={`Q${q.question_order}: ${
+                                  qp?.is_solved ? "Solved" : "Pending"
+                                } | Attempts: ${qp?.attempts ?? 0} | Hint: ${
+                                  qp?.hint_used ? "Yes" : "No"
+                                }`}
+                                className={`rounded-md py-1 text-center font-mono-tech text-[10px] font-bold border ${
+                                  qp?.is_solved
                                     ? "border-emerald-500/50 bg-emerald-500/20 text-emerald-200"
-                                    : cell?.status === "unlocked"
-                                    ? "border-cyan-500/40 bg-cyan-950/40 text-cyan-200 hover:bg-cyan-900/60"
-                                    : "border-slate-800 bg-slate-950 text-slate-500 hover:border-purple-400/40"
+                                    : (qp?.attempts ?? 0) > 0
+                                    ? "border-amber-500/40 bg-amber-500/15 text-amber-200"
+                                    : "border-slate-800 bg-slate-900 text-slate-500"
                                 }`}
                               >
-                                {done ? `+${cell?.score_awarded}` : `C${ch}`}
-                              </button>
+                                Q{q.question_order}
+                                {qp?.hint_used ? "💡" : ""}
+                              </div>
                             );
                           })}
                         </div>
 
-                        {!gUnlocked && (
-                          <button
-                            type="button"
-                            onClick={() =>
-                              runRound4Action("unlock_game", t.id, g.game_number)
-                            }
-                            className="w-full rounded-lg border border-purple-500/40 bg-purple-600/20 py-1 text-[10px] font-bold text-purple-200 hover:bg-purple-600/35"
-                          >
-                            Unlock {g.title}
-                          </button>
-                        )}
+                        <div className="flex items-center justify-between gap-2 text-[10px] text-slate-400">
+                          <span className="inline-flex items-center gap-1">
+                            <Clock className="h-3 w-3" />
+                            {formatDuration(st?.started_at ?? null, st?.completed_at ?? null)}
+                          </span>
+                          <div className="flex items-center gap-1">
+                            {statusLabel === "locked" && (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  runTeamAction("unlock_round", t.id, cfg.round_number)
+                                }
+                                className="inline-flex items-center gap-1 rounded bg-purple-600/30 border border-purple-400/40 px-2 py-0.5 text-[10px] font-bold text-purple-200"
+                              >
+                                <Unlock className="h-3 w-3" /> Unlock
+                              </button>
+                            )}
+                            <button
+                              type="button"
+                              onClick={() =>
+                                runTeamAction("reset_team_round", t.id, cfg.round_number)
+                              }
+                              className="rounded border border-slate-700 bg-slate-900 px-2 py-0.5 text-[10px] text-slate-300 hover:border-rose-400"
+                            >
+                              Reset R{cfg.round_number}
+                            </button>
+                          </div>
+                        </div>
                       </div>
                     );
                   })}
@@ -447,562 +596,387 @@ export function AdminEscapeManager({
               </div>
             );
           })}
-        </div>
-      </div>
 
-      {awaitingApprovals.length > 0 && (
-        <div className="glass-card rounded-3xl border-2 border-amber-500/60 bg-amber-950/20 p-5 space-y-3">
-          <div className="flex items-center gap-2 text-amber-300 font-bold text-sm uppercase tracking-wider">
-            <ShieldAlert className="h-5 w-5 animate-pulse" />
-            Pending Physical / Comedy Verifications ({awaitingApprovals.length})
-          </div>
-          <div className="grid gap-3 md:grid-cols-2">
-            {awaitingApprovals.map((p) => (
-              <div
-                key={p.id}
-                className="flex items-center justify-between gap-3 rounded-2xl border border-amber-500/30 bg-slate-950/80 p-4"
-              >
-                <div>
-                  <p className="text-xs font-mono-tech text-cyan-300">
-                    {p.team_code}
-                  </p>
-                  <p className="font-bold text-white">{p.team_name}</p>
-                  <p className="text-xs text-amber-200">
-                    Level {p.stage_order}: {p.stage_title}
-                  </p>
-                </div>
+          {recentAttempts.length > 0 && (
+            <div className="glass-card rounded-3xl border border-slate-800 p-5 space-y-3">
+              <h4 className="text-sm font-bold text-white">
+                Recent Answer & Penalty Log
+              </h4>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead className="border-b border-slate-800 text-[11px] uppercase text-slate-400">
+                    <tr>
+                      <th className="py-2 pr-3">Team</th>
+                      <th className="py-2 pr-3">Round / Q</th>
+                      <th className="py-2 pr-3">Answer</th>
+                      <th className="py-2 pr-3">Result</th>
+                      <th className="py-2 pr-3">Credits</th>
+                      <th className="py-2 pr-3">Score</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-800/70 text-slate-200">
+                    {recentAttempts.slice(0, 20).map((a) => (
+                      <tr key={a.id}>
+                        <td className="py-2 pr-3 font-semibold">
+                          {a.team_name} ({a.team_code})
+                        </td>
+                        <td className="py-2 pr-3">
+                          R{a.round_number} • Q{a.question_order}
+                        </td>
+                        <td className="py-2 pr-3 font-mono-tech">
+                          {a.is_timeout ? "TIMEOUT" : a.selected_option || "—"}
+                        </td>
+                        <td className="py-2 pr-3">
+                          <span
+                            className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                              a.is_correct
+                                ? "bg-emerald-500/20 text-emerald-300"
+                                : "bg-rose-500/20 text-rose-300"
+                            }`}
+                          >
+                            {a.is_correct ? "Correct" : a.is_timeout ? "Timeout" : "Wrong"}
+                          </span>
+                        </td>
+                        <td className="py-2 pr-3 font-mono-tech text-amber-300">
+                          -{a.credits_deducted} (left: {a.remaining_credits_after})
+                        </td>
+                        <td className="py-2 pr-3 font-mono-tech text-emerald-300">
+                          +{a.points_awarded}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* SECTION 2: QUESTION MANAGER */}
+      {section === "questions" && (
+        <div className="grid gap-6 lg:grid-cols-12 items-start">
+          <form
+            onSubmit={saveQuestion}
+            className="lg:col-span-5 glass-card rounded-3xl border border-purple-500/30 p-5 space-y-3"
+          >
+            <div className="flex items-center justify-between">
+              <h4 className="text-sm font-extrabold text-white flex items-center gap-1.5">
+                <Code2 className="h-4 w-4 text-cyan-400" />
+                {editingQ ? `Edit R${editingQ.round_number} Q${editingQ.question_order}` : "Add New Coding Question"}
+              </h4>
+              {editingQ && (
                 <button
                   type="button"
-                  onClick={() =>
-                    runTeamAction("approve_stage", p.team_id, p.stage_id)
-                  }
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-emerald-500 shadow-lg"
+                  onClick={resetQuestionForm}
+                  className="text-xs text-slate-400 hover:text-white"
                 >
-                  <CheckCircle2 className="h-4 w-4" />
-                  Approve & Unlock Next
+                  Cancel
                 </button>
+              )}
+            </div>
+
+            {!editingQ && (
+              <div className="grid grid-cols-2 gap-2">
+                <select
+                  value={qRound}
+                  onChange={(e) => {
+                    const rn = Number(e.target.value);
+                    setQRound(rn);
+                    if (rn === 1) setQLang("python");
+                    if (rn === 2) setQLang("java");
+                  }}
+                  className="rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white"
+                >
+                  <option value={1}>Round 1: Bridge Builder</option>
+                  <option value={2}>Round 2: Snakes & Ladders</option>
+                  <option value={3}>Round 3: Bomb Defuse</option>
+                </select>
+                <select
+                  value={qLang}
+                  onChange={(e) => setQLang(e.target.value as "python" | "java")}
+                  className="rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white"
+                >
+                  <option value="python">Python</option>
+                  <option value="java">Java</option>
+                </select>
+              </div>
+            )}
+
+            <input
+              type="text"
+              required
+              value={qTitle}
+              onChange={(e) => setQTitle(e.target.value)}
+              placeholder="Question Title"
+              className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white"
+            />
+            <input
+              type="text"
+              required
+              value={qPrompt}
+              onChange={(e) => setQPrompt(e.target.value)}
+              placeholder="Prompt (e.g. What will be the output?)"
+              className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white"
+            />
+            <textarea
+              rows={4}
+              required
+              value={qCode}
+              onChange={(e) => setQCode(e.target.value)}
+              placeholder="Code Snippet"
+              className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 font-mono-tech text-xs text-cyan-200"
+            />
+
+            <div className="grid grid-cols-2 gap-2">
+              <input required value={optA} onChange={(e) => setOptA(e.target.value)} placeholder="Option A" className="rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white" />
+              <input required value={optB} onChange={(e) => setOptB(e.target.value)} placeholder="Option B" className="rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white" />
+              <input required value={optC} onChange={(e) => setOptC(e.target.value)} placeholder="Option C" className="rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white" />
+              <input required value={optD} onChange={(e) => setOptD(e.target.value)} placeholder="Option D" className="rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white" />
+            </div>
+
+            <div className="grid grid-cols-3 gap-2">
+              <select
+                value={qCorrect}
+                onChange={(e) => setQCorrect(e.target.value)}
+                className="rounded-xl border border-slate-700 bg-slate-950 px-2.5 py-2 text-xs text-white"
+              >
+                <option value="A">Ans: A</option>
+                <option value="B">Ans: B</option>
+                <option value="C">Ans: C</option>
+                <option value="D">Ans: D</option>
+              </select>
+              <select
+                value={qDiff}
+                onChange={(e) => setQDiff(e.target.value as "easy" | "tricky")}
+                className="rounded-xl border border-slate-700 bg-slate-950 px-2.5 py-2 text-xs text-white"
+              >
+                <option value="easy">Easy</option>
+                <option value="tricky">Slightly Tricky</option>
+              </select>
+              <input
+                type="number"
+                required
+                min={1}
+                value={qPoints}
+                onChange={(e) => setQPoints(e.target.value)}
+                placeholder="Points"
+                className="rounded-xl border border-slate-700 bg-slate-950 px-2.5 py-2 text-xs text-white"
+              />
+            </div>
+
+            <input
+              type="text"
+              required
+              value={qHint}
+              onChange={(e) => setQHint(e.target.value)}
+              placeholder="Hint Clue (unlocked for 3 credits)"
+              className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white"
+            />
+
+            <button
+              type="submit"
+              className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-purple-600 to-cyan-500 px-4 py-2.5 text-xs font-bold text-white"
+            >
+              {editingQ ? <Save className="h-3.5 w-3.5" /> : <Plus className="h-3.5 w-3.5" />}
+              {editingQ ? "Save Question Changes" : "Add Coding Question"}
+            </button>
+          </form>
+
+          <div className="lg:col-span-7 space-y-3">
+            {questions.map((q) => (
+              <div
+                key={q.id}
+                className="glass-card rounded-2xl border border-slate-800 p-4 flex items-start justify-between gap-3"
+              >
+                <div className="min-w-0 space-y-1">
+                  <div className="flex flex-wrap items-center gap-2 text-[10px] font-bold uppercase">
+                    <span className="rounded-full bg-cyan-500/20 px-2 py-0.5 text-cyan-200">
+                      Round {q.round_number} • Q{q.question_order}
+                    </span>
+                    <span className="rounded-full bg-purple-500/20 px-2 py-0.5 text-purple-200">
+                      {q.language}
+                    </span>
+                    <span className="text-emerald-300">
+                      Correct: {q.correct_option} ({q.points} pts)
+                    </span>
+                  </div>
+                  <p className="text-xs font-bold text-white">{q.title}</p>
+                  <pre className="rounded-lg bg-slate-950 p-2 font-mono-tech text-[11px] text-cyan-200 overflow-x-auto">
+                    {q.code_snippet}
+                  </pre>
+                </div>
+
+                <div className="flex flex-col gap-1.5 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => loadQuestionIntoForm(q)}
+                    className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1 text-[11px] font-bold text-slate-200 hover:border-cyan-400"
+                  >
+                    <Edit3 className="h-3 w-3" /> Edit
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => toggleQuestionEnabled(q)}
+                    className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-bold ${
+                      q.is_enabled
+                        ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-200"
+                        : "border-slate-700 bg-slate-900 text-slate-400"
+                    }`}
+                  >
+                    {q.is_enabled ? <Eye className="h-3 w-3" /> : <EyeOff className="h-3 w-3" />}
+                    {q.is_enabled ? "Active" : "Hidden"}
+                  </button>
+                </div>
               </div>
             ))}
           </div>
         </div>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-12">
-        {/* Level & Riddle Creator / Editor */}
-        <form
-          onSubmit={handleSaveStage}
-          className="lg:col-span-5 glass-card rounded-3xl p-6 space-y-3.5"
-        >
-          <div className="flex items-center justify-between">
-            <h3 className="text-lg font-bold text-white">
-              {editingStageId ? "Edit Game Level / Riddle" : "Add Round 4 Level"}
-            </h3>
-            {editingStageId && (
-              <button
-                type="button"
-                onClick={resetForm}
-                className="text-xs text-slate-400 underline"
-              >
-                Cancel Edit
-              </button>
-            )}
-          </div>
-
-          <div className="grid grid-cols-3 gap-2">
-            <div className="col-span-2">
-              <label className="block text-[11px] font-semibold text-slate-300 mb-1">
-                Level Title *
-              </label>
-              <input
-                type="text"
-                required
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-                placeholder="Level 6 – Neural Maze"
-                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white"
-              />
-            </div>
-            <div>
-              <label className="block text-[11px] font-semibold text-slate-300 mb-1">
-                Level #
-              </label>
-              <input
-                type="number"
-                min={1}
-                value={stageOrder}
-                onChange={(e) => setStageOrder(e.target.value)}
-                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs font-mono-tech text-white"
-              />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-3 gap-2">
-            <div>
-              <label className="block text-[11px] font-semibold text-slate-300 mb-1">
-                Game Mode
-              </label>
-              <select
-                value={activityType}
-                onChange={(e) =>
-                  setActivityType(e.target.value as EscapeActivityType)
-                }
-                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-2.5 py-2 text-xs text-white"
-              >
-                <option value="route_finder">Route Finder</option>
-                <option value="treasure_hunter">Treasure Hunter</option>
-                <option value="logical_riddle">Logical Riddle</option>
-                <option value="technical_quiz">Technical Quiz</option>
-                <option value="final_mystery">Final Challenge</option>
-                <option value="physical_activity">Physical Activity</option>
-                <option value="comedy_challenge">Comedy Challenge</option>
-              </select>
-            </div>
-            <div>
-              <label className="block text-[11px] font-semibold text-slate-300 mb-1">
-                Difficulty
-              </label>
-              <select
-                value={difficulty}
-                onChange={(e) =>
-                  setDifficulty(
-                    e.target.value as "easy" | "medium" | "hard" | "expert"
-                  )
-                }
-                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-2.5 py-2 text-xs text-white"
-              >
-                <option value="easy">Easy</option>
-                <option value="medium">Medium</option>
-                <option value="hard">Hard</option>
-                <option value="expert">Expert</option>
-              </select>
-            </div>
-            <div>
-              <label className="block text-[11px] font-semibold text-slate-300 mb-1">
-                Score Pts
-              </label>
-              <input
-                type="number"
-                value={points}
-                onChange={(e) => setPoints(e.target.value)}
-                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs font-mono-tech text-white"
-              />
-            </div>
-          </div>
-
-          {(activityType === "route_finder" ||
-            activityType === "treasure_hunter") && (
-            <div className="rounded-2xl border border-cyan-500/30 bg-slate-950/70 p-3 space-y-2.5">
-              <div className="flex items-center justify-between text-[11px] font-bold text-cyan-300 uppercase">
-                <span className="inline-flex items-center gap-1">
-                  {activityType === "route_finder" ? (
-                    <Compass className="h-3.5 w-3.5" />
-                  ) : (
-                    <Gem className="h-3.5 w-3.5" />
-                  )}
-                  Grid Layout ({previewRows}x{previewCols})
-                </span>
-                <span className="text-[10px] text-slate-400">
-                  Click cells to toggle Walls
-                </span>
-              </div>
-
-              <div className="grid grid-cols-4 gap-2 text-[10px]">
-                <div>
-                  <label className="text-slate-400 block">Rows</label>
-                  <input
-                    type="number"
-                    min={3}
-                    max={8}
-                    value={gridRows}
-                    onChange={(e) => setGridRows(e.target.value)}
-                    className="w-full rounded border border-slate-700 bg-slate-900 px-2 py-1 text-white"
-                  />
-                </div>
-                <div>
-                  <label className="text-slate-400 block">Cols</label>
-                  <input
-                    type="number"
-                    min={3}
-                    max={8}
-                    value={gridCols}
-                    onChange={(e) => setGridCols(e.target.value)}
-                    className="w-full rounded border border-slate-700 bg-slate-900 px-2 py-1 text-white"
-                  />
-                </div>
-                <div>
-                  <label className="text-slate-400 block">Start (r,c)</label>
-                  <input
-                    type="text"
-                    value={`${startCoord[0]},${startCoord[1]}`}
-                    onChange={(e) => {
-                      const [r, c] = e.target.value.split(",").map(Number);
-                      if (!Number.isNaN(r) && !Number.isNaN(c)) setStartCoord([r, c]);
-                    }}
-                    className="w-full rounded border border-slate-700 bg-slate-900 px-2 py-1 text-white"
-                  />
-                </div>
-                <div>
-                  <label className="text-slate-400 block">
-                    {activityType === "treasure_hunter"
-                      ? "Treasure (r,c)"
-                      : "Door (r,c)"}
-                  </label>
-                  <input
-                    type="text"
-                    value={
-                      activityType === "treasure_hunter"
-                        ? `${treasureCoord[0]},${treasureCoord[1]}`
-                        : `${doorCoord[0]},${doorCoord[1]}`
-                    }
-                    onChange={(e) => {
-                      const [r, c] = e.target.value.split(",").map(Number);
-                      if (!Number.isNaN(r) && !Number.isNaN(c)) {
-                        if (activityType === "treasure_hunter") {
-                          setTreasureCoord([r, c]);
-                        } else {
-                          setDoorCoord([r, c]);
-                        }
-                      }
-                    }}
-                    className="w-full rounded border border-slate-700 bg-slate-900 px-2 py-1 text-white"
-                  />
-                </div>
-              </div>
-
-              <div
-                className="grid gap-1"
-                style={{
-                  gridTemplateColumns: `repeat(${previewCols}, minmax(0, 1fr))`,
-                }}
-              >
-                {Array.from({ length: previewRows }).map((_, r) =>
-                  Array.from({ length: previewCols }).map((__, c) => {
-                    const isStart = r === startCoord[0] && c === startCoord[1];
-                    const isDoor =
-                      activityType === "route_finder" &&
-                      r === doorCoord[0] &&
-                      c === doorCoord[1];
-                    const isTreas =
-                      activityType === "treasure_hunter" &&
-                      r === treasureCoord[0] &&
-                      c === treasureCoord[1];
-                    const isWall = blockedCells.some(
-                      ([br, bc]) => br === r && bc === c
-                    );
-                    return (
-                      <button
-                        key={`${r}-${c}`}
-                        type="button"
-                        onClick={() => toggleBlockedCell(r, c)}
-                        className={`rounded py-1 text-[9px] font-mono-tech font-bold border ${
-                          isStart
-                            ? "border-cyan-400 bg-cyan-500/30 text-white"
-                            : isDoor
-                            ? "border-purple-400 bg-purple-500/30 text-white"
-                            : isTreas
-                            ? "border-amber-400 bg-amber-500/30 text-amber-200"
-                            : isWall
-                            ? "border-rose-500 bg-rose-600/40 text-rose-200"
-                            : "border-slate-800 bg-slate-900 text-slate-400"
-                        }`}
-                      >
-                        {isStart
-                          ? "S"
-                          : isDoor
-                          ? "D"
-                          : isTreas
-                          ? "T"
-                          : isWall
-                          ? "X"
-                          : `${r},${c}`}
-                      </button>
-                    );
-                  })
-                )}
-              </div>
+      {/* SECTION 3: CREDITS, PENALTIES & TIMER CONFIG (SUPER ADMIN PROTECTED) */}
+      {section === "credits" && (
+        <div className="space-y-4">
+          {!isSuperAdmin && (
+            <div className="flex items-center gap-2 rounded-2xl border border-amber-400/40 bg-amber-950/35 p-4 text-xs text-amber-200">
+              <Crown className="h-4 w-4 shrink-0 text-amber-300" />
+              <span>
+                Credit budgets and penalty rules are owner-protected and editable only by the <strong>Super Admin</strong>. You can toggle round availability or timers below.
+              </span>
             </div>
           )}
 
-          <div>
-            <label className="block text-[11px] font-semibold text-slate-300 mb-1">
-              Level Description
-            </label>
-            <input
-              type="text"
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              placeholder="Short level briefing"
-              className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white"
-            />
-          </div>
-
-          <div>
-            <label className="block text-[11px] font-semibold text-slate-300 mb-1">
-              Riddle / Question / Prompt *
-            </label>
-            <textarea
-              rows={3}
-              required
-              value={prompt}
-              onChange={(e) => setPrompt(e.target.value)}
-              className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white"
-            />
-          </div>
-
-          {activityType === "technical_quiz" && (
-            <div>
-              <label className="block text-[11px] font-semibold text-slate-300 mb-1">
-                MCQ Options (one per line)
-              </label>
-              <textarea
-                rows={3}
-                value={optionsText}
-                onChange={(e) => setOptionsText(e.target.value)}
-                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white"
-              />
-            </div>
-          )}
-
-          {activityType !== "physical_activity" &&
-            activityType !== "comedy_challenge" && (
-              <div>
-                <label className="block text-[11px] font-semibold text-slate-300 mb-1">
-                  Correct Answer (Backend-only; use | for variants)
-                </label>
-                <input
-                  type="text"
-                  required={
-                    activityType !== "route_finder" &&
-                    activityType !== "treasure_hunter"
-                  }
-                  value={correctAnswer}
-                  onChange={(e) => setCorrectAnswer(e.target.value)}
-                  placeholder="Exact answer or door code"
-                  className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white"
-                />
-              </div>
-            )}
-
-          <div className="grid grid-cols-2 gap-2">
-            <div>
-              <label className="block text-[11px] font-semibold text-slate-300 mb-1">
-                Hint Text
-              </label>
-              <input
-                type="text"
-                value={hintText}
-                onChange={(e) => setHintText(e.target.value)}
-                placeholder="Optional hint"
-                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white"
-              />
-            </div>
-            <div>
-              <label className="block text-[11px] font-semibold text-slate-300 mb-1">
-                Revealed Clue on Solve
-              </label>
-              <input
-                type="text"
-                value={explanationText}
-                onChange={(e) => setExplanationText(e.target.value)}
-                placeholder="e.g. CLUE 4 REVEALED: ..."
-                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white"
-              />
-            </div>
-          </div>
-
-          <button
-            type="submit"
-            className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-purple-600 to-cyan-500 px-4 py-2.5 text-xs font-bold text-white"
-          >
-            {editingStageId ? <Save className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
-            {editingStageId ? "Update Level" : "Create Level"}
-          </button>
-        </form>
-
-        {/* Configured Levels List & Live Team Matrix */}
-        <div className="lg:col-span-7 space-y-4">
-          <div className="glass-card rounded-3xl p-6 space-y-3">
-            <h3 className="text-lg font-bold text-white">
-              Round 4 Game Levels ({stages.length})
-            </h3>
-            <div className="space-y-3">
-              {stages.map((st) => (
+          <div className="grid gap-4 lg:grid-cols-3">
+            {configs.map((c) => {
+              const form = getCfgForm(c);
+              const updateField = (patch: Partial<typeof form>) =>
+                setCfgEdits((prev) => ({
+                  ...prev,
+                  [c.round_number]: { ...form, ...patch },
+                }));
+              return (
                 <div
-                  key={st.id}
-                  className="rounded-2xl border border-slate-800 bg-slate-950/60 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                  key={c.round_number}
+                  className="glass-card rounded-3xl border border-slate-800 p-5 space-y-3"
                 >
-                  <div className="space-y-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="rounded-lg bg-purple-600/25 px-2 py-0.5 font-mono-tech text-xs font-bold text-purple-300">
-                        Level {st.stage_order}
-                      </span>
-                      <span className="text-xs uppercase tracking-wider text-cyan-300">
-                        {st.activity_type.replace("_", " ")}
-                      </span>
-                      {st.difficulty && (
-                        <span className="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] uppercase text-slate-300">
-                          {st.difficulty}
-                        </span>
-                      )}
-                      <span className="text-xs text-emerald-300">
-                        • {st.points} pts
-                      </span>
+                  <div className="flex items-center justify-between">
+                    <h4 className="text-sm font-extrabold text-white">{c.title}</h4>
+                    <label className="inline-flex items-center gap-1.5 text-xs text-slate-300">
+                      <input
+                        type="checkbox"
+                        checked={form.is_enabled}
+                        onChange={(e) =>
+                          updateField({ is_enabled: e.target.checked })
+                        }
+                      />
+                      Enabled
+                    </label>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-2 text-xs">
+                    <div>
+                      <label className="text-[10px] text-slate-400 block mb-1">
+                        Starting Credits
+                      </label>
+                      <input
+                        type="number"
+                        disabled={!isSuperAdmin}
+                        value={form.starting_credits}
+                        onChange={(e) =>
+                          updateField({ starting_credits: e.target.value })
+                        }
+                        className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-white disabled:opacity-50"
+                      />
                     </div>
-                    <h4 className="font-bold text-white text-sm">{st.title}</h4>
-                    <p className="text-xs text-slate-400 line-clamp-2">
-                      {st.prompt}
-                    </p>
+                    <div>
+                      <label className="text-[10px] text-slate-400 block mb-1">
+                        Hint Cost
+                      </label>
+                      <input
+                        type="number"
+                        disabled={!isSuperAdmin}
+                        value={form.hint_cost}
+                        onChange={(e) =>
+                          updateField({ hint_cost: e.target.value })
+                        }
+                        className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-white disabled:opacity-50"
+                      />
+                    </div>
+                    <div>
+                      <label className="text-[10px] text-slate-400 block mb-1">
+                        Wrong Penalty
+                      </label>
+                      <input
+                        type="number"
+                        disabled={!isSuperAdmin}
+                        value={form.wrong_penalty}
+                        onChange={(e) =>
+                          updateField({ wrong_penalty: e.target.value })
+                        }
+                        className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-white disabled:opacity-50"
+                      />
+                    </div>
+                    <div>
+                      <label className="text-[10px] text-slate-400 block mb-1">
+                        Timeout Penalty
+                      </label>
+                      <input
+                        type="number"
+                        disabled={!isSuperAdmin}
+                        value={form.timeout_penalty}
+                        onChange={(e) =>
+                          updateField({ timeout_penalty: e.target.value })
+                        }
+                        className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-white disabled:opacity-50"
+                      />
+                    </div>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-1.5 shrink-0">
-                    <button
-                      type="button"
-                      onClick={() => toggleStageEnabled(st)}
-                      className={`inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-xs font-semibold ${
-                        st.is_enabled
-                          ? "bg-cyan-600/20 text-cyan-200 border border-cyan-500/40"
-                          : "bg-slate-800 text-slate-400 border border-slate-700"
-                      }`}
-                    >
-                      {st.is_enabled ? (
-                        <>
-                          <Eye className="h-3.5 w-3.5" /> Active
-                        </>
-                      ) : (
-                        <>
-                          <EyeOff className="h-3.5 w-3.5" /> Disabled
-                        </>
-                      )}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => toggleStageLock(st)}
-                      className={`inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-xs font-semibold ${
-                        st.is_locked_by_admin
-                          ? "bg-rose-600/25 text-rose-300 border border-rose-500/40"
-                          : "bg-emerald-600/20 text-emerald-300 border border-emerald-500/30"
-                      }`}
-                    >
-                      {st.is_locked_by_admin ? (
-                        <>
-                          <Lock className="h-3.5 w-3.5" /> Locked
-                        </>
-                      ) : (
-                        <>
-                          <Unlock className="h-3.5 w-3.5" /> Open
-                        </>
-                      )}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => startEdit(st)}
-                      className="rounded-xl border border-slate-700 p-2 text-slate-300 hover:border-cyan-400"
-                    >
-                      <Edit3 className="h-3.5 w-3.5" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => deleteStage(st.id)}
-                      className="rounded-xl border border-slate-700 p-2 text-rose-400 hover:border-rose-500"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </button>
+                  <div className="grid grid-cols-2 gap-2 items-center text-xs">
+                    <div>
+                      <label className="text-[10px] text-slate-400 block mb-1">
+                        Q Timer (sec, optional)
+                      </label>
+                      <input
+                        type="number"
+                        value={form.question_time_limit_sec}
+                        onChange={(e) =>
+                          updateField({
+                            question_time_limit_sec: e.target.value,
+                          })
+                        }
+                        placeholder="None"
+                        className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-white"
+                      />
+                    </div>
+                    <label className="inline-flex items-center gap-1.5 text-[11px] text-slate-300 mt-4">
+                      <input
+                        type="checkbox"
+                        disabled={!isSuperAdmin}
+                        checked={form.stop_on_zero_credits}
+                        onChange={(e) =>
+                          updateField({
+                            stop_on_zero_credits: e.target.checked,
+                          })
+                        }
+                      />
+                      Stop at 0 Credits
+                    </label>
                   </div>
-                </div>
-              ))}
-            </div>
-          </div>
 
-          <div className="glass-card rounded-3xl p-6 space-y-4">
-            <h3 className="text-lg font-bold text-white">
-              Live Team Level Progress & Scores
-            </h3>
-            <div className="space-y-3">
-              {teams.map((t) => {
-                const tProg = teamProgress.filter((p) => p.team_id === t.id);
-                const teamGameScore = tProg.reduce(
-                  (sum, p) => sum + (p.points_earned || 0),
-                  0
-                );
-                return (
-                  <div
-                    key={t.id}
-                    className="rounded-2xl border border-slate-800 bg-slate-950/60 p-4 space-y-3"
+                  <button
+                    type="button"
+                    onClick={() => saveRoundConfig(c)}
+                    className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-cyan-600 to-blue-600 px-4 py-2 text-xs font-bold text-white"
                   >
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div>
-                        <span className="font-mono-tech text-xs font-bold text-cyan-300">
-                          {t.team_code}
-                        </span>{" "}
-                        <span className="font-bold text-white text-sm">
-                          {t.team_name}
-                        </span>
-                        <span className="ml-2 text-xs font-semibold text-emerald-300">
-                          ({teamGameScore} pts)
-                        </span>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => runTeamAction("reset_team", t.id)}
-                        className="inline-flex items-center gap-1 rounded-lg border border-rose-500/40 bg-rose-950/30 px-2.5 py-1 text-[11px] font-semibold text-rose-300 hover:bg-rose-950/60"
-                      >
-                        <RotateCcw className="h-3 w-3" /> Reset Progress
-                      </button>
-                    </div>
-
-                    <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
-                      {stages.map((st) => {
-                        const row = tProg.find((p) => p.stage_id === st.id);
-                        const status = row?.status || "locked";
-                        return (
-                          <div
-                            key={st.id}
-                            className={`rounded-xl border p-2 text-[11px] ${
-                              status === "completed"
-                                ? "border-emerald-500/40 bg-emerald-950/30 text-emerald-200"
-                                : status === "awaiting_approval"
-                                ? "border-amber-400/70 bg-amber-950/40 text-amber-200"
-                                : status === "unlocked"
-                                ? "border-cyan-500/40 bg-cyan-950/30 text-cyan-200"
-                                : "border-slate-800 bg-slate-900/60 text-slate-500"
-                            }`}
-                          >
-                            <div className="font-bold">Level {st.stage_order}</div>
-                            <div className="capitalize">
-                              {status.replace("_", " ")}
-                            </div>
-                            {status !== "completed" && (
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  runTeamAction(
-                                    status === "awaiting_approval"
-                                      ? "approve_stage"
-                                      : "unlock_stage",
-                                    t.id,
-                                    st.id
-                                  )
-                                }
-                                className="mt-1.5 w-full rounded bg-slate-800/90 px-1.5 py-0.5 text-[10px] font-semibold text-white hover:bg-purple-600"
-                              >
-                                {status === "awaiting_approval"
-                                  ? "Approve"
-                                  : status === "locked"
-                                  ? "Unlock"
-                                  : "Complete"}
-                              </button>
-                            )}
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
+                    <Save className="h-3.5 w-3.5" /> Save Round {c.round_number} Rules
+                  </button>
+                </div>
+              );
+            })}
           </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }

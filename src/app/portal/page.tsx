@@ -24,11 +24,8 @@ import { BuzzerAlertSystem } from "@/components/BuzzerAlertSystem";
 import { SyncedCountdown } from "@/components/SyncedCountdown";
 import { LeaderboardTable } from "@/components/LeaderboardTable";
 import { SubmissionRoundPanel } from "@/components/participant/SubmissionRoundPanel";
-import {
-  EscapeRoomPanel,
-  type Round4ProgressRecord,
-} from "@/components/participant/EscapeRoomPanel";
-import type { Round4GameMeta } from "@/lib/round4-games";
+import { EscapeRoomPanel } from "@/components/participant/EscapeRoomPanel";
+import type { CodingGameRoundBundle } from "@/lib/coding-games-service";
 import { formatISTDateTime } from "@/lib/time";
 import type {
   EventSettings,
@@ -61,8 +58,7 @@ interface ParticipantPortalData {
   rounds: Round[];
   submissions: Submission[];
   escape_stages: RiddleStagePublic[];
-  round4_games?: Round4GameMeta[];
-  round4_progress?: Round4ProgressRecord[];
+  coding_games?: CodingGameRoundBundle[];
   released_scores: Array<{
     round_id: string;
     round_number: number;
@@ -483,8 +479,7 @@ export default function ParticipantPortalPage() {
           selectedRound.round_number === 4 ? (
             <EscapeRoomPanel
               round={selectedRound}
-              games={data.round4_games ?? []}
-              progressRows={data.round4_progress ?? []}
+              codingGames={data.coding_games ?? []}
               escapeCompletedAt={data.team.escape_completed_at}
               onProgressUpdated={loadData}
             />

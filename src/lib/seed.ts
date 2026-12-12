@@ -545,6 +545,9 @@ export async function ensureDatabaseSeeded(db: MinimalDb): Promise<void> {
     }
   }
 
+  const { ensureCodingGamesSeeded } = await import("./coding-games-seed");
+  await ensureCodingGamesSeeded(db);
+
   // 7. Sample Teams & Participants (only seeded in local dev or when SEED_DEMO_DATA=true)
   if (isStrictProduction && process.env.SEED_DEMO_DATA !== "true") {
     return;

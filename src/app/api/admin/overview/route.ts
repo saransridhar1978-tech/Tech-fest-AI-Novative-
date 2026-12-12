@@ -201,6 +201,36 @@ export async function GET() {
        ORDER BY l.rank_position ASC NULLS LAST, l.total_score DESC`
     );
 
+    const [
+      codingGameConfigs,
+      codingGameQuestions,
+      codingGameTeamStates,
+      codingGameQuestionProgress,
+      codingGameAttempts,
+    ] = await Promise.all([
+      dbQuery(`SELECT * FROM game_round_configs ORDER BY round_number ASC`),
+      dbQuery(
+        `SELECT * FROM game_questions ORDER BY round_number ASC, question_order ASC`
+      ),
+      dbQuery(
+        `SELECT g.*, t.team_name, t.team_code
+         FROM game_team_round_state g
+         JOIN teams t ON t.id = g.team_id
+         ORDER BY t.team_code ASC, g.round_number ASC`
+      ),
+      dbQuery(
+        `SELECT * FROM game_question_progress ORDER BY round_number ASC, question_order ASC`
+      ),
+      dbQuery(
+        `SELECT qa.*, t.team_name, t.team_code, gq.title AS question_title
+         FROM game_question_attempts qa
+         JOIN teams t ON t.id = qa.team_id
+         JOIN game_questions gq ON gq.id = qa.question_id
+         ORDER BY qa.created_at DESC
+         LIMIT 80`
+      ),
+    ]);
+
     const adminUsers =
       admin.role === "super_admin"
         ? await dbQuery(
@@ -299,6 +329,13 @@ export async function GET() {
       team_progress: teamProgress,
       round4_games: getPublicRound4Games(),
       round4_progress: round4Progress,
+      coding_games_admin: {
+        configs: codingGameConfigs,
+        questions: codingGameQuestions,
+        team_states: codingGameTeamStates,
+        question_progress: codingGameQuestionProgress,
+        recent_attempts: codingGameAttempts,
+      },
       leaderboard,
       settings,
       admin_users: adminUsers,

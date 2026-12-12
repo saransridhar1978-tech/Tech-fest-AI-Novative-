@@ -30,7 +30,16 @@ export async function recalculateLeaderboard(): Promise<void> {
      JOIN rounds r ON r.id = s.round_id`
   );
 
-  // Also sum round 4 points from round4_challenge_progress (fallback to team_progress) if no manual override in scores
+  // Also sum coding game round scores from game_team_round_state (fallback to round4_challenge_progress) if no manual override in scores
+  const codingGameRows = await dbQuery<{
+    team_id: string;
+    points: string;
+  }>(
+    `SELECT team_id, COALESCE(SUM(score_points), 0)::text AS points
+     FROM game_team_round_state
+     GROUP BY team_id`
+  );
+
   const round4PointsRows = await dbQuery<{
     team_id: string;
     points: string;
@@ -40,20 +49,13 @@ export async function recalculateLeaderboard(): Promise<void> {
      GROUP BY team_id`
   );
 
-  const escapePointsRows = await dbQuery<{
-    team_id: string;
-    points: string;
-  }>(
-    `SELECT tp.team_id, COALESCE(SUM(tp.points_earned), 0)::text AS points
-     FROM team_progress tp
-     GROUP BY tp.team_id`
-  );
-
   const escapeMap = new Map<string, number>();
-  for (const row of escapePointsRows) {
-    escapeMap.set(row.team_id, Number(row.points));
-  }
   for (const row of round4PointsRows) {
+    if (Number(row.points) > 0) {
+      escapeMap.set(row.team_id, Number(row.points));
+    }
+  }
+  for (const row of codingGameRows) {
     if (Number(row.points) > 0) {
       escapeMap.set(row.team_id, Number(row.points));
     }

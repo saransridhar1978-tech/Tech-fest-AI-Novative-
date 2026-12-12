@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { getAuthenticatedParticipant } from "@/lib/auth";
 import { dbExecute, dbQuery, dbQueryOne } from "@/lib/db";
 import { computeLiveTimer } from "@/lib/realtime";
-import { getPublicRound4Games } from "@/lib/round4-games";
+import { getParticipantCodingGamesBundle } from "@/lib/coding-games-service";
 
 export const dynamic = "force-dynamic";
 
@@ -390,6 +390,8 @@ export async function GET() {
 
     const activeRound = bundle.rounds.find((r) => r.is_active) ?? null;
 
+    const codingGames = await getParticipantCodingGamesBundle(team.id);
+
     return NextResponse.json({
       team: { ...team, participants: bundle.participants },
       authorized_round: activeRound?.round_number ?? bundle.rounds.find((r) => r.is_enabled)?.round_number ?? 1,
@@ -410,8 +412,7 @@ export async function GET() {
       }),
       submissions,
       escape_stages: escapeStages,
-      round4_games: getPublicRound4Games(),
-      round4_progress: bundle.round4_progress || [],
+      coding_games: codingGames,
       released_scores: bundle.released_scores,
       leaderboard: bundle.leaderboard,
       server_now: new Date().toISOString(),
