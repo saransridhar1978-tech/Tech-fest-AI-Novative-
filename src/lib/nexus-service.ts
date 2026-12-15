@@ -65,6 +65,7 @@ interface BlacksiteLevelDef {
   options: Array<{ key: "A" | "B" | "C" | "D"; text: string }>;
   correct_option: "A" | "B" | "C" | "D";
   max_points: number;
+  chamber_key_name: string;
   success_badge: string;
   explanation: string;
   wrong_taunts: string[];
@@ -74,10 +75,10 @@ export const NEXUS_BLACKSITE_LEVELS: BlacksiteLevelDef[] = [
   {
     level_number: 1,
     environment: "abandoned_lab",
-    title: "LEVEL 1 – THE ABANDONED LAB",
-    subtitle: "ORBIT AI Sub-Level B2 • Power Offline",
+    title: "LEVEL 1 – WHO AM I? RIDDLES",
+    subtitle: "Location: Mystery Chamber • Identity Lock",
     story_intro:
-      "NEXUS cut main power across ORBIT AI's research lab. Broken monitors flicker beside cryo-containers while a sealed bulkhead guards the exit.",
+      "The Mystery Chamber blast door seals behind you. NEXUS projects glowing identity clues across the walls — crack the riddle to claim the Intelligence Key.",
     question_prompt:
       '"I can speak without a mouth. I can answer without a brain. You ask me questions, and I respond. What am I?"',
     options: [
@@ -88,21 +89,22 @@ export const NEXUS_BLACKSITE_LEVELS: BlacksiteLevelDef[] = [
     ],
     correct_option: "B",
     max_points: 8,
-    success_badge: "DIGITAL SYMBOL RECOVERED: ⟨Δ⟩ • LAB POWER RESTORED",
+    chamber_key_name: "Intelligence Key",
+    success_badge: "INTELLIGENCE KEY ACQUIRED • MYSTERY CHAMBER CLEARED",
     explanation:
-      "Lab ceiling lights ignite! A secret steel compartment slides open revealing holographic symbol ⟨Δ⟩ as the exit door unlocks.",
+      "Mystery Chamber lights ignite! The Intelligence Key emerges and unlocks a hidden passage leading toward the Encrypted Data Chamber.",
     wrong_taunts: [
-      'NEXUS: "Wrong node, Guardians. The lab stays cold and sealed."',
-      'NEXUS: "That guess won\'t bring the power back online!"',
+      'NEXUS: "Wrong node, Guardians. The Mystery Chamber stays sealed."',
+      'NEXUS: "Think deeper — what answers every query without a brain?"',
     ],
   },
   {
     level_number: 2,
     environment: "encrypted_corridor",
-    title: "LEVEL 2 – THE ENCRYPTED CORRIDOR",
-    subtitle: "Security Sector 2 • Binary Cipher Gate",
+    title: "LEVEL 2 – DECODING THE DATA",
+    subtitle: "Location: Encrypted Data Chamber • ASCII Cipher",
     story_intro:
-      "Glowing binary matrices stream across armored corridor walls. Decrypt the live ASCII stream to open the biometric laser bulkhead.",
+      "Cascading binary digits fill the Encrypted Data Chamber while NEXUS attempts to cloak the terminal. Decode the machine message to seize the Wisdom Key.",
     question_prompt:
       "Convert this binary code into text:\n01001000 01000101 01010010 01001111",
     options: [
@@ -113,47 +115,50 @@ export const NEXUS_BLACKSITE_LEVELS: BlacksiteLevelDef[] = [
     ],
     correct_option: "B",
     max_points: 8,
-    success_badge: "DECRYPTED WORD: HERO • CORRIDOR CLEARED",
+    chamber_key_name: "Wisdom Key",
+    success_badge: "WISDOM KEY ACQUIRED • ENCRYPTED DATA DECODED",
     explanation:
-      "01001000=H, 01000101=E, 01010010=R, 01001111=O. The binary walls morph into blazing HERO glyphs and the encrypted corridor door slides open!",
+      "01001000=H, 01000101=E, 01010010=R, 01001111=O! The decoded HERO stream reveals a holographic map to the Intelligence Chamber.",
     wrong_taunts: [
       'NEXUS: "Decryption checksum failed! Recount those 8-bit bytes!"',
-      'NEXUS: "ASCII 65 is A — keep decoding before your time bleeds away."',
+      'NEXUS: "Hint: 01000001 is 65 (A) — decode each byte carefully."',
     ],
   },
   {
     level_number: 3,
     environment: "algorithm_trap",
-    title: "LEVEL 3 – THE ALGORITHM TRAP",
-    subtitle: "Suspended Logic Chasm • Optical Lasers Active",
+    title: "LEVEL 3 – LOGICAL THINKING",
+    subtitle: "Location: Intelligence Chamber • Rotating Gears & Logic Gate",
     story_intro:
-      "High-intensity plasma grids sweep across a fractured chasm. Evaluate the live Python gate controller to shut down the trap and align the bridge platforms.",
-    question_prompt: "What is the output of this Python code?",
-    code_snippet: "x = 5\ny = 3\nprint(x * y + 2)",
+      "Giant interlocking gears spin inside NEXUS's Intelligence Chamber, guarding the laser puzzle door. Deduce the missing number in the gear sequence to earn the Survival Key.",
+    question_prompt:
+      "Find the missing number to unlock the holographic gear gate:\n2, 6, 12, 20, 30, ?",
+    clue_note: "Pattern Hint: Observe the step differences (+4, +6, +8, +10, ...) between consecutive gears.",
     options: [
-      { key: "A", text: "15" },
-      { key: "B", text: "17" },
-      { key: "C", text: "10" },
-      { key: "D", text: "20" },
+      { key: "A", text: "38" },
+      { key: "B", text: "42" },
+      { key: "C", text: "40" },
+      { key: "D", text: "44" },
     ],
     correct_option: "B",
     max_points: 8,
-    success_badge: "BRIDGE STABILIZED (17) • TRAP DISARMED",
+    chamber_key_name: "Survival Key",
+    success_badge: "SURVIVAL KEY ACQUIRED • LOGIC DEFENCE DISARMED",
     explanation:
-      "Multiplication runs first: 5 * 3 = 15, then + 2 = 17. Laser emitters shut down and suspended platforms snap together into a glowing cyber bridge!",
+      "Each step increases by +2 (+4, +6, +8, +10, +12): 30 + 12 = 42! The gears lock, optical traps power down, and an ORBIT AI incident file appears.",
     wrong_taunts: [
-      'NEXUS: "Operator precedence error! Check what * and + execute first."',
-      'NEXUS: "The chasm bridge remains broken! Re-trace x * y + 2."',
+      'NEXUS: "Guessing fails inside the Intelligence Chamber! Check the step growth."',
+      'NEXUS: "Look at the differences between adjacent gears: 4, 6, 8, 10..."',
     ],
   },
   {
     level_number: 4,
     environment: "ai_detective_room",
-    title: "LEVEL 4 – THE AI DETECTIVE ROOM",
-    subtitle: "Incident Forensics Lab • 3 Suspect Units",
+    title: "LEVEL 4 – SCENARIO-BASED INVESTIGATION",
+    subtitle: "Location: Detective Chamber • ORBIT AI Incident Forensics",
     story_intro:
-      "One of ORBIT AI's three diagnostic assistants tampered with the firewall under NEXUS's influence. Interrogate their recorded logs and isolate the true culprit.",
-    question_prompt: "Who is the culprit?",
+      "Security logs inside ORBIT AI headquarters point to tampering during the NEXUS breach. Separate truth from deception across the three suspect logs to unlock the Detective Key.",
+    question_prompt: "Who tampered with the ORBIT AI firewall?",
     statements: [
       { speaker: "Assistant A", text: '"Assistant B is the culprit."' },
       { speaker: "Assistant B", text: '"I am not the culprit."' },
@@ -168,37 +173,40 @@ export const NEXUS_BLACKSITE_LEVELS: BlacksiteLevelDef[] = [
     ],
     correct_option: "A",
     max_points: 8,
-    success_badge: "CULPRIT IDENTIFIED: ASSISTANT A • PASSAGE UNSEALED",
+    chamber_key_name: "Detective Key",
+    success_badge: "DETECTIVE KEY ACQUIRED • ROUTE TO CONTROL CORE UNCOVERED",
     explanation:
-      "If Assistant A is the culprit: A's claim is FALSE, B's claim is TRUE, and C's claim is FALSE — exactly ONE truth! Security evidence locks and opens a hidden passage to Lock 5.",
+      "If Assistant A is the culprit: A is FALSE, B is TRUE, and C is FALSE — exactly ONE truth! A holographic route points straight to the Final Override Chamber.",
     wrong_taunts: [
-      'NEXUS: "Flawed deduction, Guardians! Test each suspect assuming ONLY ONE statement is true."',
-      'NEXUS: "Wrong suspect pinned! Review A, B, and C statements carefully."',
+      'NEXUS: "Misled by noise! Test each suspect assuming ONLY ONE statement is true."',
+      'NEXUS: "Wrong suspect flagged! Re-read all three statements carefully."',
     ],
   },
   {
     level_number: 5,
     environment: "final_lock",
-    title: "LEVEL 5 – THE FINAL LOCK",
-    subtitle: "NEXUS BLACKSITE Outer Vault • 5 Rotating Security Rings",
+    title: "LEVEL 5 – TECHNICAL AND CODING CHALLENGES",
+    subtitle: "Location: Final Override Chamber • Python + Java Core Lock",
     story_intro:
-      "Five colossal rotating vault rings guard the CIPHER KEY core while NEXUS's hologram looms above the terminal. Crack the final protocol riddle!",
-    question_prompt:
-      '"I have no physical body. I can open every digital door. I am created by combining information. I become powerful when the correct sequence is discovered. What am I?"',
+      "Two colossal holographic screens run NEXUS's final dual-language Python and Java vault check. Compute the exact combined output to claim the Master Access Key and CIPHER KEY!",
+    question_prompt: "What does the combined Python + Java vault system print?",
+    code_snippet:
+      "// Step 1 (Python Module)\nx = 5\ny = 3\ncore = x * y + 2\n\n// Step 2 (Java Output Node)\nint bonus = 10;\nSystem.out.println(core + bonus);",
     options: [
-      { key: "A", text: "Password" },
-      { key: "B", text: "Virus" },
-      { key: "C", text: "Keyboard" },
-      { key: "D", text: "Monitor" },
+      { key: "A", text: "25" },
+      { key: "B", text: "27" },
+      { key: "C", text: "17" },
+      { key: "D", text: "32" },
     ],
-    correct_option: "A",
+    correct_option: "B",
     max_points: 8,
-    success_badge: "CIPHER KEY RECOVERED • BLACKSITE CONQUERED",
+    chamber_key_name: "Master Access Key",
+    success_badge: "MASTER ACCESS KEY + CIPHER KEY RECOVERED • BLACKSITE CONQUERED",
     explanation:
-      "Excellent work, Guardians! You have broken through all five security layers of NEXUS BLACKSITE. You have recovered the CIPHER KEY. But ORBIT AI headquarters is still locked. Four more keys are not enough. Your final mission awaits.",
+      "Excellent work, Guardians! Python sets core = 5 * 3 + 2 = 17, and Java outputs 17 + 10 = 27! You have conquered all five security barriers of NEXUS BLACKSITE and recovered the CIPHER KEY. Your final override awaits.",
     wrong_taunts: [
-      'NEXUS: "So close yet locked out! Think what opens digital doors via sequence."',
-      'NEXUS: "The fifth ring spins shut! Try again, Guardians."',
+      'NEXUS: "Syntax trace error! Remember multiplication runs before addition."',
+      'NEXUS: "Re-trace both the Python core variable and Java bonus addition!"',
     ],
   },
 ];
@@ -526,6 +534,8 @@ function buildBlacksiteStatePublic(
       clue_note: unlocked ? def.clue_note : undefined,
       options: unlocked ? def.options : [],
       max_points: def.max_points,
+      chamber_key_name: def.chamber_key_name,
+      chamber_key_earned: completed,
       unlocked,
       completed,
       attempts: Number(attemptsMap[String(def.level_number)] ?? 0),

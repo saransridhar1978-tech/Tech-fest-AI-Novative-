@@ -185,6 +185,8 @@ export interface NexusBlacksiteLevelPublic {
   clue_note?: string;
   options: Array<{ key: "A" | "B" | "C" | "D"; text: string }>;
   max_points: number;
+  chamber_key_name?: string;
+  chamber_key_earned?: boolean;
   unlocked: boolean;
   completed: boolean;
   attempts: number;

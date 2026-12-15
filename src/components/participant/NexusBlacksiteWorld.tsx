@@ -1,11 +1,13 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import {
   AlertTriangle,
   CheckCircle2,
   Clock,
   Cpu,
+  Film,
   KeyRound,
   Lock,
   ShieldAlert,
@@ -22,6 +24,22 @@ import type {
   TeamSecurityKeyPublic,
 } from "@/lib/types";
 import { SecurityKey3D } from "@/components/three/SecurityKey3D";
+import { CHAMBER_KEYS } from "@/components/participant/NexusComicStoryPlayer";
+
+const LazyNexusComicStoryPlayer = dynamic(
+  () =>
+    import("@/components/participant/NexusComicStoryPlayer").then(
+      (m) => m.NexusComicStoryPlayer
+    ),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="glass-card rounded-3xl border border-purple-500/35 p-10 text-center text-xs font-mono-tech text-cyan-300">
+        Loading Comic Cinema Sequence...
+      </div>
+    ),
+  }
+);
 
 function formatClock(sec: number): string {
   const safe = Math.max(0, Math.floor(sec));
@@ -239,70 +257,44 @@ function ChamberVisualStage({
         }`}
       >
         <svg viewBox="0 0 800 260" className="h-full w-full" preserveAspectRatio="xMidYMid slice">
-          {/* Chasm & Abyss */}
           <rect width="800" height="260" fill="#050814" />
-          <rect x="0" y="195" width="190" height="65" fill="#1e293b" />
-          <rect x="610" y="195" width="190" height="65" fill="#1e293b" />
-          {/* Hazard Abyss */}
-          <polygon points="190,220 610,220 610,260 190,260" fill="#450a0a" opacity={solved ? "0.2" : "0.65"} />
-
-          {/* Lasers */}
-          {!solved &&
-            [270, 355, 445, 530].map((x) => (
-              <line key={x} x1={x} y1="15" x2={x} y2="225" stroke="#fb7185" strokeWidth="3" strokeDasharray="6 4" opacity="0.85" />
-            ))}
-
-          {/* Moving / Connected Bridge Platforms */}
-          <rect
-            x="205"
-            y={solved ? "195" : "152"}
-            width="125"
-            height="16"
-            rx="4"
-            fill={solved ? "#22d3ee" : "#a855f7"}
-            className="transition-all duration-700"
-          />
-          <rect
-            x="338"
-            y={solved ? "195" : "125"}
-            width="125"
-            height="16"
-            rx="4"
-            fill={solved ? "#34d399" : "#a855f7"}
-            className="transition-all duration-700"
-          />
-          <rect
-            x="470"
-            y={solved ? "195" : "162"}
-            width="125"
-            height="16"
-            rx="4"
-            fill={solved ? "#22d3ee" : "#a855f7"}
-            className="transition-all duration-700"
-          />
-
-          {/* Guardian Character */}
+          {/* Rotating Logical Gears */}
           <circle
-            cx={solved ? "680" : "125"}
-            cy="172"
-            r="16"
-            fill={solved ? "#34d399" : "#38bdf8"}
-            className="transition-all duration-1000"
+            cx="210"
+            cy="128"
+            r="72"
+            fill="none"
+            stroke={solved ? "#34d399" : "#fbbf24"}
+            strokeWidth="8"
+            strokeDasharray="16 10"
+            opacity="0.7"
           />
-          <text
-            x={solved ? "680" : "125"}
-            y="148"
-            textAnchor="middle"
-            fill="#e2e8f0"
-            fontSize="11"
-            fontWeight="bold"
-            className="transition-all duration-1000"
-          >
-            {solved ? "CROSSED!" : "GUARDIAN"}
+          <circle
+            cx="330"
+            cy="158"
+            r="52"
+            fill="none"
+            stroke={solved ? "#22d3ee" : "#a855f7"}
+            strokeWidth="6"
+            strokeDasharray="12 8"
+            opacity="0.75"
+          />
+          {!solved &&
+            [450, 515, 580].map((x) => (
+              <line key={x} x1={x} y1="20" x2={x} y2="230" stroke="#fb7185" strokeWidth="2.5" strokeDasharray="6 4" opacity="0.75" />
+            ))}
+          {/* Number Pattern Puzzle Door */}
+          <rect x="440" y="42" width="280" height="175" rx="14" fill="#091124" stroke={solved ? "#34d399" : "#fbbf24"} strokeWidth="3" />
+          <text x="580" y="96" textAnchor="middle" fill={solved ? "#6ee7b7" : "#fde68a"} fontSize="22" fontWeight="900">
+            {solved ? "2, 6, 12, 20, 30, 42" : "2, 6, 12, 20, 30, ?"}
           </text>
+          <text x="580" y="142" textAnchor="middle" fill={solved ? "#34d399" : "#cbd5e1"} fontSize="13" fontWeight="bold">
+            {solved ? "LOGIC TRAP SHUT DOWN • SURVIVAL KEY READY" : "INTELLIGENCE CHAMBER LOGIC LOCK"}
+          </text>
+          <rect x="0" y="232" width="800" height="28" fill="#0f172a" />
         </svg>
         <div className="absolute bottom-3 left-3 rounded-lg border border-white/10 bg-black/70 px-3 py-1 text-[11px] font-mono-tech text-cyan-200 backdrop-blur">
-          CHAMBER 03 // {solved ? "LASERS DEACTIVATED • BRIDGE LOCKED (17)" : "ALGORITHM TRAP ACTIVE • CHASM BROKEN"}
+          CHAMBER 03 // {solved ? "GEARS LOCKED AT 42 • LOGIC GATE OPEN" : "INTELLIGENCE CHAMBER • ROTATING GEARS ACTIVE"}
         </div>
       </div>
     );
@@ -372,7 +364,7 @@ function ChamberVisualStage({
     );
   }
 
-  // Final Lock chamber
+  // Final Override Chamber (Dual Python + Java Screens & 5-Ring Vault)
   return (
     <div
       className={`relative h-56 sm:h-64 w-full overflow-hidden rounded-2xl border transition-all duration-700 ${
@@ -384,19 +376,38 @@ function ChamberVisualStage({
       }`}
     >
       <svg viewBox="0 0 800 260" className="h-full w-full" preserveAspectRatio="xMidYMid slice">
-        <circle cx="400" cy="130" r="102" fill="none" stroke={solved ? "#34d399" : "#a855f7"} strokeWidth="4" strokeDasharray="18 8" />
-        <circle cx="400" cy="130" r="82" fill="none" stroke={solved ? "#22d3ee" : "#c084fc"} strokeWidth="3" strokeDasharray="12 6" />
-        <circle cx="400" cy="130" r="62" fill="none" stroke={solved ? "#6ee7b7" : "#fb7185"} strokeWidth="3" strokeDasharray="8 4" />
-        <circle cx="400" cy="130" r="42" fill={solved ? "#064e3b" : "#1e1b4b"} stroke={solved ? "#34d399" : "#fbbf24"} strokeWidth="3" />
-        <text x="400" y="127" textAnchor="middle" fill="#ffffff" fontSize="14" fontWeight="900">
-          {solved ? "CIPHER KEY" : "FINAL VAULT"}
+        {/* Left Python Screen */}
+        <rect x="28" y="42" width="195" height="142" rx="10" fill="#030712" stroke="#22d3ee" strokeWidth="2" />
+        <text x="44" y="70" fill="#22d3ee" fontSize="12" fontFamily="monospace">PYTHON MODULE</text>
+        <text x="44" y="98" fill="#cbd5e1" fontSize="13" fontFamily="monospace">x = 5; y = 3</text>
+        <text x="44" y="124" fill="#cbd5e1" fontSize="13" fontFamily="monospace">core = x * y + 2</text>
+        <text x="44" y="156" fill={solved ? "#34d399" : "#94a3b8"} fontSize="12" fontFamily="monospace">
+          {solved ? "→ core = 17" : "→ computing..."}
         </text>
-        <text x="400" y="146" textAnchor="middle" fill={solved ? "#6ee7b7" : "#fcd34d"} fontSize="11" fontWeight="bold">
-          {solved ? "UNLOCKED" : "5 RINGS LOCKED"}
+
+        {/* Center 5-Ring Vault Door */}
+        <circle cx="400" cy="130" r="96" fill="none" stroke={solved ? "#34d399" : "#a855f7"} strokeWidth="4" strokeDasharray="18 8" />
+        <circle cx="400" cy="130" r="76" fill="none" stroke={solved ? "#22d3ee" : "#c084fc"} strokeWidth="3" strokeDasharray="12 6" />
+        <circle cx="400" cy="130" r="56" fill="none" stroke={solved ? "#6ee7b7" : "#fb7185"} strokeWidth="3" strokeDasharray="8 4" />
+        <circle cx="400" cy="130" r="38" fill={solved ? "#064e3b" : "#1e1b4b"} stroke={solved ? "#34d399" : "#fbbf24"} strokeWidth="3" />
+        <text x="400" y="127" textAnchor="middle" fill="#ffffff" fontSize="13" fontWeight="900">
+          {solved ? "OUTPUT: 27" : "FINAL LOCK"}
+        </text>
+        <text x="400" y="146" textAnchor="middle" fill={solved ? "#6ee7b7" : "#fcd34d"} fontSize="10" fontWeight="bold">
+          {solved ? "CIPHER KEY FREE" : "5-KEY VAULT"}
+        </text>
+
+        {/* Right Java Screen */}
+        <rect x="576" y="42" width="195" height="142" rx="10" fill="#030712" stroke="#c084fc" strokeWidth="2" />
+        <text x="592" y="70" fill="#c084fc" fontSize="12" fontFamily="monospace">JAVA OUTPUT NODE</text>
+        <text x="592" y="98" fill="#cbd5e1" fontSize="13" fontFamily="monospace">int bonus = 10;</text>
+        <text x="592" y="124" fill="#cbd5e1" fontSize="12" fontFamily="monospace">println(core + bonus);</text>
+        <text x="592" y="156" fill={solved ? "#34d399" : "#fbbf24"} fontSize="12" fontFamily="monospace">
+          {solved ? "→ 17 + 10 = 27" : "→ awaiting input"}
         </text>
       </svg>
       <div className="absolute bottom-3 left-3 rounded-lg border border-white/10 bg-black/70 px-3 py-1 text-[11px] font-mono-tech text-cyan-200 backdrop-blur">
-        CHAMBER 05 // {solved ? "ALL 5 BLACKSITE RINGS ALIGNED • CIPHER KEY AWARDED" : "FINAL NEXUS VAULT CORE"}
+        CHAMBER 05 // {solved ? "DUAL RUNTIME OVERRIDDEN (27) • MASTER ACCESS + CIPHER KEY UNLOCKED" : "FINAL OVERRIDE CHAMBER • PYTHON + JAVA CORE"}
       </div>
     </div>
   );
@@ -415,6 +426,12 @@ export function NexusBlacksiteWorld({
     Math.min(5, Math.max(1, blacksite.current_level || 1))
   );
   const [muted, setMuted] = useState(false);
+  const [volume, setVolume] = useState(70);
+  const [activeClip, setActiveClip] = useState<{
+    mode: "intro" | "transition";
+    level: 1 | 2 | 3 | 4 | 5;
+  } | null>(null);
+  const [seenIntros, setSeenIntros] = useState<Record<number, boolean>>({});
   const [starting, setStarting] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [justSolved, setJustSolved] = useState(false);
@@ -431,14 +448,74 @@ export function NexusBlacksiteWorld({
     [securityKeys]
   );
 
-  // Sync displayed level whenever server unlocks the next chamber
+  // Restore session intro markers so browser refreshes don't interrupt progress
   useEffect(() => {
+    if (typeof window === "undefined" || !blacksite.started_at) return;
+    try {
+      const raw = sessionStorage.getItem(`nexus_intros_${blacksite.started_at}`);
+      if (raw) setSeenIntros(JSON.parse(raw));
+    } catch {
+      // ignore storage failures
+    }
+  }, [blacksite.started_at]);
+
+  const markIntroSeen = (lvl: number) => {
+    setSeenIntros((prev) => {
+      const next = { ...prev, [lvl]: true };
+      if (typeof window !== "undefined" && blacksite.started_at) {
+        try {
+          sessionStorage.setItem(
+            `nexus_intros_${blacksite.started_at}`,
+            JSON.stringify(next)
+          );
+        } catch {
+          // ignore
+        }
+      }
+      return next;
+    });
+  };
+
+  // Sync displayed level whenever server unlocks the next chamber (paused during transition clip!)
+  useEffect(() => {
+    if (activeClip?.mode === "transition") return;
     if (blacksite.is_completed) {
       setSelectedLevelNum(5);
     } else if (blacksite.current_level >= 1 && blacksite.current_level <= 5) {
       setSelectedLevelNum(blacksite.current_level);
     }
-  }, [blacksite.current_level, blacksite.is_completed]);
+  }, [blacksite.current_level, blacksite.is_completed, activeClip?.mode]);
+
+  // Automatically queue intro comic clip once when entering a fresh unlocked chamber
+  useEffect(() => {
+    if (
+      !blacksite.started ||
+      blacksite.timed_out ||
+      blacksite.is_completed ||
+      activeClip !== null
+    ) {
+      return;
+    }
+    const targetLvl = blacksite.levels.find(
+      (l) => l.level_number === selectedLevelNum
+    );
+    if (
+      targetLvl &&
+      targetLvl.unlocked &&
+      !targetLvl.completed &&
+      !seenIntros[targetLvl.level_number]
+    ) {
+      setActiveClip({ mode: "intro", level: targetLvl.level_number });
+    }
+  }, [
+    blacksite.started,
+    blacksite.timed_out,
+    blacksite.is_completed,
+    blacksite.levels,
+    selectedLevelNum,
+    seenIntros,
+    activeClip,
+  ]);
 
   // Smooth live countdown synced from server deadline_at
   const liveRemainingSeconds = useMemo(() => {
@@ -517,6 +594,7 @@ export function NexusBlacksiteWorld({
         return;
       }
       await onSync();
+      setActiveClip({ mode: "intro", level: 1 });
     } finally {
       setStarting(false);
     }
@@ -558,6 +636,12 @@ export function NexusBlacksiteWorld({
             data.explanation ||
             "Security lock breached!",
         });
+        if (!data.already_completed && selectedLevelNum >= 1 && selectedLevelNum <= 5) {
+          setActiveClip({
+            mode: "transition",
+            level: selectedLevelNum as 1 | 2 | 3 | 4 | 5,
+          });
+        }
       } else {
         setJustErrored(true);
         playFxTone("wrong", muted);
@@ -737,6 +821,48 @@ export function NexusBlacksiteWorld({
         </div>
       </div>
 
+      {/* Sequential 5-Chamber Progress Stepper & Chamber Keys HUD */}
+      <div className="glass-card rounded-2xl border border-purple-500/25 p-3.5 space-y-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span className="font-mono-tech font-bold uppercase tracking-wider text-cyan-300 flex items-center gap-1.5">
+            <KeyRound className="h-3.5 w-3.5" />
+            Blacksite 5-Key Collection ({blacksite.completed_levels.length} / 5 Acquired)
+          </span>
+          <span className="text-[11px] text-slate-400">
+            Clear all 5 sequential locks (8 pts each = 40 pts) to unlock the official CIPHER KEY
+          </span>
+        </div>
+        <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+          {CHAMBER_KEYS.map((ck) => {
+            const acquired = blacksite.completed_levels.includes(ck.level);
+            return (
+              <div
+                key={ck.level}
+                className={`rounded-xl border px-3 py-2 flex items-center justify-between gap-2 text-xs transition ${
+                  acquired
+                    ? `${ck.border} bg-slate-900/90 text-white shadow`
+                    : "border-slate-800/80 bg-slate-950/50 text-slate-500"
+                }`}
+              >
+                <div className="min-w-0">
+                  <span className="block text-[9px] font-mono-tech uppercase opacity-75">
+                    Ch.{ck.level} Key
+                  </span>
+                  <span className="truncate block font-bold text-[11px]">
+                    {ck.name}
+                  </span>
+                </div>
+                {acquired ? (
+                  <KeyRound className="h-4 w-4 text-emerald-300 shrink-0 animate-pulse" />
+                ) : (
+                  <Lock className="h-3.5 w-3.5 text-slate-600 shrink-0" />
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
       {/* Sequential 5-Chamber Progress Stepper */}
       <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
         {blacksite.levels.map((lvl) => {
@@ -751,6 +877,7 @@ export function NexusBlacksiteWorld({
                 setFeedback(null);
                 setJustSolved(false);
                 setJustErrored(false);
+                setActiveClip(null);
               }}
               className={`rounded-2xl border p-3 text-left transition-all ${
                 isCurrent
@@ -779,6 +906,39 @@ export function NexusBlacksiteWorld({
           );
         })}
       </div>
+
+      {/* Lazy-Loaded Comic Story Video Player (Intros & Key Transitions) */}
+      {activeClip && (
+        <LazyNexusComicStoryPlayer
+          mode={activeClip.mode}
+          levelNumber={activeClip.level}
+          muted={muted}
+          volume={volume}
+          onToggleMute={() => setMuted((m) => !m)}
+          onVolumeChange={(v) => {
+            setVolume(v);
+            if (v > 0 && muted) setMuted(false);
+          }}
+          onComplete={() => {
+            const finishedMode = activeClip.mode;
+            const finishedLvl = activeClip.level;
+            if (finishedMode === "intro") {
+              markIntroSeen(finishedLvl);
+              setActiveClip(null);
+            } else {
+              setJustSolved(false);
+              setFeedback(null);
+              if (finishedLvl < 5) {
+                const nextLvl = (finishedLvl + 1) as 1 | 2 | 3 | 4 | 5;
+                setSelectedLevelNum(nextLvl);
+                setActiveClip({ mode: "intro", level: nextLvl });
+              } else {
+                setActiveClip(null);
+              }
+            }
+          }}
+        />
+      )}
 
       {/* Completion Banner when all 5 Locks are conquered */}
       {blacksite.is_completed && (
@@ -822,8 +982,8 @@ export function NexusBlacksiteWorld({
         </div>
       )}
 
-      {/* Active Chamber Interactive Scene + Riddle Interface */}
-      {activeLevel && (
+      {/* Active Chamber Interactive Scene + Riddle Interface (Paused cleanly while comic cinema plays) */}
+      {activeLevel && !activeClip && (
         <div className="glass-card rounded-3xl border border-purple-500/35 p-5 sm:p-7 space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
@@ -834,9 +994,37 @@ export function NexusBlacksiteWorld({
                 {activeLevel.title}
               </h4>
             </div>
-            <span className="rounded-full border border-purple-400/40 bg-purple-500/15 px-3 py-1 font-mono-tech text-xs font-bold text-purple-200">
-              Reward: Up to {activeLevel.max_points} pts
-            </span>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() =>
+                  setActiveClip({
+                    mode: "intro",
+                    level: activeLevel.level_number,
+                  })
+                }
+                className="inline-flex items-center gap-1.5 rounded-full border border-cyan-500/40 bg-cyan-500/10 px-3 py-1 text-[11px] font-bold text-cyan-200 hover:bg-cyan-500/20"
+              >
+                <Film className="h-3.5 w-3.5" /> Watch Briefing Comic
+              </button>
+              {activeLevel.completed && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    setActiveClip({
+                      mode: "transition",
+                      level: activeLevel.level_number,
+                    })
+                  }
+                  className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/45 bg-emerald-500/15 px-3 py-1 text-[11px] font-bold text-emerald-200 hover:bg-emerald-500/25"
+                >
+                  <KeyRound className="h-3.5 w-3.5" /> Replay Transition
+                </button>
+              )}
+              <span className="rounded-full border border-purple-400/40 bg-purple-500/15 px-3 py-1 font-mono-tech text-xs font-bold text-purple-200">
+                Reward: {activeLevel.max_points} pts
+              </span>
+            </div>
           </div>
 
           <ChamberVisualStage
