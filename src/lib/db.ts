@@ -491,6 +491,68 @@ ALTER TABLE leaderboards ADD COLUMN IF NOT EXISTS bomb_score NUMERIC(8,2) NOT NU
 ALTER TABLE game_team_round_state ADD COLUMN IF NOT EXISTS deadline_at TIMESTAMPTZ;
 ALTER TABLE game_team_round_state ADD COLUMN IF NOT EXISTS bonus_seconds INTEGER NOT NULL DEFAULT 0;
 ALTER TABLE game_question_progress ADD COLUMN IF NOT EXISTS question_closed BOOLEAN NOT NULL DEFAULT FALSE;
+ALTER TABLE leaderboards ADD COLUMN IF NOT EXISTS round5_score NUMERIC(8,2) NOT NULL DEFAULT 0;
+
+CREATE TABLE IF NOT EXISTS team_security_keys (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  team_id UUID NOT NULL REFERENCES teams(id) ON DELETE CASCADE,
+  round_number INTEGER NOT NULL CHECK (round_number BETWEEN 1 AND 5),
+  key_slug VARCHAR(40) NOT NULL,
+  key_name VARCHAR(80) NOT NULL,
+  key_token VARCHAR(64) NOT NULL,
+  awarded_reason VARCHAR(160) NOT NULL DEFAULT 'Round requirement verified',
+  awarded_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  revoked BOOLEAN NOT NULL DEFAULT FALSE,
+  UNIQUE (team_id, round_number),
+  UNIQUE (team_id, key_slug)
+);
+
+CREATE TABLE IF NOT EXISTS nexus_blacksite_progress (
+  team_id UUID PRIMARY KEY REFERENCES teams(id) ON DELETE CASCADE,
+  started_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  deadline_at TIMESTAMPTZ NOT NULL,
+  current_level INTEGER NOT NULL DEFAULT 1,
+  completed_levels JSONB NOT NULL DEFAULT '[]'::jsonb,
+  level_attempts JSONB NOT NULL DEFAULT '{}'::jsonb,
+  wrong_attempts INTEGER NOT NULL DEFAULT 0,
+  score_points NUMERIC(8,2) NOT NULL DEFAULT 0,
+  is_completed BOOLEAN NOT NULL DEFAULT FALSE,
+  timed_out BOOLEAN NOT NULL DEFAULT FALSE,
+  completed_at TIMESTAMPTZ,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS nexus_blacksite_attempts (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  team_id UUID NOT NULL REFERENCES teams(id) ON DELETE CASCADE,
+  level_number INTEGER NOT NULL,
+  selected_option VARCHAR(10),
+  is_correct BOOLEAN NOT NULL DEFAULT FALSE,
+  is_timeout BOOLEAN NOT NULL DEFAULT FALSE,
+  points_awarded NUMERIC(8,2) NOT NULL DEFAULT 0,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS nexus_vault_config (
+  id INTEGER PRIMARY KEY DEFAULT 1 CHECK (id = 1),
+  vault_title VARCHAR(160) NOT NULL DEFAULT 'THE FINAL OVERRIDE – DEFEAT NEXUS',
+  master_password_hash TEXT NOT NULL,
+  master_password_hint TEXT NOT NULL,
+  key_sequence JSONB NOT NULL DEFAULT '["creativity_key","vision_key","intelligence_key","cipher_key","mastermind_key"]'::jsonb,
+  key_clues JSONB NOT NULL DEFAULT '{}'::jsonb,
+  is_finale_enabled BOOLEAN NOT NULL DEFAULT TRUE,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS nexus_vault_unlocks (
+  team_id UUID PRIMARY KEY REFERENCES teams(id) ON DELETE CASCADE,
+  inserted_sequence JSONB NOT NULL DEFAULT '[]'::jsonb,
+  sequence_verified BOOLEAN NOT NULL DEFAULT FALSE,
+  attempts INTEGER NOT NULL DEFAULT 0,
+  vault_status VARCHAR(30) NOT NULL DEFAULT 'locked',
+  unlocked_at TIMESTAMPTZ,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
 `;
 
 export interface SafeDbDiagnostics {

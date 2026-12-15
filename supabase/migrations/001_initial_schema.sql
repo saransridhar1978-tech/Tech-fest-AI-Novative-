@@ -252,3 +252,4 @@ CREATE INDEX IF NOT EXISTS idx_submissions_status ON submissions(status);
 CREATE INDEX IF NOT EXISTS idx_scores_team ON scores(team_id);
 CREATE INDEX IF NOT EXISTS idx_team_progress_team ON team_progress(team_id);
 CREATE INDEX IF NOT EXISTS idx_riddle_stages_order ON riddle_stages(stage_order);
+==

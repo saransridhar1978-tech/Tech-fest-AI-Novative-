@@ -3,6 +3,7 @@ import { getAuthenticatedAdmin } from "@/lib/auth";
 import { dbExecute, dbQuery, dbQueryOne } from "@/lib/db";
 import { computeLiveTimer } from "@/lib/realtime";
 import { getPublicRound4Games } from "@/lib/round4-games";
+import { ensureNexusVaultConfig } from "@/lib/nexus-service";
 
 export const dynamic = "force-dynamic";
 
@@ -282,6 +283,35 @@ export async function GET() {
        ORDER BY rar.verified_at DESC LIMIT 100`
     );
 
+    const [
+      nexusCfg,
+      nexusTeamKeys,
+      nexusBlacksiteRows,
+      nexusVaultUnlocks,
+    ] = await Promise.all([
+      ensureNexusVaultConfig(),
+      dbQuery(
+        `SELECT tsk.id, tsk.team_id, tsk.round_number, tsk.key_slug, tsk.key_name,
+                tsk.key_token, tsk.awarded_reason, tsk.awarded_at, tsk.revoked,
+                t.team_name, t.team_code
+         FROM team_security_keys tsk
+         JOIN teams t ON t.id = tsk.team_id
+         ORDER BY t.team_code ASC, tsk.round_number ASC`
+      ),
+      dbQuery(
+        `SELECT nbp.*, t.team_name, t.team_code
+         FROM nexus_blacksite_progress nbp
+         JOIN teams t ON t.id = nbp.team_id
+         ORDER BY t.team_code ASC`
+      ),
+      dbQuery(
+        `SELECT nvu.*, t.team_name, t.team_code
+         FROM nexus_vault_unlocks nvu
+         JOIN teams t ON t.id = nvu.team_id
+         ORDER BY nvu.unlocked_at DESC NULLS LAST, t.team_code ASC`
+      ),
+    ]);
+
     const activeTimer = activeRound ? timerMap.get(activeRound.id) : null;
     const completedRoundsCount = timers.filter((t) => t.status === "ended").length;
     const eventStatus =
@@ -335,6 +365,18 @@ export async function GET() {
         team_states: codingGameTeamStates,
         question_progress: codingGameQuestionProgress,
         recent_attempts: codingGameAttempts,
+      },
+      nexus_admin: {
+        vault_config: {
+          vault_title: nexusCfg.vault_title,
+          master_password_hint: nexusCfg.master_password_hint,
+          key_sequence: nexusCfg.key_sequence,
+          key_clues: nexusCfg.key_clues,
+          is_finale_enabled: nexusCfg.is_finale_enabled,
+        },
+        team_keys: nexusTeamKeys,
+        blacksite_progress: nexusBlacksiteRows,
+        vault_unlocks: nexusVaultUnlocks,
       },
       leaderboard,
       settings,

@@ -272,9 +272,30 @@ export async function ensureDatabaseSeeded(db: MinimalDb): Promise<void> {
       video_duration_limit_sec: null,
       max_score: 40,
       instructions: [
-        { title: "The NEXUS Lockdown", content: "NEXUS has sealed four sequential security layers. Each stage unlocks only after clearing the previous gate." },
-        { title: "Collect Clue Fragments", content: "Every cleared challenge reveals a security clue inside your Mission Log needed to unlock Stage 4." },
-        { title: "Supervisor Overrides", content: "Optional supervised challenges (if added by Admin) require live verification by your Room Coordinator." },
+        { title: "The NEXUS Lockdown", content: "Infiltrate NEXUS BLACKSITE and conquer all five security locks within 50 minutes to capture the CIPHER KEY." },
+      ],
+    },
+    {
+      round_number: 5,
+      slug: "ai-innovation-pitch",
+      title: "INNOVATE – AI INNOVATION PITCH",
+      subtitle: "Chapter 5 • Earn the MASTERMIND KEY",
+      theme: "Design the Next-Gen Defense Architecture for ORBIT AI",
+      topic: "Final Innovation Concept, Architecture & Pitch Submission",
+      description:
+        "Present your flagship AI solution to safeguard ORBIT AI permanently and claim the MASTERMIND KEY.",
+      is_enabled: true,
+      is_active: false,
+      submissions_open: true,
+      allow_resubmission: false,
+      duration_seconds: 2700,
+      max_file_size_mb: 25,
+      allowed_formats: ["pdf", "png", "jpg", "jpeg", "webp"],
+      video_duration_limit_sec: null,
+      max_score: 50,
+      instructions: [
+        { title: "Design the ORBIT AI Defense Solution", content: "Formulate an innovative AI architecture explaining how ORBIT AI prevents rogue takeovers." },
+        { title: "Submit Pitch Deck & Summary", content: "Enter your Pitch Title, architectural summary, and slide/poster (PDF, PNG, JPG, WEBP)." },
       ],
     },
   ];

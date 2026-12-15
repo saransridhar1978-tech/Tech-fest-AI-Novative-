@@ -9,14 +9,19 @@ import {
 
 const IMAGE_MIMES = new Set(["image/png", "image/jpeg", "image/jpg", "image/webp"]);
 const VIDEO_MIMES = new Set(["video/mp4", "video/webm", "video/quicktime"]);
+const PITCH_MIMES = new Set(["application/pdf", "image/png", "image/jpeg", "image/jpg", "image/webp"]);
 const IMAGE_EXTS = new Set(["png", "jpg", "jpeg", "webp"]);
 const VIDEO_EXTS = new Set(["mp4", "webm", "mov"]);
+const PITCH_EXTS = new Set(["pdf", "png", "jpg", "jpeg", "webp"]);
 
 function getAllowedForRound(roundNumber: number, roundType?: string | null) {
-  const isVideo = roundType === "submission_video" || (!roundType && roundNumber === 2);
-  return isVideo
-    ? { mimes: VIDEO_MIMES, exts: VIDEO_EXTS }
-    : { mimes: IMAGE_MIMES, exts: IMAGE_EXTS };
+  if (roundType === "submission_video" || (!roundType && roundNumber === 2)) {
+    return { mimes: VIDEO_MIMES, exts: VIDEO_EXTS };
+  }
+  if (roundType === "innovation_pitch" || (!roundType && roundNumber === 5)) {
+    return { mimes: PITCH_MIMES, exts: PITCH_EXTS };
+  }
+  return { mimes: IMAGE_MIMES, exts: IMAGE_EXTS };
 }
 
 export async function POST(req: NextRequest) {

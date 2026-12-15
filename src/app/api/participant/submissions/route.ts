@@ -4,17 +4,23 @@ import { dbExecute, dbQueryOne } from "@/lib/db";
 import { logActivity } from "@/lib/activity";
 import { computeLiveTimer, publishRealtimeEvent } from "@/lib/realtime";
 import { deleteStoredFile, saveUploadedFile } from "@/lib/storage";
+import { awardTeamSecurityKey } from "@/lib/nexus-service";
 
 const IMAGE_MIMES = new Set(["image/png", "image/jpeg", "image/jpg", "image/webp"]);
 const VIDEO_MIMES = new Set(["video/mp4", "video/webm", "video/quicktime"]);
+const PITCH_MIMES = new Set(["application/pdf", "image/png", "image/jpeg", "image/jpg", "image/webp"]);
 const IMAGE_EXTS = new Set(["png", "jpg", "jpeg", "webp"]);
 const VIDEO_EXTS = new Set(["mp4", "webm", "mov"]);
+const PITCH_EXTS = new Set(["pdf", "png", "jpg", "jpeg", "webp"]);
 
 function getAllowedForRound(roundNumber: number, roundType?: string | null) {
-  const isVideo = roundType === "submission_video" || (!roundType && roundNumber === 2);
-  return isVideo
-    ? { mimes: VIDEO_MIMES, exts: VIDEO_EXTS, isVideo: true }
-    : { mimes: IMAGE_MIMES, exts: IMAGE_EXTS, isVideo: false };
+  if (roundType === "submission_video" || (!roundType && roundNumber === 2)) {
+    return { mimes: VIDEO_MIMES, exts: VIDEO_EXTS, isVideo: true, isPitch: false };
+  }
+  if (roundType === "innovation_pitch" || (!roundType && roundNumber === 5)) {
+    return { mimes: PITCH_MIMES, exts: PITCH_EXTS, isVideo: false, isPitch: true };
+  }
+  return { mimes: IMAGE_MIMES, exts: IMAGE_EXTS, isVideo: false, isPitch: false };
 }
 
 export async function POST(req: NextRequest) {
@@ -169,9 +175,19 @@ export async function POST(req: NextRequest) {
         { status: 400 }
       );
     }
+    if (allowed.isPitch && !title) {
+      return NextResponse.json(
+        { error: `Please enter an Innovation Pitch Title for Round ${roundNumber}.` },
+        { status: 400 }
+      );
+    }
     if (!promptText) {
       return NextResponse.json(
-        { error: `Please enter the original AI Prompt used for Round ${roundNumber}.` },
+        {
+          error: allowed.isPitch
+            ? `Please enter your AI Innovation Architecture & Summary for Round ${roundNumber}.`
+            : `Please enter the original AI Prompt used for Round ${roundNumber}.`,
+        },
         { status: 400 }
       );
     }
@@ -287,11 +303,21 @@ export async function POST(req: NextRequest) {
     }
 
     await dbExecute(
-      `UPDATE team_round_access
-       SET status = 'submitted', completed_at = COALESCE(completed_at, NOW())
-       WHERE team_id = $1 AND round_number = $2`,
+      `INSERT INTO team_round_access (team_id, round_number, status, unlocked_at, completed_at)
+       VALUES ($1, $2, 'submitted', NOW(), NOW())
+       ON CONFLICT (team_id, round_number)
+       DO UPDATE SET status = 'submitted', completed_at = COALESCE(team_round_access.completed_at, NOW())`,
       [team.id, roundNumber]
     );
+
+    let awardedKey = null;
+    if ([1, 2, 3, 5].includes(roundNumber)) {
+      awardedKey = await awardTeamSecurityKey(
+        team.id,
+        roundNumber as 1 | 2 | 3 | 5,
+        `Round ${roundNumber} submission recorded`
+      );
+    }
 
     await logActivity({
       team_id: team.id,
@@ -302,18 +328,27 @@ export async function POST(req: NextRequest) {
       activity_type: existing ? "SUBMISSION_UPDATED" : "SUBMISSION_UPLOADED",
       round_number: roundNumber,
       status: "success",
-      details: { file_name: fileName, file_size: fileSize, title: title || null },
+      details: {
+        file_name: fileName,
+        file_size: fileSize,
+        title: title || null,
+        awarded_key: awardedKey?.key_slug || null,
+      },
     });
 
     publishRealtimeEvent("submission_updated", {
       team_id: team.id,
       round_id: round.id,
       round_number: roundNumber,
+      awarded_key: awardedKey?.key_slug || null,
     });
 
     return NextResponse.json({
       ok: true,
-      message: "Submission uploaded and recorded securely!",
+      message: awardedKey
+        ? `Submission recorded! ${awardedKey.key_name} unlocked for your Guardian Vault!`
+        : "Submission uploaded and recorded securely!",
+      awarded_key: awardedKey,
     });
   } catch (error) {
     console.error("Participant submission error:", error);

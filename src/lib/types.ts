@@ -139,7 +139,94 @@ export interface TimerState {
   updated_at: string;
 }
 
-export type RoundType = "submission_image" | "submission_video" | "escape_room";
+export type RoundType =
+  | "submission_image"
+  | "submission_video"
+  | "escape_room"
+  | "innovation_pitch";
+
+export type SecurityKeySlug =
+  | "creativity_key"
+  | "vision_key"
+  | "intelligence_key"
+  | "cipher_key"
+  | "mastermind_key";
+
+export interface TeamSecurityKeyPublic {
+  round_number: 1 | 2 | 3 | 4 | 5;
+  key_slug: SecurityKeySlug;
+  key_name: string;
+  chapter_title: string;
+  earned: boolean;
+  revoked: boolean;
+  key_token: string | null;
+  awarded_reason: string | null;
+  awarded_at: string | null;
+  // Revealed ONLY after all 5 keys are earned & placed in the Final Vault sequence
+  revealed_symbol: string | null;
+  revealed_label: string | null;
+  revealed_clue: string | null;
+}
+
+export interface NexusBlacksiteLevelPublic {
+  level_number: 1 | 2 | 3 | 4 | 5;
+  environment:
+    | "abandoned_lab"
+    | "encrypted_corridor"
+    | "algorithm_trap"
+    | "ai_detective_room"
+    | "final_lock";
+  title: string;
+  subtitle: string;
+  story_intro: string;
+  question_prompt: string;
+  code_snippet?: string;
+  statements?: Array<{ speaker: string; text: string }>;
+  clue_note?: string;
+  options: Array<{ key: "A" | "B" | "C" | "D"; text: string }>;
+  max_points: number;
+  unlocked: boolean;
+  completed: boolean;
+  attempts: number;
+  success_badge?: string | null;
+  explanation?: string | null;
+}
+
+export interface NexusBlacksiteStatePublic {
+  started: boolean;
+  started_at: string | null;
+  deadline_at: string | null;
+  remaining_seconds: number;
+  current_level: number;
+  completed_levels: number[];
+  wrong_attempts: number;
+  score_points: number;
+  max_points: number;
+  is_completed: boolean;
+  timed_out: boolean;
+  completed_at: string | null;
+  levels: NexusBlacksiteLevelPublic[];
+}
+
+export interface NexusVaultBundlePublic {
+  vault_title: string;
+  is_finale_enabled: boolean;
+  all_five_keys_earned: boolean;
+  earned_keys_count: number;
+  sequence_verified: boolean;
+  vault_status: "locked" | "sequence_ready" | "unlocked";
+  unlocked_at: string | null;
+  attempts: number;
+  inserted_sequence: SecurityKeySlug[];
+  master_password_hint: string | null;
+  slot_clues: Array<{
+    slot: number;
+    key_slug: SecurityKeySlug;
+    symbol: string;
+    label: string;
+    clue: string;
+  }>;
+}
 
 export interface PortalCustomSection {
   id: string;
@@ -281,6 +368,7 @@ export interface LeaderboardEntry {
   round2_score: number;
   round3_score: number;
   round4_score: number;
+  round5_score?: number;
   bridge_score?: number;
   snakes_score?: number;
   bomb_score?: number;

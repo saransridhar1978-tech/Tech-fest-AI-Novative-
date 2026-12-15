@@ -7,6 +7,7 @@ import {
   XCircle,
   Filter,
   Eye,
+  FileText,
   X,
   Save,
 } from "lucide-react";
@@ -91,9 +92,9 @@ export function AdminSubmissionsManager({
           onChange={(e) => setRoundFilter(e.target.value)}
           className="rounded-xl border border-slate-700 bg-slate-950/80 px-3 py-2 text-xs text-white"
         >
-          <option value="all">All Rounds</option>
+          <option value="all">All Submission Rounds</option>
           {rounds
-            .filter((r) => r.round_number <= 3)
+            .filter((r) => r.round_type !== "escape_room" && r.round_number !== 4)
             .map((r) => (
               <option key={r.id} value={String(r.round_number)}>
                 Round {r.round_number}: {r.title}
@@ -150,6 +151,19 @@ export function AdminSubmissionsManager({
                       controls
                       className="h-full w-full object-contain bg-black"
                     />
+                  ) : sub.mime_type === "application/pdf" ||
+                    sub.file_name.toLowerCase().endsWith(".pdf") ? (
+                    <a
+                      href={`/api/files/${sub.file_path}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex flex-col items-center justify-center gap-2 text-amber-200 hover:text-amber-100 p-4 text-center"
+                    >
+                      <FileText className="h-12 w-12 text-amber-300" />
+                      <span className="text-xs font-bold underline">
+                        Open Pitch Deck (PDF)
+                      </span>
+                    </a>
                   ) : (
                     <img
                       src={`/api/files/${sub.file_path}`}
@@ -266,6 +280,22 @@ export function AdminSubmissionsManager({
                   controls
                   className="w-full max-h-[360px]"
                 />
+              ) : selectedSub.mime_type === "application/pdf" ||
+                selectedSub.file_name.toLowerCase().endsWith(".pdf") ? (
+                <div className="flex flex-col items-center justify-center gap-3 py-10 px-4 text-center">
+                  <FileText className="h-14 w-14 text-amber-300" />
+                  <p className="text-sm font-bold text-white">
+                    {selectedSub.file_name}
+                  </p>
+                  <a
+                    href={`/api/files/${selectedSub.file_path}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="rounded-xl bg-amber-500 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-amber-400"
+                  >
+                    Open Pitch Deck PDF in New Tab
+                  </a>
+                </div>
               ) : (
                 <img
                   src={`/api/files/${selectedSub.file_path}`}

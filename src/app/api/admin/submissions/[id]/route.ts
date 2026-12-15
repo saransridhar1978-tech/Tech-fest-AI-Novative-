@@ -4,6 +4,7 @@ import { dbExecute, dbQueryOne } from "@/lib/db";
 import { logActivity } from "@/lib/activity";
 import { recalculateLeaderboard } from "@/lib/leaderboard";
 import { publishRealtimeEvent } from "@/lib/realtime";
+import { awardTeamSecurityKey } from "@/lib/nexus-service";
 
 export async function PATCH(
   req: NextRequest,
@@ -107,6 +108,19 @@ export async function PATCH(
         );
       }
       await recalculateLeaderboard();
+    }
+
+    if (status === "accepted" && [1, 2, 3, 5].includes(sub.round_number)) {
+      await awardTeamSecurityKey(
+        sub.team_id,
+        sub.round_number as 1 | 2 | 3 | 5,
+        `Verified & approved by Admin (${admin.email})`
+      );
+    } else if (status === "rejected" && [1, 2, 3, 5].includes(sub.round_number)) {
+      await dbExecute(
+        `DELETE FROM team_security_keys WHERE team_id = $1 AND round_number = $2`,
+        [sub.team_id, sub.round_number]
+      );
     }
 
     await logActivity({

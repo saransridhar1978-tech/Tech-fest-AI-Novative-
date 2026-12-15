@@ -3,6 +3,11 @@ import { getAuthenticatedParticipant } from "@/lib/auth";
 import { dbExecute, dbQuery, dbQueryOne } from "@/lib/db";
 import { computeLiveTimer } from "@/lib/realtime";
 import { getParticipantCodingGamesBundle } from "@/lib/coding-games-service";
+import {
+  getNexusBlacksiteState,
+  getNexusVaultBundle,
+  getTeamSecurityKeysPublic,
+} from "@/lib/nexus-service";
 
 export const dynamic = "force-dynamic";
 
@@ -390,7 +395,13 @@ export async function GET() {
 
     const activeRound = bundle.rounds.find((r) => r.is_active) ?? null;
 
-    const codingGames = await getParticipantCodingGamesBundle(team.id);
+    const [codingGames, securityKeys, nexusBlacksite, nexusVault] =
+      await Promise.all([
+        getParticipantCodingGamesBundle(team.id),
+        getTeamSecurityKeysPublic(team.id),
+        getNexusBlacksiteState(team.id),
+        getNexusVaultBundle(team.id),
+      ]);
 
     return NextResponse.json({
       team: { ...team, participants: bundle.participants },
@@ -413,6 +424,9 @@ export async function GET() {
       submissions,
       escape_stages: escapeStages,
       coding_games: codingGames,
+      security_keys: securityKeys,
+      nexus_blacksite: nexusBlacksite,
+      nexus_vault: nexusVault,
       released_scores: bundle.released_scores,
       leaderboard: bundle.leaderboard,
       server_now: new Date().toISOString(),

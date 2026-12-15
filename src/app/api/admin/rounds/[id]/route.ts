@@ -37,7 +37,12 @@ export async function PATCH(
 
     const nextType =
       body.round_type &&
-      ["submission_image", "submission_video", "escape_room"].includes(
+      [
+        "submission_image",
+        "submission_video",
+        "escape_room",
+        "innovation_pitch",
+      ].includes(
         String(body.round_type)
       )
         ? String(body.round_type)

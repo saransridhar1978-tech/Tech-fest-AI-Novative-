@@ -20,6 +20,7 @@ import {
   Radio,
   CheckCircle2,
   AlertCircle,
+  KeyRound,
 } from "lucide-react";
 import { AiArenaBackground } from "@/components/AiArenaBackground";
 import { ArenaLogo } from "@/components/ArenaLogo";
@@ -39,6 +40,10 @@ import {
   AdminEscapeManager,
   type AdminCodingGamesPayload,
 } from "@/components/admin/AdminEscapeManager";
+import {
+  AdminNexusControl,
+  type AdminNexusPayload,
+} from "@/components/admin/AdminNexusControl";
 import { AdminLeaderboardManager } from "@/components/admin/AdminLeaderboardManager";
 import { AdminActivityRecords } from "@/components/admin/AdminActivityRecords";
 import { AdminSettingsManager } from "@/components/admin/AdminSettingsManager";
@@ -67,6 +72,7 @@ type AdminTab =
   | "buzzer"
   | "scoring"
   | "leaderboard"
+  | "nexus"
   | "escape"
   | "activity"
   | "settings";
@@ -108,6 +114,7 @@ interface AdminOverviewData {
     submitted_answer: string | null;
   }>;
   coding_games_admin?: AdminCodingGamesPayload;
+  nexus_admin?: AdminNexusPayload;
   leaderboard: LeaderboardEntry[];
   settings: EventSettings;
   admin_users: (AdminUser & { assigned_room_number?: string | null })[];
@@ -205,6 +212,15 @@ export default function AdminDashboardPage() {
     { id: "buzzer", label: "Buzzer Control", icon: BellRing },
     { id: "scoring", label: "Scoring Management", icon: Award },
     { id: "leaderboard", label: "Leaderboard", icon: Trophy },
+    {
+      id: "nexus",
+      label: "Nexus Keys & Final Vault",
+      icon: KeyRound,
+      badge:
+        data.nexus_admin?.vault_unlocks?.filter(
+          (v) => v.vault_status === "unlocked"
+        ).length || undefined,
+    },
     {
       id: "escape",
       label: "Round 4 Games Monitor",
@@ -514,12 +530,20 @@ export default function AdminDashboardPage() {
                                   s.team_id === t.id && s.round_id === activeRound.id
                               )
                             : null;
-                          const teamEscapeDone = data.team_progress.filter(
-                            (p) => p.team_id === t.id && p.status === "completed"
-                          ).length;
-                          const totalEscapeStages = data.escape_stages.filter(
-                            (st) => st.is_enabled
-                          ).length;
+                          const teamBlacksite =
+                            data.nexus_admin?.blacksite_progress?.find(
+                              (b) => b.team_id === t.id
+                            );
+                          const teamEscapeDone = teamBlacksite
+                            ? Array.isArray(teamBlacksite.completed_levels)
+                              ? teamBlacksite.completed_levels.length
+                              : 0
+                            : data.team_progress.filter(
+                                (p) => p.team_id === t.id && p.status === "completed"
+                              ).length;
+                          const totalEscapeStages = teamBlacksite
+                            ? 5
+                            : data.escape_stages.filter((st) => st.is_enabled).length || 5;
 
                           return (
                             <tr key={t.id} className="hover:bg-purple-500/5">
@@ -647,6 +671,14 @@ export default function AdminDashboardPage() {
               entries={data.leaderboard}
               teams={data.teams}
               settings={data.settings}
+              onUpdated={loadData}
+            />
+          )}
+
+          {activeTab === "nexus" && (
+            <AdminNexusControl
+              teams={data.teams}
+              nexusAdmin={data.nexus_admin}
               onUpdated={loadData}
             />
           )}

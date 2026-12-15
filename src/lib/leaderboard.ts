@@ -49,6 +49,10 @@ export async function recalculateLeaderboard(): Promise<void> {
      GROUP BY team_id`
   );
 
+  const blacksiteRows = await dbQuery<{ team_id: string; points: string }>(
+    `SELECT team_id, score_points::text AS points FROM nexus_blacksite_progress`
+  );
+
   const escapeMap = new Map<string, number>();
   for (const row of round4PointsRows) {
     if (Number(row.points) > 0) {
@@ -56,6 +60,11 @@ export async function recalculateLeaderboard(): Promise<void> {
     }
   }
   for (const row of codingGameRows) {
+    if (Number(row.points) > 0) {
+      escapeMap.set(row.team_id, Number(row.points));
+    }
+  }
+  for (const row of blacksiteRows) {
     if (Number(row.points) > 0) {
       escapeMap.set(row.team_id, Number(row.points));
     }
@@ -73,6 +82,7 @@ export async function recalculateLeaderboard(): Promise<void> {
     r2: number;
     r3: number;
     r4: number;
+    r5: number;
     total: number;
     escapeCompleted: boolean;
     escapeTimeSec: number | null;
@@ -84,7 +94,8 @@ export async function recalculateLeaderboard(): Promise<void> {
     const r2 = teamScores[2] ?? 0;
     const r3 = teamScores[3] ?? 0;
     const r4 = teamScores[4] ?? escapeMap.get(t.id) ?? 0;
-    const total = r1 + r2 + r3 + r4;
+    const r5 = teamScores[5] ?? 0;
+    const total = r1 + r2 + r3 + r4 + r5;
 
     const escapeCompleted = Boolean(t.escape_completed_at);
     let escapeTimeSec: number | null = null;
@@ -105,6 +116,7 @@ export async function recalculateLeaderboard(): Promise<void> {
       r2,
       r3,
       r4,
+      r5,
       total,
       escapeCompleted,
       escapeTimeSec,
@@ -129,10 +141,11 @@ export async function recalculateLeaderboard(): Promise<void> {
            round2_score = $3,
            round3_score = $4,
            round4_score = $5,
-           total_score = $6,
-           escape_completed = $7,
-           escape_time_seconds = $8,
-           rank_position = $9,
+           round5_score = $6,
+           total_score = $7,
+           escape_completed = $8,
+           escape_time_seconds = $9,
+           rank_position = $10,
            updated_at = NOW()
        WHERE team_id = $1`,
       [
@@ -141,6 +154,7 @@ export async function recalculateLeaderboard(): Promise<void> {
         c.r2,
         c.r3,
         c.r4,
+        c.r5,
         c.total,
         c.escapeCompleted,
         c.escapeTimeSec,

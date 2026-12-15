@@ -7,6 +7,8 @@ import {
   Film,
   Image as ImageIcon,
   LockKeyhole,
+  FileText,
+  KeyRound,
   History,
   Trophy,
   LogOut,
@@ -17,6 +19,7 @@ import {
   Mail,
   Megaphone,
   Layers,
+  Shield,
 } from "lucide-react";
 import { AiArenaBackground } from "@/components/AiArenaBackground";
 import { ArenaLogo } from "@/components/ArenaLogo";
@@ -25,22 +28,27 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 import { SyncedCountdown } from "@/components/SyncedCountdown";
 import { LeaderboardTable } from "@/components/LeaderboardTable";
 import { Arena3DStage } from "@/components/three/Arena3DStage";
+import { SecurityKey3D } from "@/components/three/SecurityKey3D";
 import { SubmissionRoundPanel } from "@/components/participant/SubmissionRoundPanel";
-import { EscapeRoomPanel } from "@/components/participant/EscapeRoomPanel";
+import { NexusBlacksiteWorld } from "@/components/participant/NexusBlacksiteWorld";
+import { NexusFinalVaultPanel } from "@/components/participant/NexusFinalVaultPanel";
 import type { CodingGameRoundBundle } from "@/lib/coding-games-service";
 import { formatISTDateTime } from "@/lib/time";
 import type {
   EventSettings,
   LeaderboardEntry,
+  NexusBlacksiteStatePublic,
+  NexusVaultBundlePublic,
   Participant,
   PortalConfig,
   RiddleStagePublic,
   Round,
   Submission,
+  TeamSecurityKeyPublic,
   TimerState,
 } from "@/lib/types";
 
-type PortalTab = string; // "round:<round_number>" | "history" | "leaderboard"
+type PortalTab = string; // "round:<round_number>" | "vault" | "history" | "leaderboard"
 
 interface ParticipantPortalData {
   team: {
@@ -61,6 +69,9 @@ interface ParticipantPortalData {
   submissions: Submission[];
   escape_stages: RiddleStagePublic[];
   coding_games?: CodingGameRoundBundle[];
+  security_keys?: TeamSecurityKeyPublic[];
+  nexus_blacksite?: NexusBlacksiteStatePublic;
+  nexus_vault?: NexusVaultBundlePublic;
   released_scores: Array<{
     round_id: string;
     round_number: number;
@@ -195,6 +206,9 @@ export default function ParticipantPortalPage() {
     if (r.round_type === "escape_room" || r.round_number === 4) {
       return LockKeyhole;
     }
+    if (r.round_type === "innovation_pitch" || r.round_number === 5) {
+      return Shield;
+    }
     if (r.round_type === "submission_video" || r.round_number === 2) {
       return Film;
     }
@@ -203,6 +217,8 @@ export default function ParticipantPortalPage() {
     return Layers;
   };
 
+  const securityKeys = data.security_keys ?? [];
+  const earnedKeyCount = securityKeys.filter((k) => k.earned).length;
   const showHistory = portalConfig?.show_submissions_history !== false;
   const navItems: Array<{
     id: PortalTab;
@@ -212,10 +228,16 @@ export default function ParticipantPortalPage() {
   }> = [
     ...enabledRounds.map((r) => ({
       id: `round:${r.round_number}`,
-      label: `R${r.round_number}: ${r.title.replace(/^Round \d+:\s*/i, "")}`,
+      label: `Ch.${r.round_number}: ${r.title.replace(/^Round \d+:\s*/i, "")}`,
       icon: roundIcon(r),
       isLive: r.is_active,
     })),
+    {
+      id: "vault",
+      label: `Final Vault (${earnedKeyCount}/5 Keys)`,
+      icon: KeyRound,
+      isLive: data.nexus_vault?.vault_status === "unlocked",
+    },
     ...(showHistory
       ? [{ id: "history", label: "Submissions & Results", icon: History }]
       : []),
@@ -324,7 +346,7 @@ export default function ParticipantPortalPage() {
             <div className="lg:col-span-8 space-y-3">
               <div className="inline-flex items-center gap-2 rounded-full border border-purple-400/35 bg-purple-500/15 px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-purple-200">
                 <Sparkles className="h-3.5 w-3.5 text-cyan-300" />
-                Participant Competition Deck
+                TEAM GUARDIANS • THE NEXUS CONSPIRACY
               </div>
               <h1 className="text-2xl sm:text-3xl font-black tracking-tight bg-gradient-to-r from-white via-purple-200 to-cyan-200 bg-clip-text text-transparent">
                 {data.team.team_name}
@@ -464,15 +486,44 @@ export default function ParticipantPortalPage() {
               </div>
             )}
 
+            {/* Guardian 5-Key Armory Progress Strip */}
+            {securityKeys.length > 0 && (
+              <div className="space-y-2.5 pt-1">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="font-mono-tech text-xs font-bold uppercase tracking-wider text-cyan-300 flex items-center gap-1.5">
+                    <KeyRound className="h-3.5 w-3.5" />
+                    ORBIT AI Security Keys Collected ({earnedKeyCount} / 5)
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab("vault")}
+                    className="text-xs font-bold text-amber-300 hover:text-amber-200 underline"
+                  >
+                    Open Final Override Vault →
+                  </button>
+                </div>
+                <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-5">
+                  {securityKeys.map((k) => (
+                    <SecurityKey3D
+                      key={k.key_slug}
+                      securityKey={k}
+                      compact
+                      onClick={() => setActiveTab(`round:${k.round_number}`)}
+                    />
+                  ))}
+                </div>
+              </div>
+            )}
+
             {/* Dynamic Round Progress Strip */}
             {portalConfig?.show_progress_strip !== false && enabledRounds.length > 0 && (
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
                 {enabledRounds.map((r) => {
                   const sub = subForRound(r.id);
                   const isEscape =
                     r.round_type === "escape_room" || r.round_number === 4;
                   const isDone = isEscape
-                    ? Boolean(data.team.escape_completed_at)
+                    ? Boolean(data.nexus_blacksite?.is_completed || data.team.escape_completed_at)
                     : sub?.status === "accepted" || Boolean(sub);
                   return (
                     <button
@@ -524,12 +575,13 @@ export default function ParticipantPortalPage() {
         {selectedRound &&
           (selectedRound.round_type === "escape_room" ||
           selectedRound.round_number === 4 ? (
-            <EscapeRoomPanel
-              round={selectedRound}
-              codingGames={data.coding_games ?? []}
-              escapeCompletedAt={data.team.escape_completed_at}
-              onProgressUpdated={loadData}
-            />
+            data.nexus_blacksite ? (
+              <NexusBlacksiteWorld
+                blacksite={data.nexus_blacksite}
+                securityKeys={securityKeys}
+                onSync={loadData}
+              />
+            ) : null
           ) : (
             <SubmissionRoundPanel
               round={selectedRound}
@@ -538,6 +590,14 @@ export default function ParticipantPortalPage() {
               onSubmitted={loadData}
             />
           ))}
+
+        {effectiveTab === "vault" && data.nexus_vault && (
+          <NexusFinalVaultPanel
+            vault={data.nexus_vault}
+            securityKeys={securityKeys}
+            onSync={loadData}
+          />
+        )}
 
         {effectiveTab === "history" && showHistory && (
           <div className="space-y-6">
@@ -579,6 +639,19 @@ export default function ParticipantPortalPage() {
                           controls
                           className="w-full max-h-44 rounded-xl bg-black"
                         />
+                      ) : sub.mime_type === "application/pdf" ||
+                        sub.file_name.toLowerCase().endsWith(".pdf") ? (
+                        <a
+                          href={`/api/files/${sub.file_path}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex flex-col items-center justify-center gap-2 rounded-xl border border-amber-400/35 bg-amber-950/20 py-7 px-3 text-amber-200 hover:bg-amber-950/35"
+                        >
+                          <FileText className="h-9 w-9 text-amber-300" />
+                          <span className="text-xs font-bold underline">
+                            Open Pitch Deck (PDF)
+                          </span>
+                        </a>
                       ) : (
                         <img
                           src={`/api/files/${sub.file_path}`}

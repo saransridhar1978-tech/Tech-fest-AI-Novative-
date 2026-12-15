@@ -19,7 +19,12 @@ export async function POST(req: NextRequest) {
     const topic = String(body.topic || "").trim() || null;
     const description = String(body.description || "").trim() || null;
     const rawType = String(body.round_type || "submission_image");
-    const roundType = ["submission_image", "submission_video", "escape_room"].includes(rawType)
+    const roundType = [
+      "submission_image",
+      "submission_video",
+      "escape_room",
+      "innovation_pitch",
+    ].includes(rawType)
       ? rawType
       : "submission_image";
 
@@ -48,6 +53,8 @@ export async function POST(req: NextRequest) {
     const allowedFormats =
       roundType === "submission_video"
         ? ["mp4", "webm", "mov"]
+        : roundType === "innovation_pitch"
+        ? ["pdf", "png", "jpg", "jpeg", "webp"]
         : roundType === "submission_image"
         ? ["png", "jpg", "jpeg", "webp"]
         : [];
