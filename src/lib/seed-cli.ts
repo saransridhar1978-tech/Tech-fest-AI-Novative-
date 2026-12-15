@@ -2,7 +2,7 @@ import { getDb } from "./db";
 
 async function main() {
   await getDb();
-  console.log("AI ARENA database initialized and seeded successfully.");
+  console.log("AI NOVATIVE database initialized and seeded successfully.");
   process.exit(0);
 }
 

@@ -55,7 +55,7 @@ export function ArenaLogo({ size = "md" }: { size?: "sm" | "md" | "lg" }) {
         <span
           className={`${textSize} font-bold tracking-wider bg-gradient-to-r from-white via-purple-200 to-cyan-300 bg-clip-text text-transparent`}
         >
-          AI ARENA
+          AI NOVATIVE
         </span>
         {size !== "sm" && (
           <span className="text-[10px] font-medium tracking-[0.22em] text-purple-300/80 uppercase mt-0.5">

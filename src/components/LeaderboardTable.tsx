@@ -31,7 +31,7 @@ export function LeaderboardTable({
               </p>
               <p className="text-sm sm:text-base font-bold text-white mt-0.5">
                 {announcementMessage ||
-                  "Congratulations to all finalists and champions of AI ARENA!"}
+                  "Congratulations to all finalists and champions of AI NOVATIVE!"}
               </p>
             </div>
           </div>
@@ -45,7 +45,7 @@ export function LeaderboardTable({
             <div className="pointer-events-none absolute -top-12 h-36 w-36 rounded-full bg-amber-400/20 blur-3xl" />
             <Arena3DStage variant="trophy_podium" className="h-44 sm:h-52 w-full" />
             <p className="mt-1 text-[11px] font-bold uppercase tracking-widest text-amber-300">
-              AI ARENA Championship Standings
+              AI NOVATIVE Championship Standings
             </p>
           </div>
 

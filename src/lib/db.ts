@@ -374,7 +374,7 @@ CREATE TABLE IF NOT EXISTS leaderboards (
 
 CREATE TABLE IF NOT EXISTS event_settings (
   id INTEGER PRIMARY KEY DEFAULT 1 CHECK (id = 1),
-  event_name VARCHAR(120) NOT NULL DEFAULT 'AI ARENA',
+  event_name VARCHAR(120) NOT NULL DEFAULT 'AI NOVATIVE',
   tagline VARCHAR(255) NOT NULL DEFAULT 'Think. Create. Innovate. Conquer.',
   intro_text TEXT NOT NULL,
   results_published BOOLEAN NOT NULL DEFAULT FALSE,
@@ -384,14 +384,14 @@ CREATE TABLE IF NOT EXISTS event_settings (
   schedule JSONB NOT NULL DEFAULT '[]'::jsonb,
   rules JSONB NOT NULL DEFAULT '[]'::jsonb,
   contact_info JSONB NOT NULL DEFAULT '{}'::jsonb,
-  portal_config JSONB NOT NULL DEFAULT '{"show_banner":true,"banner_title":"AI ARENA Live Control","banner_message":"Welcome to AI ARENA! Access your enabled competition rounds below and submit before the admin deadline.","show_team_card":true,"show_progress_strip":true,"show_instructions":true,"show_reference_assets":true,"show_submissions_history":true,"allow_submissions":true,"custom_sections":[]}'::jsonb,
+  portal_config JSONB NOT NULL DEFAULT '{"show_banner":true,"banner_title":"AI NOVATIVE Live Control","banner_message":"Welcome to AI NOVATIVE! Access your enabled competition rounds below and submit before the admin deadline.","show_team_card":true,"show_progress_strip":true,"show_instructions":true,"show_reference_assets":true,"show_submissions_history":true,"allow_submissions":true,"custom_sections":[]}'::jsonb,
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
 ALTER TABLE rounds DROP CONSTRAINT IF EXISTS rounds_round_number_check;
 ALTER TABLE rounds ADD CONSTRAINT rounds_round_number_check CHECK (round_number >= 1);
 ALTER TABLE rounds ADD COLUMN IF NOT EXISTS round_type VARCHAR(40) NOT NULL DEFAULT 'submission_image';
-ALTER TABLE event_settings ADD COLUMN IF NOT EXISTS portal_config JSONB NOT NULL DEFAULT '{"show_banner":true,"banner_title":"AI ARENA Live Control","banner_message":"Welcome to AI ARENA! Access your enabled competition rounds below and submit before the admin deadline.","show_team_card":true,"show_progress_strip":true,"show_instructions":true,"show_reference_assets":true,"show_submissions_history":true,"allow_submissions":true,"custom_sections":[]}'::jsonb;
+ALTER TABLE event_settings ADD COLUMN IF NOT EXISTS portal_config JSONB NOT NULL DEFAULT '{"show_banner":true,"banner_title":"AI NOVATIVE Live Control","banner_message":"Welcome to AI NOVATIVE! Access your enabled competition rounds below and submit before the admin deadline.","show_team_card":true,"show_progress_strip":true,"show_instructions":true,"show_reference_assets":true,"show_submissions_history":true,"allow_submissions":true,"custom_sections":[]}'::jsonb;
 
 CREATE TABLE IF NOT EXISTS event_keys (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),

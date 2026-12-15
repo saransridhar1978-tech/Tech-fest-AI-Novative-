@@ -6,6 +6,7 @@ import {
   Sparkles,
   Film,
   Image as ImageIcon,
+  Lock,
   LockKeyhole,
   FileText,
   KeyRound,
@@ -219,24 +220,36 @@ export default function ParticipantPortalPage() {
 
   const securityKeys = data.security_keys ?? [];
   const earnedKeyCount = securityKeys.filter((k) => k.earned).length;
+  const allFiveKeysEarned = earnedKeyCount >= 5;
   const showHistory = portalConfig?.show_submissions_history !== false;
   const navItems: Array<{
     id: PortalTab;
     label: string;
     icon: typeof Sparkles;
     isLive?: boolean;
+    disabled?: boolean;
+    locked?: boolean;
   }> = [
-    ...enabledRounds.map((r) => ({
-      id: `round:${r.round_number}`,
-      label: `Ch.${r.round_number}: ${r.title.replace(/^Round \d+:\s*/i, "")}`,
-      icon: roundIcon(r),
-      isLive: r.is_active,
-    })),
+    ...enabledRounds.map((r) => {
+      const unlocked = r.is_unlocked_for_team !== false;
+      return {
+        id: `round:${r.round_number}`,
+        label: `Ch.${r.round_number}: ${r.title.replace(/^Round \d+:\s*/i, "")}`,
+        icon: unlocked ? roundIcon(r) : Lock,
+        isLive: r.is_active && unlocked,
+        disabled: !unlocked,
+        locked: !unlocked,
+      };
+    }),
     {
       id: "vault",
-      label: `Final Vault (${earnedKeyCount}/5 Keys)`,
-      icon: KeyRound,
+      label: allFiveKeysEarned
+        ? "Final Vault (5/5 Keys)"
+        : `Final Vault (Locked ${earnedKeyCount}/5)`,
+      icon: allFiveKeysEarned ? KeyRound : Lock,
       isLive: data.nexus_vault?.vault_status === "unlocked",
+      disabled: !allFiveKeysEarned,
+      locked: !allFiveKeysEarned,
     },
     ...(showHistory
       ? [{ id: "history", label: "Submissions & Results", icon: History }]
@@ -246,10 +259,11 @@ export default function ParticipantPortalPage() {
       : []),
   ];
 
-  // Ensure activeTab remains valid if admin disables a round or toggles a tab
-  const effectiveTab = navItems.some((n) => n.id === activeTab)
-    ? activeTab
-    : navItems[0]?.id || "";
+  // Ensure activeTab remains valid & never sits on a locked round or locked vault
+  const activeNavItem = navItems.find((n) => n.id === activeTab);
+  const firstOpenNav = navItems.find((n) => !n.disabled) || navItems[0];
+  const effectiveTab =
+    activeNavItem && !activeNavItem.disabled ? activeTab : firstOpenNav?.id || "";
 
   const selectedRoundNumber = effectiveTab.startsWith("round:")
     ? Number(effectiveTab.split(":")[1])
@@ -319,9 +333,19 @@ export default function ParticipantPortalPage() {
               <button
                 key={item.id}
                 type="button"
-                onClick={() => setActiveTab(item.id)}
+                disabled={Boolean(item.disabled)}
+                onClick={() => !item.disabled && setActiveTab(item.id)}
+                title={
+                  item.locked
+                    ? item.id === "vault"
+                      ? "Collect all 5 Security Keys to unlock Final Override Vault"
+                      : "Complete previous chapter first to unlock"
+                    : undefined
+                }
                 className={`inline-flex shrink-0 items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
-                  active
+                  item.disabled
+                    ? "text-slate-500 bg-slate-950/40 border border-slate-800/70 cursor-not-allowed opacity-65"
+                    : active
                     ? "bg-gradient-to-r from-purple-600 to-cyan-500 text-white shadow-lg"
                     : "text-slate-300 hover:bg-slate-900/80 hover:text-white"
                 }`}
@@ -363,7 +387,7 @@ export default function ParticipantPortalPage() {
                     {activeRound ? `Round ${activeRound.round_number} (${activeRound.title.replace(/^Round \d+:\s*/i, "")})` : "All Rounds Overview"}
                   </span>
                 </div>
-                {activeRound && (
+                {activeRound && activeRound.is_unlocked_for_team !== false && (
                   <button
                     type="button"
                     onClick={() => setActiveTab(`round:${activeRound.round_number}`)}
@@ -496,21 +520,38 @@ export default function ParticipantPortalPage() {
                   </p>
                   <button
                     type="button"
-                    onClick={() => setActiveTab("vault")}
-                    className="text-xs font-bold text-amber-300 hover:text-amber-200 underline"
+                    disabled={!allFiveKeysEarned}
+                    onClick={() => allFiveKeysEarned && setActiveTab("vault")}
+                    className={`text-xs font-bold transition ${
+                      allFiveKeysEarned
+                        ? "text-amber-300 hover:text-amber-200 underline cursor-pointer"
+                        : "text-slate-500 cursor-not-allowed"
+                    }`}
                   >
-                    Open Final Override Vault →
+                    {allFiveKeysEarned
+                      ? "Open Final Override Vault →"
+                      : `Final Override Vault Locked (${earnedKeyCount}/5 Keys)`}
                   </button>
                 </div>
                 <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-5">
-                  {securityKeys.map((k) => (
-                    <SecurityKey3D
-                      key={k.key_slug}
-                      securityKey={k}
-                      compact
-                      onClick={() => setActiveTab(`round:${k.round_number}`)}
-                    />
-                  ))}
+                  {securityKeys.map((k) => {
+                    const targetRound = enabledRounds.find(
+                      (r) => r.round_number === k.round_number
+                    );
+                    const canOpen = targetRound?.is_unlocked_for_team !== false;
+                    return (
+                      <SecurityKey3D
+                        key={k.key_slug}
+                        securityKey={k}
+                        compact
+                        onClick={
+                          canOpen
+                            ? () => setActiveTab(`round:${k.round_number}`)
+                            : undefined
+                        }
+                      />
+                    );
+                  })}
                 </div>
               </div>
             )}
@@ -520,6 +561,7 @@ export default function ParticipantPortalPage() {
               <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
                 {enabledRounds.map((r) => {
                   const sub = subForRound(r.id);
+                  const unlocked = r.is_unlocked_for_team !== false;
                   const isEscape =
                     r.round_type === "escape_room" || r.round_number === 4;
                   const isDone = isEscape
@@ -529,9 +571,12 @@ export default function ParticipantPortalPage() {
                     <button
                       key={r.id}
                       type="button"
-                      onClick={() => setActiveTab(`round:${r.round_number}`)}
+                      disabled={!unlocked}
+                      onClick={() => unlocked && setActiveTab(`round:${r.round_number}`)}
                       className={`rounded-xl border px-3 py-2 flex items-center justify-between text-xs text-left transition ${
-                        r.is_active
+                        !unlocked
+                          ? "border-slate-800/80 bg-slate-950/35 opacity-60 cursor-not-allowed"
+                          : r.is_active
                           ? "border-cyan-400/50 bg-cyan-950/25"
                           : "border-slate-800 bg-slate-950/50 hover:border-purple-500/40"
                       }`}
@@ -539,7 +584,9 @@ export default function ParticipantPortalPage() {
                       <span className="font-semibold text-slate-200 truncate">
                         R{r.round_number}: {r.title.replace(/^Round \d+:\s*/i, "")}
                       </span>
-                      {isDone ? (
+                      {!unlocked ? (
+                        <Lock className="h-3.5 w-3.5 text-slate-500 shrink-0" />
+                      ) : isDone ? (
                         <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400 shrink-0" />
                       ) : (
                         <span className="text-[10px] font-bold text-cyan-300 shrink-0">
@@ -571,9 +618,20 @@ export default function ParticipantPortalPage() {
           </div>
         )}
 
-        {/* Enabled Round Content */}
+        {/* Enabled Round Content (Enforces sequential lock gate) */}
         {selectedRound &&
-          (selectedRound.round_type === "escape_room" ||
+          (selectedRound.is_unlocked_for_team === false ? (
+            <div className="glass-card rounded-3xl border border-rose-500/40 bg-slate-950/85 p-8 text-center space-y-3">
+              <Lock className="h-10 w-10 text-rose-400 mx-auto" />
+              <h2 className="font-orbitron text-xl font-black text-white">
+                CHAPTER {selectedRound.round_number} IS LOCKED
+              </h2>
+              <p className="text-sm text-rose-200 max-w-lg mx-auto">
+                {selectedRound.locked_reason ||
+                  "Complete all previous competition chapters in sequence to earn the required Security Key."}
+              </p>
+            </div>
+          ) : selectedRound.round_type === "escape_room" ||
           selectedRound.round_number === 4 ? (
             data.nexus_blacksite ? (
               <NexusBlacksiteWorld
@@ -591,7 +649,7 @@ export default function ParticipantPortalPage() {
             />
           ))}
 
-        {effectiveTab === "vault" && data.nexus_vault && (
+        {effectiveTab === "vault" && data.nexus_vault && allFiveKeysEarned && (
           <NexusFinalVaultPanel
             vault={data.nexus_vault}
             securityKeys={securityKeys}

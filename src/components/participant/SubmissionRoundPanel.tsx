@@ -599,7 +599,7 @@ export function SubmissionRoundPanel({
               {uploading && (
                 <div className="space-y-1.5">
                   <div className="flex justify-between text-xs text-cyan-300">
-                    <span>Uploading to AI ARENA Vault...</span>
+                    <span>Uploading to AI NOVATIVE Vault...</span>
                     <span className="font-mono-tech">{progress}%</span>
                   </div>
                   <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-800">

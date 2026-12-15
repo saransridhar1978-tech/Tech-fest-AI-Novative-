@@ -16,9 +16,9 @@ import type { EventSettings, PortalConfig, PortalCustomSection, Round } from "@/
 
 const DEFAULT_PORTAL_CONFIG: PortalConfig = {
   show_banner: true,
-  banner_title: "AI ARENA Live Control",
+  banner_title: "AI NOVATIVE Live Control",
   banner_message:
-    "Welcome to AI ARENA! Access your enabled competition rounds below and submit before the admin deadline.",
+    "Welcome to AI NOVATIVE! Access your enabled competition rounds below and submit before the admin deadline.",
   show_team_card: true,
   show_progress_strip: true,
   show_instructions: true,

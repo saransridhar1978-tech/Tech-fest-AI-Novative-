@@ -152,7 +152,7 @@ export const DEFAULT_GAME_QUESTIONS = [
     correct_option: "B",
     hint_text: "range(1, 4) loops over 1, 2, and 3 (it stops before 4).",
     points: 2,
-    checkpoint_meta: { scene_type: "destination_reached", scene_name: "AI ARENA Tech Plaza" },
+    checkpoint_meta: { scene_type: "destination_reached", scene_name: "AI NOVATIVE Tech Plaza" },
   },
 
   // ========================

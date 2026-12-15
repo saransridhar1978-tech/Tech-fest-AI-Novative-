@@ -128,7 +128,7 @@ export async function GET(req: NextRequest) {
       status: 200,
       headers: {
         "Content-Type": "text/csv; charset=utf-8",
-        "Content-Disposition": `attachment; filename="ai-arena-activity-logs-${todayIst}.csv"`,
+        "Content-Disposition": `attachment; filename="ai-novative-activity-logs-${todayIst}.csv"`,
         "Cache-Control": "no-store",
       },
     });

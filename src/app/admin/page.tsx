@@ -173,7 +173,7 @@ export default function AdminDashboardPage() {
       <div className="min-h-screen flex items-center justify-center">
         <AiArenaBackground />
         <div className="glass-card rounded-2xl px-6 py-4 text-sm text-cyan-300">
-          Loading AI ARENA Command Center...
+          Loading AI NOVATIVE Command Center...
         </div>
       </div>
     );
@@ -337,7 +337,7 @@ export default function AdminDashboardPage() {
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="inline-flex items-center gap-2 rounded-full border border-purple-400/35 bg-purple-500/15 px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-purple-200">
                         <Radio className="h-3.5 w-3.5 text-emerald-400 animate-pulse" />
-                        AI ARENA Command Telemetry
+                        AI NOVATIVE Command Telemetry
                       </span>
                       <span className="font-mono-tech text-xs text-cyan-300">
                         {data.overview.event_status}

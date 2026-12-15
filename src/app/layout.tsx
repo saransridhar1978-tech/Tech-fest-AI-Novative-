@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "AI ARENA | Think. Create. Innovate. Conquer.",
+  title: "AI NOVATIVE | Think. Create. Innovate. Conquer.",
   description:
-    "Futuristic AI Technical Fest Management Platform featuring AI Meme Creation, AI Movie Maker, AI Image Prompt Challenge, and AI Coding Games.",
+    "AI NOVATIVE — The NEXUS Conspiracy Technical Fest Platform featuring five competition chapters, Security Keys, and NEXUS BLACKSITE.",
 };
 
 const THEME_INIT_SCRIPT = `

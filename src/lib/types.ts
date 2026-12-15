@@ -267,6 +267,8 @@ export interface Round {
   allowed_formats: string[];
   video_duration_limit_sec: number | null;
   max_score: number;
+  is_unlocked_for_team?: boolean;
+  locked_reason?: string | null;
   instructions?: RoundInstruction[];
   reference_assets?: ReferenceAsset[];
   timer?: TimerState | null;

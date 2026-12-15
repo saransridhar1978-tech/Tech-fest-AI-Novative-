@@ -49,7 +49,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({
       ok: true,
       message:
-        "If an active account matches that email address, your recovery request has been logged safely. Contact the AI ARENA administrator or owner to reset access credentials.",
+        "If an active account matches that email address, your recovery request has been logged safely. Contact the AI NOVATIVE administrator or owner to reset access credentials.",
     });
   } catch (error) {
     console.error("Password recovery error:", error);

@@ -47,7 +47,7 @@ const DEFAULT_PROMPT_CHALLENGE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" wi
   <rect x="428" y="160" width="44" height="14" rx="7" fill="#22d3ee"/>
   <path d="M0 490 Q450 430 900 490 L900 600 L0 600 Z" fill="#020617" opacity="0.88"/>
   <line x1="0" y1="530" x2="900" y2="530" stroke="#7c3aed" stroke-width="2" stroke-dasharray="14 8"/>
-  <text x="450" y="570" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="18">AI ARENA - CYBERNETIC SENTINEL AT NEON HORIZON (REFERENCE TARGET)</text>
+  <text x="450" y="570" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="18">AI NOVATIVE - CYBERNETIC SENTINEL AT NEON HORIZON (REFERENCE TARGET)</text>
 </svg>`;
 
 export async function ensureDatabaseSeeded(db: MinimalDb): Promise<void> {
@@ -147,13 +147,13 @@ export async function ensureDatabaseSeeded(db: MinimalDb): Promise<void> {
     { time: "10:45 AM - 11:45 AM", title: "Round 2: AI Movie Maker", description: "Produce a captivating short AI-generated film or reel.", round: 2 },
     { time: "12:00 PM - 12:45 PM", title: "Round 3: AI Image Prompt Challenge", description: "Reverse-engineer the secret visual prompt to recreate the target image.", round: 3 },
     { time: "02:00 PM - 03:30 PM", title: "Round 4: AI Riddle Escape Room (Finals)", description: "Conquer 5 multi-modal cyber gates: quizzes, riddles, live challenges & final mystery.", round: 4 },
-    { time: "04:00 PM - 04:30 PM", title: "Live Leaderboard Reveal & Prize Ceremony", description: "Official score announcement and crowning the AI ARENA Champions.", round: 0 },
+    { time: "04:00 PM - 04:30 PM", title: "Live Leaderboard Reveal & Prize Ceremony", description: "Official score announcement and crowning the AI NOVATIVE Champions.", round: 0 },
   ];
 
   const rules = [
     "Every team must consist of 2 to 4 registered college participants with a verified Team ID and Room Number.",
     "Participants may only use authorized AI tools specified during the round briefing; plagiarism or pre-made assets are disqualified.",
-    "All countdown timers are synchronized with the central AI ARENA server. Manipulating local device clocks will not extend deadlines.",
+    "All countdown timers are synchronized with the central AI NOVATIVE server. Manipulating local device clocks will not extend deadlines.",
     "Submissions automatically lock when the global timer reaches 00:00 unless an administrator grants a resubmission window.",
     "In Round 4 (AI Riddle Escape Room), physical and comedy challenges must be verified in-person by your Room Moderator.",
     "Judges' and Event Coordinators' decisions on creativity, prompt accuracy, and scoring are final.",
@@ -169,10 +169,10 @@ export async function ensureDatabaseSeeded(db: MinimalDb): Promise<void> {
 
   await db.query(
     `INSERT INTO event_settings (id, event_name, tagline, intro_text, results_published, winners_announced, current_active_round, schedule, rules, contact_info)
-     VALUES (1, 'AI ARENA', 'Think. Create. Innovate. Conquer.', $1, FALSE, FALSE, 1, $2::jsonb, $3::jsonb, $4::jsonb)
+     VALUES (1, 'AI NOVATIVE – THE NEXUS CONSPIRACY', 'Think. Create. Innovate. Conquer.', $1, FALSE, FALSE, 1, $2::jsonb, $3::jsonb, $4::jsonb)
      ON CONFLICT (id) DO NOTHING`,
     [
-      "Welcome to AI ARENA — our flagship inter-collegiate Artificial Intelligence Technical Fest. Four intense rounds test your humor, storytelling, prompt engineering mastery, and escape-room problem solving under synchronized live arena conditions.",
+      "Welcome to AI NOVATIVE — our flagship inter-collegiate Artificial Intelligence Technical Fest. Five chapters challenge Team Guardians to reclaim ORBIT AI from the rogue AI NEXUS under synchronized live conditions.",
       JSON.stringify(schedule),
       JSON.stringify(rules),
       JSON.stringify(contactInfo),
@@ -261,7 +261,7 @@ export async function ensureDatabaseSeeded(db: MinimalDb): Promise<void> {
       theme: "THE LAST HUMAN PROTOCOL – ESCAPE FROM THE AI CORE",
       topic: "4 Connected Security Layers Controlled by NEXUS",
       description:
-        "A powerful experimental AI called NEXUS has taken control of the AI ARENA research facility. Breach 4 connected security layers — each solved challenge reveals a clue required for the Final AI Core!",
+        "A powerful experimental AI called NEXUS has taken control of ORBIT AI's research facility. Breach all five connected security locks — capture the CIPHER KEY for The Final Override!",
       is_enabled: true,
       is_active: false,
       submissions_open: true,

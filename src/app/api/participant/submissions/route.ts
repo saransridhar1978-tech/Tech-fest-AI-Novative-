@@ -4,7 +4,10 @@ import { dbExecute, dbQueryOne } from "@/lib/db";
 import { logActivity } from "@/lib/activity";
 import { computeLiveTimer, publishRealtimeEvent } from "@/lib/realtime";
 import { deleteStoredFile, saveUploadedFile } from "@/lib/storage";
-import { awardTeamSecurityKey } from "@/lib/nexus-service";
+import {
+  assertRoundUnlockedForTeam,
+  awardTeamSecurityKey,
+} from "@/lib/nexus-service";
 
 const IMAGE_MIMES = new Set(["image/png", "image/jpeg", "image/jpg", "image/webp"]);
 const VIDEO_MIMES = new Set(["video/mp4", "video/webm", "video/quicktime"]);
@@ -110,6 +113,14 @@ export async function POST(req: NextRequest) {
     if (!round || !round.is_enabled) {
       return NextResponse.json(
         { error: "This round is currently disabled by the administrator." },
+        { status: 403 }
+      );
+    }
+
+    const seqGate = await assertRoundUnlockedForTeam(team.id, roundNumber);
+    if (!seqGate.unlocked) {
+      return NextResponse.json(
+        { error: seqGate.reason || "Complete previous chapters first to unlock this round." },
         { status: 403 }
       );
     }

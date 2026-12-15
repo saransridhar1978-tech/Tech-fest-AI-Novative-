@@ -22,10 +22,10 @@ export function AdminLeaderboardManager({
   const [winnerTeamId, setWinnerTeamId] = useState(
     entries[0]?.team_id || teams[0]?.id || ""
   );
-  const [winnerTitle, setWinnerTitle] = useState("1st Place • AI ARENA Champion");
+  const [winnerTitle, setWinnerTitle] = useState("1st Place • AI NOVATIVE Champion");
   const [announcementMsg, setAnnouncementMsg] = useState(
     settings.announcement_message ||
-      "Congratulations to all finalists and champions of AI ARENA!"
+      "Congratulations to all finalists and champions of AI NOVATIVE!"
   );
 
   const togglePublish = async () => {

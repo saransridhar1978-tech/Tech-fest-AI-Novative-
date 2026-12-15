@@ -6,7 +6,6 @@ import {
   KeyRound,
   Lock,
   RotateCcw,
-  ShieldAlert,
   Sparkles,
   Trophy,
   Unlock,
@@ -366,15 +365,21 @@ export function NexusFinalVaultPanel({
           </div>
         )}
 
-        {/* Missing Keys Warning */}
+        {/* Missing Keys Lock Gate (Vault Entry Strictly Disabled < 5 Keys) */}
         {!vault.all_five_keys_earned && (
-          <div className="rounded-2xl border border-amber-400/35 bg-amber-500/10 p-4 flex items-center gap-3 text-xs text-amber-200">
-            <ShieldAlert className="h-5 w-5 text-amber-300 shrink-0" />
-            <span>
-              Complete all 5 Competition Chapters (Memes, VideoVerse, Brainstorm,
-              NEXUS BLACKSITE, and Innovation Pitch) to earn every Security Key
-              before triggering the ORBIT AI Final Override.
-            </span>
+          <div className="rounded-2xl border border-rose-500/45 bg-rose-950/25 p-5 flex items-start gap-3.5 text-xs text-rose-100">
+            <Lock className="h-6 w-6 text-rose-400 shrink-0 mt-0.5" />
+            <div className="space-y-1">
+              <p className="font-orbitron text-sm font-black uppercase text-white">
+                FINAL OVERRIDE VAULT LOCKED ({vault.earned_keys_count} / 5 KEYS COLLECTED)
+              </p>
+              <p className="text-rose-200/90 leading-relaxed">
+                Vault entry is disabled until your Guardian team earns all 5 Security
+                Keys across Chapters 1 through 5 (Creativity, Vision, Intelligence,
+                Cipher, and Mastermind Keys). Complete the remaining rounds sequentially
+                to unlock this chamber.
+              </p>
+            </div>
           </div>
         )}
       </div>

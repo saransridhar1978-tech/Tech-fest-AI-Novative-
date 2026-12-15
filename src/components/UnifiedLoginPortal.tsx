@@ -301,7 +301,7 @@ export function UnifiedLoginPortal({
           </div>
           <div className="space-y-2">
             <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight bg-gradient-to-r from-white via-purple-200 to-cyan-200 bg-clip-text text-transparent">
-              Welcome to AI ARENA
+              Welcome to AI NOVATIVE
             </h1>
             <p className="text-sm sm:text-base font-medium text-cyan-200/90 tracking-wide">
               Think. Create. Innovate. Conquer.
@@ -316,8 +316,8 @@ export function UnifiedLoginPortal({
               className="h-56 sm:h-64 lg:h-72 w-full"
             />
             <div className="mt-2 flex flex-wrap items-center justify-center lg:justify-between gap-2 border-t border-purple-500/20 pt-2.5 text-[11px] text-slate-300">
-              <span className="font-semibold text-purple-200">4 Interactive AI Rounds</span>
-              <span className="font-mono-tech text-cyan-300">Live Sync • 100-Pt Arena</span>
+              <span className="font-semibold text-purple-200">5 Interactive AI Chapters</span>
+              <span className="font-mono-tech text-cyan-300">Live Sync • 150-Pt Championship</span>
             </div>
           </div>
         </div>
@@ -427,7 +427,7 @@ export function UnifiedLoginPortal({
               </button>
 
               <p className="pt-2 border-t border-slate-800/80 text-center text-xs text-slate-400">
-                New to AI ARENA?{" "}
+                New to AI NOVATIVE?{" "}
                 <button
                   type="button"
                   onClick={() => switchView("participant_register")}
@@ -447,7 +447,7 @@ export function UnifiedLoginPortal({
                   Participant Registration
                 </h2>
                 <p className="text-xs text-slate-400">
-                  Register your team once for direct access to AI ARENA.
+                  Register your team once for direct access to AI NOVATIVE.
                 </p>
               </div>
 
@@ -786,7 +786,7 @@ export function UnifiedLoginPortal({
                 </button>
               </div>
               <p className="text-[11px] text-slate-400 leading-relaxed">
-                Submit your registered email to log a verified password reset request with the AI ARENA coordinators.
+                Submit your registered email to log a verified password reset request with the AI NOVATIVE coordinators.
               </p>
               <div className="flex gap-2">
                 <input

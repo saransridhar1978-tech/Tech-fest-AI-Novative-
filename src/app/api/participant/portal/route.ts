@@ -4,6 +4,7 @@ import { dbExecute, dbQuery, dbQueryOne } from "@/lib/db";
 import { computeLiveTimer } from "@/lib/realtime";
 import { getParticipantCodingGamesBundle } from "@/lib/coding-games-service";
 import {
+  computeRoundUnlockMapForTeam,
   getNexusBlacksiteState,
   getNexusVaultBundle,
   getTeamSecurityKeysPublic,
@@ -395,12 +396,13 @@ export async function GET() {
 
     const activeRound = bundle.rounds.find((r) => r.is_active) ?? null;
 
-    const [codingGames, securityKeys, nexusBlacksite, nexusVault] =
+    const [codingGames, securityKeys, nexusBlacksite, nexusVault, roundUnlockMap] =
       await Promise.all([
         getParticipantCodingGamesBundle(team.id),
         getTeamSecurityKeysPublic(team.id),
         getNexusBlacksiteState(team.id),
         getNexusVaultBundle(team.id),
+        computeRoundUnlockMapForTeam(team.id),
       ]);
 
     return NextResponse.json({
@@ -414,8 +416,11 @@ export async function GET() {
       settings: bundle.settings,
       rounds: bundle.rounds.map((r) => {
         const t = timerMap.get(r.id);
+        const gate = roundUnlockMap.get(r.round_number);
         return {
           ...r,
+          is_unlocked_for_team: gate ? gate.unlocked : true,
+          locked_reason: gate ? gate.reason : null,
           instructions: bundle.instructions.filter((i) => i.round_id === r.id),
           reference_assets: bundle.active_assets.filter((a) => a.round_id === r.id),
           timer: t ?? null,

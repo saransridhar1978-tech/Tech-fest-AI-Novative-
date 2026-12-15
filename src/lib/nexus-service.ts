@@ -411,6 +411,69 @@ export async function getTeamSecurityKeysPublic(
   });
 }
 
+export async function computeRoundUnlockMapForTeam(
+  teamId: string
+): Promise<
+  Map<
+    number,
+    { unlocked: boolean; blocked_by_round: number | null; reason: string | null }
+  >
+> {
+  const [enabledRounds, keyRows] = await Promise.all([
+    dbQuery<{ round_number: number; title: string }>(
+      `SELECT round_number, title FROM rounds WHERE is_enabled = TRUE ORDER BY round_number ASC`
+    ),
+    dbQuery<{ round_number: number }>(
+      `SELECT round_number FROM team_security_keys WHERE team_id = $1 AND revoked = FALSE`,
+      [teamId]
+    ),
+  ]);
+
+  const earnedSet = new Set(keyRows.map((k) => Number(k.round_number)));
+  const map = new Map<
+    number,
+    { unlocked: boolean; blocked_by_round: number | null; reason: string | null }
+  >();
+
+  let firstIncomplete: { round_number: number; title: string } | null = null;
+  for (const r of enabledRounds) {
+    if (!firstIncomplete) {
+      map.set(r.round_number, {
+        unlocked: true,
+        blocked_by_round: null,
+        reason: null,
+      });
+      if (!earnedSet.has(r.round_number)) {
+        firstIncomplete = r;
+      }
+    } else {
+      const reqKey =
+        SECURITY_KEY_CATALOG.find(
+          (k) => k.round_number === firstIncomplete!.round_number
+        )?.key_name || `Chapter ${firstIncomplete.round_number} Key`;
+      map.set(r.round_number, {
+        unlocked: false,
+        blocked_by_round: firstIncomplete.round_number,
+        reason: `Chapter ${r.round_number} is locked! Complete Chapter ${firstIncomplete.round_number} (${firstIncomplete.title}) first to earn the ${reqKey}.`,
+      });
+    }
+  }
+
+  return map;
+}
+
+export async function assertRoundUnlockedForTeam(
+  teamId: string,
+  roundNumber: number
+): Promise<{ unlocked: boolean; blocked_by_round: number | null; reason: string | null }> {
+  const map = await computeRoundUnlockMapForTeam(teamId);
+  const entry = map.get(roundNumber);
+  if (!entry) {
+    return { unlocked: true, blocked_by_round: null, reason: null };
+  }
+  return entry;
+}
+
 function buildBlacksiteStatePublic(
   row: {
     started_at: string | null;

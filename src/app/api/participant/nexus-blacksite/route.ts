@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getAuthenticatedParticipant } from "@/lib/auth";
 import { dbQueryOne } from "@/lib/db";
 import {
+  assertRoundUnlockedForTeam,
   enterNexusBlacksite,
   getNexusBlacksiteState,
   getTeamSecurityKeysPublic,
@@ -33,6 +34,14 @@ export async function POST(req: NextRequest) {
     if (!round4 || !round4.is_enabled) {
       return NextResponse.json(
         { error: "Chapter 4 (NEXUS BLACKSITE) is currently disabled by Administrators." },
+        { status: 403 }
+      );
+    }
+
+    const seqGate = await assertRoundUnlockedForTeam(team.id, 4);
+    if (!seqGate.unlocked) {
+      return NextResponse.json(
+        { error: seqGate.reason || "Complete Chapter 3 first to unlock NEXUS BLACKSITE." },
         { status: 403 }
       );
     }

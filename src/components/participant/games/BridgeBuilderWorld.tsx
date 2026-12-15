@@ -300,7 +300,7 @@ export function BridgeBuilderWorld({
           Mountain Journey Complete! Bridge Builder Conquered!
         </h2>
         <p className="text-sm text-slate-300">
-          Your car drove smoothly from the valley river all the way to AI ARENA Summit!
+          Your car drove smoothly from the valley river all the way to AI NOVATIVE Summit!
         </p>
         <p className="text-base text-slate-200">
           Round 1 Score:{" "}
