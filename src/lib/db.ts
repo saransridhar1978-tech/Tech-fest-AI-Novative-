@@ -398,7 +398,7 @@ CREATE TABLE IF NOT EXISTS event_keys (
   key_code VARCHAR(64) NOT NULL UNIQUE,
   team_id UUID NOT NULL REFERENCES teams(id) ON DELETE CASCADE,
   round_id UUID NOT NULL REFERENCES rounds(id) ON DELETE CASCADE,
-  round_number INTEGER NOT NULL CHECK (round_number BETWEEN 1 AND 4),
+  round_number INTEGER NOT NULL CHECK (round_number BETWEEN 1 AND 5),
   is_active BOOLEAN NOT NULL DEFAULT TRUE,
   expires_at TIMESTAMPTZ,
   usage_count INTEGER NOT NULL DEFAULT 0,
@@ -413,7 +413,7 @@ CREATE TABLE IF NOT EXISTS event_keys (
 CREATE TABLE IF NOT EXISTS team_round_access (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   team_id UUID NOT NULL REFERENCES teams(id) ON DELETE CASCADE,
-  round_number INTEGER NOT NULL CHECK (round_number BETWEEN 1 AND 4),
+  round_number INTEGER NOT NULL CHECK (round_number BETWEEN 1 AND 5),
   event_key_id UUID REFERENCES event_keys(id) ON DELETE SET NULL,
   entered_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   completed_at TIMESTAMPTZ,
@@ -440,7 +440,7 @@ CREATE TABLE IF NOT EXISTS room_access_records (
   team_id UUID NOT NULL REFERENCES teams(id) ON DELETE CASCADE,
   room_id UUID NOT NULL REFERENCES rooms(id) ON DELETE CASCADE,
   room_number VARCHAR(50) NOT NULL,
-  round_number INTEGER NOT NULL CHECK (round_number BETWEEN 1 AND 4),
+  round_number INTEGER NOT NULL CHECK (round_number BETWEEN 1 AND 5),
   verified_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   UNIQUE (team_id, room_id, round_number)
 );

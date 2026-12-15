@@ -303,7 +303,7 @@ export async function POST(req: NextRequest) {
     }
 
     await dbExecute(
-      `INSERT INTO team_round_access (team_id, round_number, status, unlocked_at, completed_at)
+      `INSERT INTO team_round_access (team_id, round_number, status, entered_at, completed_at)
        VALUES ($1, $2, 'submitted', NOW(), NOW())
        ON CONFLICT (team_id, round_number)
        DO UPDATE SET status = 'submitted', completed_at = COALESCE(team_round_access.completed_at, NOW())`,
