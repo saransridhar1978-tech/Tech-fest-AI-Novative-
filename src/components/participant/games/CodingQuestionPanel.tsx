@@ -26,7 +26,7 @@ export function CodingQuestionPanel({
     busy || question.hint_used || question.is_solved || question.question_closed;
 
   return (
-    <div className="rounded-3xl border border-purple-500/35 bg-slate-950/90 backdrop-blur-xl p-4 sm:p-6 space-y-4 shadow-2xl">
+    <div className="glass-card rounded-3xl border border-purple-500/40 p-4 sm:p-6 space-y-4 shadow-2xl">
       {/* Question Header, Points Available & Single-Use Hint */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
         <div className="flex flex-wrap items-center gap-2">

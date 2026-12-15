@@ -8,6 +8,8 @@ export function AiArenaBackground() {
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
@@ -15,13 +17,17 @@ export function AiArenaBackground() {
     let width = (canvas.width = window.innerWidth);
     let height = (canvas.height = window.innerHeight);
 
-    const nodeCount = Math.min(48, Math.max(20, Math.floor(width / 32)));
+    const isMobile = width < 768;
+    const nodeCount = isMobile
+      ? 18
+      : Math.min(44, Math.max(22, Math.floor(width / 36)));
+
     const nodes = Array.from({ length: nodeCount }, () => ({
       x: Math.random() * width,
       y: Math.random() * height,
-      vx: (Math.random() - 0.5) * 0.45,
-      vy: (Math.random() - 0.5) * 0.45,
-      r: Math.random() * 2 + 1.2,
+      vx: (Math.random() - 0.5) * 0.36,
+      vy: (Math.random() - 0.5) * 0.36,
+      r: Math.random() * 1.9 + 1.1,
     }));
 
     const handleResize = () => {
@@ -31,7 +37,11 @@ export function AiArenaBackground() {
     window.addEventListener("resize", handleResize);
 
     const draw = () => {
+      animationId = requestAnimationFrame(draw);
+      if (document.visibilityState === "hidden") return;
+
       ctx.clearRect(0, 0, width, height);
+      const isLight = document.documentElement.dataset.theme === "light";
 
       for (let i = 0; i < nodes.length; i++) {
         const n = nodes[i];
@@ -43,7 +53,9 @@ export function AiArenaBackground() {
 
         ctx.beginPath();
         ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
-        ctx.fillStyle = "rgba(168, 85, 247, 0.65)";
+        ctx.fillStyle = isLight
+          ? "rgba(109, 40, 217, 0.32)"
+          : "rgba(192, 132, 252, 0.58)";
         ctx.fill();
 
         for (let j = i + 1; j < nodes.length; j++) {
@@ -51,19 +63,19 @@ export function AiArenaBackground() {
           const dx = n.x - m.x;
           const dy = n.y - m.y;
           const dist = Math.sqrt(dx * dx + dy * dy);
-          if (dist < 155) {
+          if (dist < 145) {
             ctx.beginPath();
             ctx.moveTo(n.x, n.y);
             ctx.lineTo(m.x, m.y);
-            const alpha = (1 - dist / 155) * 0.22;
-            ctx.strokeStyle = `rgba(34, 211, 238, ${alpha})`;
+            const alpha = (1 - dist / 145) * (isLight ? 0.14 : 0.2);
+            ctx.strokeStyle = isLight
+              ? `rgba(79, 70, 229, ${alpha})`
+              : `rgba(56, 189, 248, ${alpha})`;
             ctx.lineWidth = 1;
             ctx.stroke();
           }
         }
       }
-
-      animationId = requestAnimationFrame(draw);
     };
 
     draw();
@@ -74,12 +86,12 @@ export function AiArenaBackground() {
   }, []);
 
   return (
-    <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-[#030712]">
-      <div className="cyber-grid absolute inset-0 opacity-70" />
-      <div className="animate-float-slow absolute -top-40 -left-32 h-[520px] w-[520px] rounded-full bg-purple-700/20 blur-[130px]" />
-      <div className="animate-float-slow absolute top-1/3 -right-32 h-[480px] w-[480px] rounded-full bg-cyan-500/15 blur-[130px]" />
-      <div className="absolute -bottom-40 left-1/3 h-[420px] w-[420px] rounded-full bg-indigo-800/25 blur-[120px]" />
-      <canvas ref={canvasRef} className="absolute inset-0 opacity-80" />
+    <div className="arena-void-bg pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-gradient-to-br from-[#040312] via-[#0b0724] to-[#06091f]">
+      <div className="cyber-grid absolute inset-0 opacity-65" />
+      <div className="animate-float-slow absolute -top-44 -left-36 h-[560px] w-[560px] rounded-full bg-purple-700/25 blur-[140px]" />
+      <div className="animate-float-slow absolute top-1/4 -right-32 h-[500px] w-[500px] rounded-full bg-violet-600/20 blur-[140px]" />
+      <div className="absolute -bottom-44 left-1/3 h-[460px] w-[460px] rounded-full bg-cyan-500/14 blur-[135px]" />
+      <canvas ref={canvasRef} className="absolute inset-0 opacity-85" />
     </div>
   );
 }

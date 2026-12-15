@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { formatISTDateTime } from "@/lib/time";
 import type { PortalConfig, Round, Submission } from "@/lib/types";
+import { Arena3DStage } from "@/components/three/Arena3DStage";
 
 export function SubmissionRoundPanel({
   round,
@@ -186,11 +187,18 @@ export function SubmissionRoundPanel({
     }
   };
 
+  const sculptureVariant =
+    round.round_number === 1
+      ? "meme_prism"
+      : isVideoRound
+      ? "movie_reel"
+      : "image_sculpture";
+
   return (
-    <div className="space-y-6">
-      {/* Header & Countdown */}
+    <div className="animate-page-enter space-y-6">
+      {/* Header, Unique Round 3D Sculpture & Availability */}
       <div className="grid gap-5 lg:grid-cols-12 items-stretch">
-        <div className="lg:col-span-7 glass-card rounded-3xl p-6 space-y-3">
+        <div className="lg:col-span-7 glass-card glass-card-hover rounded-3xl p-6 space-y-3">
           <div className="flex items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-purple-600/20 border border-purple-500/35 px-3 py-1 text-xs font-bold uppercase tracking-wider text-purple-200">
               <Sparkles className="h-3.5 w-3.5 text-cyan-300" />
@@ -232,7 +240,10 @@ export function SubmissionRoundPanel({
           )}
         </div>
 
-        <div className="lg:col-span-5 glass-card rounded-3xl p-6 flex flex-col justify-between space-y-4">
+        <div className="lg:col-span-5 glass-card glass-card-hover rounded-3xl p-5 flex flex-col justify-between space-y-4">
+          <div className="rounded-2xl border border-purple-500/30 bg-slate-950/55 p-2">
+            <Arena3DStage variant={sculptureVariant} className="h-36 sm:h-40 w-full" />
+          </div>
           <div className="rounded-2xl border border-cyan-500/30 bg-slate-950/80 p-4 space-y-2">
             <div className="flex items-center justify-between">
               <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-cyan-300">
@@ -509,7 +520,7 @@ export function SubmissionRoundPanel({
                 />
               </div>
 
-              <div className="rounded-2xl border-2 border-dashed border-purple-500/40 bg-slate-950/50 p-5 text-center space-y-2">
+              <div className="rounded-2xl border-2 border-dashed border-purple-500/45 bg-slate-950/55 p-5 text-center space-y-2 transition hover:border-purple-400/80 hover:bg-purple-950/20">
                 <Upload className="mx-auto h-7 w-7 text-purple-400" />
                 <p className="text-xs text-slate-300">
                   Select file ({(round.allowed_formats || []).join(", ").toUpperCase()}) • Max {round.max_file_size_mb} MB
@@ -545,7 +556,7 @@ export function SubmissionRoundPanel({
               <button
                 type="submit"
                 disabled={uploading || !file}
-                className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-purple-600 to-cyan-500 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-purple-600/25 transition hover:brightness-110 disabled:opacity-50"
+                className="btn-arena-glow w-full inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-purple-600 to-cyan-500 px-5 py-3 text-sm font-bold text-white disabled:opacity-50"
               >
                 <Upload className="h-4 w-4" />
                 {uploading

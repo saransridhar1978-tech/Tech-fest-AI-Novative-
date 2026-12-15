@@ -26,6 +26,7 @@ import { ArenaLogo } from "@/components/ArenaLogo";
 import { BuzzerAlertSystem } from "@/components/BuzzerAlertSystem";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { formatSeconds } from "@/components/SyncedCountdown";
+import { Arena3DStage } from "@/components/three/Arena3DStage";
 import { AdminTimerControl } from "@/components/admin/AdminTimerControl";
 import { AdminBuzzerControl } from "@/components/admin/AdminBuzzerControl";
 import { AdminRoundManager } from "@/components/admin/AdminRoundManager";
@@ -309,30 +310,132 @@ export default function AdminDashboardPage() {
         </aside>
 
         {/* Active Section Canvas */}
-        <main className="flex-1 min-w-0 space-y-6">
+        <main className="animate-page-enter flex-1 min-w-0 space-y-6">
           {activeTab === "overview" && (
             <div className="space-y-6">
+              {/* Futuristic 3D Control Center Hero & Telemetry Bars */}
+              <div className="glass-card glass-card-hover relative overflow-hidden rounded-3xl border border-purple-500/35 p-5 sm:p-6">
+                <div className="pointer-events-none absolute -top-20 -right-20 h-60 w-60 rounded-full bg-purple-600/20 blur-3xl" />
+                <div className="relative z-10 grid gap-5 lg:grid-cols-12 items-center">
+                  <div className="lg:col-span-8 space-y-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-2 rounded-full border border-purple-400/35 bg-purple-500/15 px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-purple-200">
+                        <Radio className="h-3.5 w-3.5 text-emerald-400 animate-pulse" />
+                        AI ARENA Command Telemetry
+                      </span>
+                      <span className="font-mono-tech text-xs text-cyan-300">
+                        {data.overview.event_status}
+                      </span>
+                    </div>
+                    <h2 className="text-2xl sm:text-3xl font-black tracking-tight bg-gradient-to-r from-white via-purple-200 to-cyan-200 bg-clip-text text-transparent">
+                      Live Arena Operations & Control
+                    </h2>
+                    {/* Animated Telemetry Bars */}
+                    <div className="grid gap-3 sm:grid-cols-3 pt-1">
+                      <div className="rounded-2xl border border-purple-500/25 bg-slate-950/55 p-3 space-y-1.5">
+                        <div className="flex justify-between text-[11px] text-slate-300">
+                          <span>Active Teams</span>
+                          <span className="font-mono-tech font-bold text-emerald-300">
+                            {data.overview.active_teams}/{Math.max(1, data.overview.total_teams)}
+                          </span>
+                        </div>
+                        <div className="h-2 w-full overflow-hidden rounded-full bg-slate-900">
+                          <div
+                            className="h-full rounded-full bg-gradient-to-r from-emerald-400 to-cyan-400 transition-all duration-700"
+                            style={{
+                              width: `${Math.min(
+                                100,
+                                Math.round(
+                                  (data.overview.active_teams /
+                                    Math.max(1, data.overview.total_teams)) *
+                                    100
+                                )
+                              )}%`,
+                            }}
+                          />
+                        </div>
+                      </div>
+                      <div className="rounded-2xl border border-purple-500/25 bg-slate-950/55 p-3 space-y-1.5">
+                        <div className="flex justify-between text-[11px] text-slate-300">
+                          <span>Evaluated Entries</span>
+                          <span className="font-mono-tech font-bold text-purple-300">
+                            {Math.max(0, data.overview.total_submissions - data.overview.pending_submissions)}/
+                            {Math.max(1, data.overview.total_submissions)}
+                          </span>
+                        </div>
+                        <div className="h-2 w-full overflow-hidden rounded-full bg-slate-900">
+                          <div
+                            className="h-full rounded-full bg-gradient-to-r from-purple-500 to-fuchsia-400 transition-all duration-700"
+                            style={{
+                              width: `${Math.min(
+                                100,
+                                data.overview.total_submissions === 0
+                                  ? 0
+                                  : Math.round(
+                                      ((data.overview.total_submissions -
+                                        data.overview.pending_submissions) /
+                                        data.overview.total_submissions) *
+                                        100
+                                    )
+                              )}%`,
+                            }}
+                          />
+                        </div>
+                      </div>
+                      <div className="rounded-2xl border border-purple-500/25 bg-slate-950/55 p-3 space-y-1.5">
+                        <div className="flex justify-between text-[11px] text-slate-300">
+                          <span>Rounds Finished</span>
+                          <span className="font-mono-tech font-bold text-cyan-300">
+                            {data.overview.completed_rounds}/{Math.max(1, data.rounds.length)}
+                          </span>
+                        </div>
+                        <div className="h-2 w-full overflow-hidden rounded-full bg-slate-900">
+                          <div
+                            className="h-full rounded-full bg-gradient-to-r from-cyan-400 to-indigo-500 transition-all duration-700"
+                            style={{
+                              width: `${Math.min(
+                                100,
+                                Math.round(
+                                  (data.overview.completed_rounds /
+                                    Math.max(1, data.rounds.length)) *
+                                    100
+                                )
+                              )}%`,
+                            }}
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="lg:col-span-4">
+                    <div className="rounded-2xl border border-purple-500/25 bg-slate-950/45 p-2">
+                      <Arena3DStage variant="admin_command" className="h-44 sm:h-52 w-full" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+
               {/* 8 Overview KPI Cards */}
               <div className="grid gap-4 grid-cols-2 md:grid-cols-4">
-                <div className="glass-card rounded-2xl p-4">
+                <div className="glass-card glass-card-hover rounded-2xl p-4">
                   <p className="text-xs text-slate-400">Total Registered Teams</p>
                   <p className="mt-1 font-mono-tech text-2xl font-bold text-white">
                     {data.overview.total_teams}
                   </p>
                 </div>
-                <div className="glass-card rounded-2xl p-4">
+                <div className="glass-card glass-card-hover rounded-2xl p-4">
                   <p className="text-xs text-slate-400">Total Participants</p>
                   <p className="mt-1 font-mono-tech text-2xl font-bold text-cyan-300">
                     {data.overview.total_participants}
                   </p>
                 </div>
-                <div className="glass-card rounded-2xl p-4">
+                <div className="glass-card glass-card-hover rounded-2xl p-4">
                   <p className="text-xs text-slate-400">Active Teams</p>
                   <p className="mt-1 font-mono-tech text-2xl font-bold text-emerald-300">
                     {data.overview.active_teams}
                   </p>
                 </div>
-                <div className="glass-card rounded-2xl p-4">
+                <div className="glass-card glass-card-hover rounded-2xl p-4">
                   <p className="text-xs text-slate-400">Current Active Round</p>
                   <p className="mt-1 font-mono-tech text-2xl font-bold text-purple-300">
                     {data.overview.current_active_round
@@ -340,25 +443,25 @@ export default function AdminDashboardPage() {
                       : "None"}
                   </p>
                 </div>
-                <div className="glass-card rounded-2xl p-4">
+                <div className="glass-card glass-card-hover rounded-2xl p-4">
                   <p className="text-xs text-slate-400">Total Submissions</p>
                   <p className="mt-1 font-mono-tech text-2xl font-bold text-white">
                     {data.overview.total_submissions}
                   </p>
                 </div>
-                <div className="glass-card rounded-2xl p-4">
+                <div className="glass-card glass-card-hover rounded-2xl p-4">
                   <p className="text-xs text-slate-400">Pending Evaluations</p>
                   <p className="mt-1 font-mono-tech text-2xl font-bold text-amber-300">
                     {data.overview.pending_submissions}
                   </p>
                 </div>
-                <div className="glass-card rounded-2xl p-4">
+                <div className="glass-card glass-card-hover rounded-2xl p-4">
                   <p className="text-xs text-slate-400">Completed Rounds</p>
                   <p className="mt-1 font-mono-tech text-2xl font-bold text-cyan-200">
                     {data.overview.completed_rounds} / {data.rounds.length}
                   </p>
                 </div>
-                <div className="glass-card rounded-2xl p-4">
+                <div className="glass-card glass-card-hover rounded-2xl p-4">
                   <p className="text-xs text-slate-400">Current Event Status</p>
                   <p className="mt-1 text-base font-bold text-emerald-300 truncate">
                     {data.overview.event_status}

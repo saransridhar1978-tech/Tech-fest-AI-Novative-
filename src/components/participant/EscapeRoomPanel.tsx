@@ -18,6 +18,7 @@ import type { Round } from "@/lib/types";
 import type { CodingGameRoundBundle } from "@/lib/coding-games-service";
 import { isSoundMuted, setSoundMuted } from "@/lib/sound";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { ArenaSculptureFallback } from "@/components/three/ArenaSculptureFallback";
 import { BridgeBuilderWorld } from "@/components/participant/games/BridgeBuilderWorld";
 import { SnakesLaddersWorld } from "@/components/participant/games/SnakesLaddersWorld";
 import { BombDefuseWorld } from "@/components/participant/games/BombDefuseWorld";
@@ -473,8 +474,9 @@ export function EscapeRoomPanel({
         </div>
       )}
 
-      <div className="glass-card rounded-3xl border border-purple-500/35 p-5 sm:p-6 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-4">
+      <div className="animate-page-enter glass-card glass-card-hover relative overflow-hidden rounded-3xl border border-purple-500/35 p-5 sm:p-6 space-y-4">
+        <div className="pointer-events-none absolute -top-20 -right-20 h-48 w-48 rounded-full bg-purple-600/20 blur-3xl" />
+        <div className="relative z-10 flex flex-wrap items-center justify-between gap-4">
           <div>
             <span className="inline-flex items-center gap-1.5 rounded-full border border-cyan-400/40 bg-cyan-500/15 px-3 py-0.5 text-[11px] font-bold uppercase tracking-widest text-cyan-200">
               <Sparkles className="h-3.5 w-3.5" /> Three Immersive Coding Game Rounds (40 Pts Total)
@@ -487,13 +489,16 @@ export function EscapeRoomPanel({
             </p>
           </div>
 
-          <div className="rounded-2xl border border-cyan-500/35 bg-slate-950/85 px-4 py-2.5 text-right">
-            <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-              Round 4 Score & Progress
-            </p>
-            <p className="font-mono-tech text-sm sm:text-base font-extrabold text-cyan-300">
-              {totalSolved}/{totalQuestions} Challenges • {totalScore} / 40 pts
-            </p>
+          <div className="flex items-center gap-3">
+            <ArenaSculptureFallback variant="admin_command" className="hidden sm:flex h-20 w-20 shrink-0" />
+            <div className="rounded-2xl border border-cyan-500/35 bg-slate-950/85 px-4 py-2.5 text-right">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                Round 4 Score & Progress
+              </p>
+              <p className="font-mono-tech text-sm sm:text-base font-extrabold text-cyan-300">
+                {totalSolved}/{totalQuestions} Challenges • {totalScore} / 40 pts
+              </p>
+            </div>
           </div>
         </div>
 

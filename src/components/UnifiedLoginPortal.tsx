@@ -21,6 +21,7 @@ import {
 import { AiArenaBackground } from "@/components/AiArenaBackground";
 import { ArenaLogo } from "@/components/ArenaLogo";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { Arena3DStage } from "@/components/three/Arena3DStage";
 
 export type AuthView =
   | "participant_login"
@@ -290,26 +291,40 @@ export function UnifiedLoginPortal({
         <ThemeToggle />
       </div>
 
-      <div className="relative z-10 w-full max-w-md space-y-6">
-        {/* Top Branding & Title */}
-        <div className="text-center space-y-2.5">
-          <div className="flex justify-center">
-            <ArenaLogo size="lg" />
+      <div className="animate-page-enter relative z-10 w-full max-w-5xl grid gap-8 lg:grid-cols-12 items-center">
+        {/* Left: Futuristic 3D Iridescent Sculpture Hero Showcase */}
+        <div className="lg:col-span-6 flex flex-col items-center lg:items-start text-center lg:text-left space-y-5">
+          <ArenaLogo size="lg" />
+          <div className="inline-flex items-center gap-2 rounded-full border border-purple-400/35 bg-purple-500/15 px-3.5 py-1 text-[11px] font-bold uppercase tracking-widest text-purple-200 backdrop-blur-md">
+            <Cpu className="h-3.5 w-3.5 text-cyan-400" />
+            Next-Gen AI Competition Platform
           </div>
-          <div className="inline-flex items-center gap-2 rounded-full border border-cyan-500/30 bg-cyan-500/10 px-3.5 py-1 text-[11px] font-bold uppercase tracking-widest text-cyan-300">
-            <Cpu className="h-3.5 w-3.5 text-purple-400" />
-            AI Technical Fest Platform
+          <div className="space-y-2">
+            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight bg-gradient-to-r from-white via-purple-200 to-cyan-200 bg-clip-text text-transparent">
+              Welcome to AI ARENA
+            </h1>
+            <p className="text-sm sm:text-base font-medium text-cyan-200/90 tracking-wide">
+              Think. Create. Innovate. Conquer.
+            </p>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight bg-gradient-to-r from-white via-cyan-100 to-purple-200 bg-clip-text text-transparent">
-            Welcome to AI ARENA
-          </h1>
-          <p className="text-sm font-medium text-cyan-200/90 tracking-wide">
-            Think. Create. Innovate. Conquer.
-          </p>
+
+          <div className="relative w-full max-w-md lg:max-w-none overflow-hidden rounded-3xl border border-purple-500/30 glass-card p-3 sm:p-4 shadow-2xl">
+            <div className="pointer-events-none absolute -top-16 -right-16 h-44 w-44 rounded-full bg-purple-600/25 blur-3xl" />
+            <div className="pointer-events-none absolute -bottom-16 -left-16 h-44 w-44 rounded-full bg-cyan-500/20 blur-3xl" />
+            <Arena3DStage
+              variant="organic_torus"
+              className="h-56 sm:h-64 lg:h-72 w-full"
+            />
+            <div className="mt-2 flex flex-wrap items-center justify-center lg:justify-between gap-2 border-t border-purple-500/20 pt-2.5 text-[11px] text-slate-300">
+              <span className="font-semibold text-purple-200">4 Interactive AI Rounds</span>
+              <span className="font-mono-tech text-cyan-300">Live Sync • 100-Pt Arena</span>
+            </div>
+          </div>
         </div>
 
-        {/* Main Glassmorphism Auth Card */}
-        <div className="glass-card rounded-3xl border border-purple-500/35 p-6 sm:p-8 shadow-2xl shadow-purple-950/50 space-y-5 transition-all duration-300">
+        {/* Right: Frosted Glassmorphism Auth Stage */}
+        <div className="lg:col-span-6 w-full max-w-md mx-auto">
+          <div className="glass-card rounded-3xl border border-purple-500/35 p-6 sm:p-8 shadow-2xl shadow-purple-950/50 space-y-5 transition-all duration-300">
           {error && (
             <div
               role="alert"
@@ -366,7 +381,7 @@ export function UnifiedLoginPortal({
                     value={partEmail}
                     onChange={(e) => setPartEmail(e.target.value)}
                     placeholder="team@college.edu"
-                    className="w-full rounded-xl border border-slate-700/80 bg-slate-950/80 pl-10 pr-4 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-cyan-400 focus:outline-none transition"
+                    className="w-full rounded-xl border border-slate-700/80 bg-slate-950/80 pl-10 pr-4 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-purple-400 focus:ring-2 focus:ring-purple-500/30 focus:outline-none transition"
                   />
                 </div>
               </div>
@@ -397,7 +412,7 @@ export function UnifiedLoginPortal({
                     value={partLoginPassword}
                     onChange={(e) => setPartLoginPassword(e.target.value)}
                     placeholder="••••••••••••"
-                    className="w-full rounded-xl border border-slate-700/80 bg-slate-950/80 pl-10 pr-4 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-cyan-400 focus:outline-none transition"
+                    className="w-full rounded-xl border border-slate-700/80 bg-slate-950/80 pl-10 pr-4 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-purple-400 focus:ring-2 focus:ring-purple-500/30 focus:outline-none transition"
                   />
                 </div>
               </div>
@@ -792,6 +807,7 @@ export function UnifiedLoginPortal({
               </div>
             </form>
           )}
+          </div>
         </div>
       </div>
 

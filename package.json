@@ -13,6 +13,7 @@
   "dependencies": {
     "@electric-sql/pglite": "^0.3.14",
     "@supabase/supabase-js": "^2.49.1",
+    "@types/three": "^0.187.0",
     "bcryptjs": "^3.0.2",
     "clsx": "^2.1.1",
     "jose": "^6.0.10",
@@ -21,7 +22,8 @@
     "pg": "^8.14.1",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
-    "tailwind-merge": "^3.2.0"
+    "tailwind-merge": "^3.2.0",
+    "three": "^0.187.0"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.1.4",
