@@ -553,6 +553,77 @@ CREATE TABLE IF NOT EXISTS nexus_vault_unlocks (
   unlocked_at TIMESTAMPTZ,
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+CREATE TABLE IF NOT EXISTS orbit_r4_subrounds (
+  subround_number INTEGER PRIMARY KEY CHECK (subround_number BETWEEN 1 AND 4),
+  slug VARCHAR(64) NOT NULL UNIQUE,
+  title VARCHAR(160) NOT NULL,
+  description TEXT NOT NULL DEFAULT '',
+  intro_dialogue TEXT NOT NULL DEFAULT '',
+  key_name VARCHAR(80) NOT NULL,
+  key_symbol VARCHAR(24) NOT NULL,
+  key_color VARCHAR(32) NOT NULL DEFAULT '#22d3ee',
+  key_fragment VARCHAR(40) NOT NULL DEFAULT '',
+  is_active BOOLEAN NOT NULL DEFAULT TRUE,
+  is_reserved BOOLEAN NOT NULL DEFAULT FALSE,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS orbit_r4_questions (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  subround_number INTEGER NOT NULL REFERENCES orbit_r4_subrounds(subround_number) ON DELETE CASCADE,
+  question_order INTEGER NOT NULL CHECK (question_order >= 1),
+  title VARCHAR(160) NOT NULL,
+  prompt TEXT NOT NULL,
+  clue_text TEXT,
+  correct_answer TEXT NOT NULL,
+  accepted_aliases JSONB NOT NULL DEFAULT '[]'::jsonb,
+  explanation TEXT NOT NULL DEFAULT '',
+  points INTEGER NOT NULL DEFAULT 2 CHECK (points >= 0),
+  is_active BOOLEAN NOT NULL DEFAULT TRUE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  UNIQUE (subround_number, question_order)
+);
+
+CREATE TABLE IF NOT EXISTS orbit_r4_master_config (
+  id INTEGER PRIMARY KEY DEFAULT 1 CHECK (id = 1),
+  vault_title VARCHAR(160) NOT NULL DEFAULT 'ORBIT AI MASTER KEY VAULT',
+  master_hint TEXT NOT NULL DEFAULT 'Combine all collected key fragments in order from Barrier 1 through the active final barrier to forge the Master Key.',
+  master_answer_hash TEXT NOT NULL,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS orbit_r4_team_state (
+  team_id UUID PRIMARY KEY REFERENCES teams(id) ON DELETE CASCADE,
+  story_started BOOLEAN NOT NULL DEFAULT FALSE,
+  started_at TIMESTAMPTZ,
+  deadline_at TIMESTAMPTZ,
+  current_subround INTEGER NOT NULL DEFAULT 1 CHECK (current_subround BETWEEN 1 AND 5),
+  solved_question_ids JSONB NOT NULL DEFAULT '[]'::jsonb,
+  completed_subrounds JSONB NOT NULL DEFAULT '[]'::jsonb,
+  earned_keys JSONB NOT NULL DEFAULT '{}'::jsonb,
+  wrong_attempts INTEGER NOT NULL DEFAULT 0,
+  question_score NUMERIC(8,2) NOT NULL DEFAULT 0,
+  master_bonus_score NUMERIC(8,2) NOT NULL DEFAULT 0,
+  total_score NUMERIC(8,2) NOT NULL DEFAULT 0,
+  master_key_submitted TEXT,
+  master_unlocked BOOLEAN NOT NULL DEFAULT FALSE,
+  master_unlocked_at TIMESTAMPTZ,
+  timed_out BOOLEAN NOT NULL DEFAULT FALSE,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS orbit_r4_question_attempts (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  team_id UUID NOT NULL REFERENCES teams(id) ON DELETE CASCADE,
+  subround_number INTEGER NOT NULL,
+  question_id UUID REFERENCES orbit_r4_questions(id) ON DELETE SET NULL,
+  submitted_answer TEXT,
+  is_correct BOOLEAN NOT NULL DEFAULT FALSE,
+  points_awarded NUMERIC(8,2) NOT NULL DEFAULT 0,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
 `;
 
 export interface SafeDbDiagnostics {

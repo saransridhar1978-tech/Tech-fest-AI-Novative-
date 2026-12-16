@@ -67,6 +67,7 @@ export async function ensureDatabaseSeeded(db: MinimalDb): Promise<void> {
     Number(c?.settings ?? 0) > 0 &&
     Number(c?.stages ?? 0) > 0
   ) {
+    await ensureOrbitR4Seeded(db);
     return;
   }
 
@@ -184,8 +185,9 @@ export async function ensureDatabaseSeeded(db: MinimalDb): Promise<void> {
     {
       round_number: 1,
       slug: "ai-meme-creation",
-      title: "AI Meme Creation",
-      subtitle: "Round 1 • Humor Meets Generative Intelligence",
+      round_type: "submission_image",
+      title: "MEMEGEN",
+      subtitle: "ROUND 1 • CREATE",
       theme: "When Your AI Model Hallucinates During the Final Viva",
       topic: "College Tech Life & AI Hallucinations",
       description:
@@ -208,15 +210,16 @@ export async function ensureDatabaseSeeded(db: MinimalDb): Promise<void> {
     {
       round_number: 2,
       slug: "ai-movie-maker",
-      title: "AI Movie Maker",
-      subtitle: "Round 2 • Generative Cinema & Storytelling",
+      round_type: "submission_video",
+      title: "AI VIDEOVERSE",
+      subtitle: "ROUND 2 • PRODUCE",
       theme: "2045: The Day Campus Robots Declared Independence",
       topic: "Sci-Fi Micro-Film (30s - 60s)",
       description:
         "Direct, generate, and edit a short AI-powered video or reel on the assigned sci-fi topic using AI video, voice, and music tools.",
       is_enabled: true,
       is_active: false,
-      submissions_open: false,
+      submissions_open: true,
       allow_resubmission: false,
       duration_seconds: 3600,
       max_file_size_mb: 100,
@@ -224,7 +227,7 @@ export async function ensureDatabaseSeeded(db: MinimalDb): Promise<void> {
       video_duration_limit_sec: 60,
       max_score: 20,
       instructions: [
-        { title: "Understand the Topic", content: "Build a cohesive micro-story centered around the assigned AI Movie Maker topic." },
+        { title: "Understand the Topic", content: "Build a cohesive micro-story centered around the assigned AI VideoVerse topic." },
         { title: "Check Duration Limits", content: "Keep your video strictly within the admin-configured duration limit (60 seconds)." },
         { title: "Upload & Title", content: "Upload in MP4, WEBM, or MOV format with a compelling film title before submissions lock." },
       ],
@@ -232,15 +235,16 @@ export async function ensureDatabaseSeeded(db: MinimalDb): Promise<void> {
     {
       round_number: 3,
       slug: "ai-image-prompt-challenge",
-      title: "AI Image Prompt Challenge",
-      subtitle: "Round 3 • Reverse Prompt Engineering",
+      round_type: "submission_image",
+      title: "AI BRAINSTORM",
+      subtitle: "ROUND 3 • THINK",
       theme: "Visual Reconstruction Precision",
       topic: "Match Lighting, Composition, Style & Subject",
       description:
         "Analyze the secret target image revealed by the admins, engineer a detailed AI prompt, generate a matching image, and submit both your image and exact prompt.",
       is_enabled: true,
       is_active: false,
-      submissions_open: false,
+      submissions_open: true,
       allow_resubmission: false,
       duration_seconds: 2700,
       max_file_size_mb: 15,
@@ -256,46 +260,24 @@ export async function ensureDatabaseSeeded(db: MinimalDb): Promise<void> {
     {
       round_number: 4,
       slug: "ai-riddle-escape-room",
-      title: "AI Escape Room: The Last Human Protocol",
-      subtitle: "Round 4 • Escape from the AI Core",
-      theme: "THE LAST HUMAN PROTOCOL – ESCAPE FROM THE AI CORE",
-      topic: "4 Connected Security Layers Controlled by NEXUS",
+      round_type: "escape_room",
+      title: "AI ESCAPE RIDDLE ROOM",
+      subtitle: "ROUND 4 • DECODE (ORBIT AI VS NEXUS)",
+      theme: "DEFEAT NEXUS AND RECOVER ORBIT AI",
+      topic: "Four Security Barriers & The Master Key Vault",
       description:
-        "A powerful experimental AI called NEXUS has taken control of ORBIT AI's research facility. Breach all five connected security locks — capture the CIPHER KEY for The Final Override!",
+        "A rogue intelligence named NEXUS has defeated ORBIT AI's protector and sealed headquarters behind four barriers. Conquer all puzzle sub-rounds and unlock the Master Key!",
       is_enabled: true,
       is_active: false,
       submissions_open: true,
       allow_resubmission: false,
-      duration_seconds: 4500,
+      duration_seconds: 3000,
       max_file_size_mb: 10,
       allowed_formats: ["png", "jpg", "jpeg", "webp"],
       video_duration_limit_sec: null,
       max_score: 40,
       instructions: [
-        { title: "The NEXUS Lockdown", content: "Infiltrate NEXUS BLACKSITE and conquer all five security locks within 50 minutes to capture the CIPHER KEY." },
-      ],
-    },
-    {
-      round_number: 5,
-      slug: "ai-innovation-pitch",
-      title: "INNOVATE – AI INNOVATION PITCH",
-      subtitle: "Chapter 5 • Earn the MASTERMIND KEY",
-      theme: "Design the Next-Gen Defense Architecture for ORBIT AI",
-      topic: "Final Innovation Concept, Architecture & Pitch Submission",
-      description:
-        "Present your flagship AI solution to safeguard ORBIT AI permanently and claim the MASTERMIND KEY.",
-      is_enabled: true,
-      is_active: false,
-      submissions_open: true,
-      allow_resubmission: false,
-      duration_seconds: 2700,
-      max_file_size_mb: 25,
-      allowed_formats: ["pdf", "png", "jpg", "jpeg", "webp"],
-      video_duration_limit_sec: null,
-      max_score: 50,
-      instructions: [
-        { title: "Design the ORBIT AI Defense Solution", content: "Formulate an innovative AI architecture explaining how ORBIT AI prevents rogue takeovers." },
-        { title: "Submit Pitch Deck & Summary", content: "Enter your Pitch Title, architectural summary, and slide/poster (PDF, PNG, JPG, WEBP)." },
+        { title: "ORBIT AI vs NEXUS", content: "Watch the story briefing, collect all four keys across Round 4 barriers, and decode the final Master Key." },
       ],
     },
   ];
@@ -306,9 +288,9 @@ export async function ensureDatabaseSeeded(db: MinimalDb): Promise<void> {
       `INSERT INTO rounds (
         round_number, slug, title, subtitle, theme, topic, description,
         is_enabled, is_active, submissions_open, allow_resubmission,
-        duration_seconds, max_file_size_mb, allowed_formats, video_duration_limit_sec, max_score
-      ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14::jsonb,$15,$16)
-      ON CONFLICT (round_number) DO UPDATE SET round_number = EXCLUDED.round_number
+        duration_seconds, max_file_size_mb, allowed_formats, video_duration_limit_sec, max_score, round_type
+      ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14::jsonb,$15,$16,$17)
+      ON CONFLICT (round_number) DO UPDATE SET round_number = EXCLUDED.round_number, round_type = EXCLUDED.round_type
       RETURNING id`,
       [
         r.round_number,
@@ -327,6 +309,7 @@ export async function ensureDatabaseSeeded(db: MinimalDb): Promise<void> {
         JSON.stringify(r.allowed_formats),
         r.video_duration_limit_sec,
         r.max_score,
+        r.round_type,
       ]
     );
     const roundId = rRes.rows[0].id;
@@ -571,6 +554,7 @@ export async function ensureDatabaseSeeded(db: MinimalDb): Promise<void> {
 
   const { ensureCodingGamesSeeded } = await import("./coding-games-seed");
   await ensureCodingGamesSeeded(db);
+  await ensureOrbitR4Seeded(db);
 
   // 7. Sample Teams & Participants (only seeded in local dev or when SEED_DEMO_DATA=true)
   if (isStrictProduction && process.env.SEED_DEMO_DATA !== "true") {
@@ -656,4 +640,111 @@ export async function ensureDatabaseSeeded(db: MinimalDb): Promise<void> {
       );
     }
   }
+
+  // 5. Seed Round 4 ORBIT AI vs NEXUS Sub-Rounds & Supplied 15 Questions
+  await db.query(`
+    INSERT INTO orbit_r4_subrounds (
+      subround_number, slug, title, description, intro_dialogue,
+      key_name, key_symbol, key_color, key_fragment, is_active, is_reserved
+    ) VALUES
+      (1, 'who-am-i', 'WHO AM I?', 'Breach Security Barrier 1 by identifying core Artificial Intelligence concepts.', 'NEXUS: Let''s see whether you understand the intelligence behind this system!', 'Vision Core Key', 'ORB', '#22d3ee', 'O', TRUE, FALSE),
+      (2, 'decoding-and-encoding-data', 'DECODING AND ENCODING DATA', 'Decode binary, Caesar cipher, hexadecimal, Base64, and scrambled machine transmissions.', 'NEXUS: You may have solved the first challenge, but can you decode my hidden messages?', 'Cipher Stream Key', 'DEC', '#d34bbe', 'R', TRUE, FALSE),
+      (3, 'logical-thinking', 'LOGICAL THINKING', 'Crack NEXUS''s numerical sequence barriers using pure logical deduction.', 'NEXUS: Intelligence alone is not enough. Let''s test your logic!', 'Logic Matrix Key', 'LOG', '#fbbf24', 'B', TRUE, FALSE),
+      (4, 'subround-4-reserved', 'CONFIGURABLE CHALLENGE SECTOR', 'Reserved for custom challenge questions to be configured by Event Administrators.', 'NEXUS: Prepare for the final security barrier inside ORBIT AI headquarters.', 'Key 4 (Admin Configurable)', 'K-4', '#34d399', 'IT', FALSE, TRUE)
+    ON CONFLICT (subround_number) DO NOTHING
+  `);
+
+  await db.query(`
+    INSERT INTO orbit_r4_questions (
+      subround_number, question_order, title, prompt, clue_text, correct_answer, accepted_aliases, explanation, points
+    ) VALUES
+      (1, 1, 'Identify the AI concept.', 'I help machines identify objects, faces and activities from images and videos. Who am I?', 'Think visual perception in AI.', 'Computer Vision', '["cv"]', 'Computer Vision enables machines to interpret visual data.', 2),
+      (1, 2, 'Identify the technique.', 'I allow a language model to search external documents and use retrieved information to answer questions. Who am I?', 'Retrieval + Generation acronym.', 'RAG', '["retrieval augmented generation","retrieval-augmented generation"]', 'RAG stands for Retrieval-Augmented Generation.', 2),
+      (1, 3, 'Identify the metric.', 'I measure the proportion of predicted positive cases that are actually positive. Who am I?', 'TP / (TP + FP).', 'Precision', '[]', 'Precision measures positive prediction accuracy.', 2),
+      (1, 4, 'Find the missing term.', 'Training Data → Learning → Model → ________ → Prediction', 'The runtime phase after training completes.', 'Inference', '["model inference"]', 'Inference executes the trained model to predict.', 2),
+      (1, 5, 'Identify the AI concept.', 'I can generate realistic images, videos and text, but I don''t simply retrieve existing information. What am I?', 'Creates brand new content.', 'Generative AI', '["gen ai","genai"]', 'Generative AI creates new synthetic outputs.', 2),
+      (2, 1, 'Binary Code – Decode the Message', '01000100 01000001 01010100 01000001', 'Decode each 8-bit ASCII byte into uppercase letters.', 'DATA', '[]', '01000100=D, 01000001=A, 01010100=T, 01000001=A.', 2),
+      (2, 2, 'Caesar Cipher – Crack the Code', 'SURPSW', 'Hint: Each letter is shifted 3 positions forward.', 'PROMPT', '[]', 'Shifting back by 3 reveals PROMPT.', 2),
+      (2, 3, 'Decode the hexadecimal', '42 59 54 45', 'Convert each two-digit hex ASCII code to a character.', 'BYTE', '[]', '0x42=B, 0x59=Y, 0x54=T, 0x45=E.', 2),
+      (2, 4, 'Decode the Base64', 'QUdFTlQ=', 'Decode the Base64 text string.', 'AGENT', '[]', 'Base64 string QUdFTlQ= decodes to AGENT.', 2),
+      (2, 5, 'Reverse & Rearrange', 'L A R U N E', 'Rearrange the letters to form a fundamental AI architecture term.', 'NEURAL', '[]', 'Rearranges into NEURAL.', 2),
+      (3, 1, 'AI Training', '4, 9, 19, 39, 79, ?', 'Look at how each term relates to double the previous term.', '159', '[]', 'Multiply by 2 and add 1.', 2),
+      (3, 2, 'Pattern Recognition', '1, 2, 6, 24, 120, ?', 'Observe the multiplying factor between consecutive numbers.', '720', '[]', 'Factorial pattern x2..x6.', 2),
+      (3, 3, 'Algorithm Challenge', '2, 9, 28, 65, 126, ?', 'Compare each number with cubes of 1, 2, 3, 4, 5...', '217', '[]', 'Cubes plus 1 (6^3 + 1).', 2),
+      (3, 4, 'Number Pattern', '3, 10, 21, 36, 55, ?', 'Check the second differences between terms.', '78', '[]', 'Differences +7,+11,+15,+19,+23.', 2),
+      (3, 5, 'Number Sequence', '11, 22, 44, 88, 176, ?', 'Each value scales uniformly from the previous step.', '352', '[]', 'Multiply by 2.', 2)
+    ON CONFLICT (subround_number, question_order) DO NOTHING
+  `);
+}
+
+export async function ensureOrbitR4Seeded(db: MinimalDb): Promise<void> {
+  await db.query(
+    `UPDATE rounds SET round_type = 'submission_video' WHERE round_number = 2 AND round_type <> 'submission_video'`
+  );
+  await db.query(
+    `UPDATE rounds SET round_type = 'escape_room' WHERE round_number = 4 AND round_type <> 'escape_room'`
+  );
+  const counts = await db.query<{
+    subrounds: string;
+    questions: string;
+    master: string;
+  }>(
+    `SELECT
+      (SELECT COUNT(*)::text FROM orbit_r4_subrounds) AS subrounds,
+      (SELECT COUNT(*)::text FROM orbit_r4_questions) AS questions,
+      (SELECT COUNT(*)::text FROM orbit_r4_master_config) AS master`
+  );
+  const c = counts.rows[0];
+  if (
+    Number(c?.subrounds ?? 0) >= 4 &&
+    Number(c?.questions ?? 0) >= 15 &&
+    Number(c?.master ?? 0) >= 1
+  ) {
+    return;
+  }
+
+  await db.query(`
+    INSERT INTO orbit_r4_subrounds (
+      subround_number, slug, title, description, intro_dialogue,
+      key_name, key_symbol, key_color, key_fragment, is_active, is_reserved
+    ) VALUES
+      (1, 'who-am-i', 'WHO AM I?', 'Breach Security Barrier 1 by identifying core Artificial Intelligence concepts.', 'NEXUS: Let''s see whether you understand the intelligence behind this system!', 'Vision Core Key', 'ORB', '#22d3ee', 'O', TRUE, FALSE),
+      (2, 'decoding-and-encoding-data', 'DECODING AND ENCODING DATA', 'Decode binary, Caesar cipher, hexadecimal, Base64, and scrambled machine transmissions.', 'NEXUS: You may have solved the first challenge, but can you decode my hidden messages?', 'Cipher Stream Key', 'DEC', '#d34bbe', 'R', TRUE, FALSE),
+      (3, 'logical-thinking', 'LOGICAL THINKING', 'Crack NEXUS''s numerical sequence barriers using pure logical deduction.', 'NEXUS: Intelligence alone is not enough. Let''s test your logic!', 'Logic Matrix Key', 'LOG', '#fbbf24', 'B', TRUE, FALSE),
+      (4, 'subround-4-reserved', 'CONFIGURABLE CHALLENGE SECTOR', 'Reserved for custom challenge questions to be configured by Event Administrators.', 'NEXUS: Prepare for the final security barrier inside ORBIT AI headquarters.', 'Key 4 (Admin Configurable)', 'K-4', '#34d399', 'IT', FALSE, TRUE)
+    ON CONFLICT (subround_number) DO NOTHING
+  `);
+
+  await db.query(`
+    INSERT INTO orbit_r4_questions (
+      subround_number, question_order, title, prompt, clue_text, correct_answer, accepted_aliases, explanation, points
+    ) VALUES
+      (1, 1, 'Identify the AI concept.', 'I help machines identify objects, faces and activities from images and videos. Who am I?', 'Think visual perception in AI.', 'Computer Vision', '["cv"]', 'Computer Vision enables machines to interpret visual data.', 2),
+      (1, 2, 'Identify the technique.', 'I allow a language model to search external documents and use retrieved information to answer questions. Who am I?', 'Retrieval + Generation acronym.', 'RAG', '["retrieval augmented generation","retrieval-augmented generation"]', 'RAG stands for Retrieval-Augmented Generation.', 2),
+      (1, 3, 'Identify the metric.', 'I measure the proportion of predicted positive cases that are actually positive. Who am I?', 'TP / (TP + FP).', 'Precision', '[]', 'Precision measures true positives divided by all predicted positives.', 2),
+      (1, 4, 'Find the missing term.', 'Training Data → Learning → Model → ________ → Prediction', 'The runtime phase after training completes.', 'Inference', '["model inference"]', 'Inference uses the trained model to make predictions on new inputs.', 2),
+      (1, 5, 'Identify the AI concept.', 'I can generate realistic images, videos and text, but I don''t simply retrieve existing information. What am I?', 'Creates brand new content.', 'Generative AI', '["gen ai","genai"]', 'Generative AI creates new synthetic outputs.', 2),
+      (2, 1, 'Binary Code – Decode the Message', '01000100 01000001 01010100 01000001', 'Decode each 8-bit ASCII byte into uppercase letters.', 'DATA', '[]', '01000100=D, 01000001=A, 01010100=T, 01000001=A.', 2),
+      (2, 2, 'Caesar Cipher – Crack the Code', 'SURPSW', 'Hint: Each letter is shifted 3 positions forward.', 'PROMPT', '[]', 'Shifting back by 3 reveals PROMPT.', 2),
+      (2, 3, 'Decode the hexadecimal', '42 59 54 45', 'Convert each two-digit hex ASCII code to a character.', 'BYTE', '[]', '0x42=B, 0x59=Y, 0x54=T, 0x45=E.', 2),
+      (2, 4, 'Decode the Base64', 'QUdFTlQ=', 'Decode the Base64 text string.', 'AGENT', '[]', 'Base64 string QUdFTlQ= decodes to AGENT.', 2),
+      (2, 5, 'Reverse & Rearrange', 'L A R U N E', 'Rearrange the letters to form a fundamental AI architecture term.', 'NEURAL', '[]', 'Rearranges into NEURAL.', 2),
+      (3, 1, 'AI Training', '4, 9, 19, 39, 79, ?', 'Look at how each term relates to double the previous term.', '159', '[]', 'Multiply by 2 and add 1.', 2),
+      (3, 2, 'Pattern Recognition', '1, 2, 6, 24, 120, ?', 'Observe the multiplying factor between consecutive numbers.', '720', '[]', 'Factorial pattern x2..x6.', 2),
+      (3, 3, 'Algorithm Challenge', '2, 9, 28, 65, 126, ?', 'Compare each number with cubes of 1, 2, 3, 4, 5...', '217', '[]', 'Cubes plus 1 (6^3 + 1).', 2),
+      (3, 4, 'Number Pattern', '3, 10, 21, 36, 55, ?', 'Check the second differences between terms.', '78', '[]', 'Differences +7,+11,+15,+19,+23.', 2),
+      (3, 5, 'Number Sequence', '11, 22, 44, 88, 176, ?', 'Each value scales uniformly from the previous step.', '352', '[]', 'Multiply by 2.', 2)
+    ON CONFLICT (subround_number, question_order) DO NOTHING
+  `);
+
+  await db.query(`
+    INSERT INTO orbit_r4_master_config (id, vault_title, master_hint, master_answer_hash)
+    VALUES (
+      1,
+      'ORBIT AI MASTER KEY VAULT',
+      'Arrange your collected keys in order and combine their hidden fragments to decode the Master Key restoring ORBIT AI.',
+      '$2b$10$Frf9ndFjanIelzaZESZRbOX/5pUq6xb0dOaorgiEQT2yKc7k/JcDO'
+    )
+    ON CONFLICT (id) DO NOTHING
+  `);
 }

@@ -54,7 +54,7 @@ export function LeaderboardTable({
               const rank = entry.rank_position || i + 1;
               const pct = Math.min(
                 100,
-                Math.max(0, Math.round((Number(entry.total_score || 0) / 150) * 100))
+                Math.max(0, Math.round(Number(entry.total_score || 0)))
               );
               const borderStyle =
                 rank === 1
@@ -99,7 +99,7 @@ export function LeaderboardTable({
                       </span>
                       <span className="font-mono-tech text-xl font-black text-cyan-300">
                         {Number(entry.total_score || 0)}
-                        <span className="text-xs font-normal text-slate-400">/150</span>
+                        <span className="text-xs font-normal text-slate-400">/100</span>
                       </span>
                     </div>
                     <div className="h-2 w-full overflow-hidden rounded-full bg-slate-900/90 border border-white/10">
@@ -108,12 +108,11 @@ export function LeaderboardTable({
                         style={{ width: `${pct}%` }}
                       />
                     </div>
-                    <div className="grid grid-cols-5 gap-1 pt-1 text-center font-mono-tech text-[10px] text-slate-300">
+                    <div className="grid grid-cols-4 gap-1 pt-1 text-center font-mono-tech text-[10px] text-slate-300">
                       <span className="rounded bg-slate-950/60 py-0.5">R1:{Number(entry.round1_score || 0)}</span>
                       <span className="rounded bg-slate-950/60 py-0.5">R2:{Number(entry.round2_score || 0)}</span>
                       <span className="rounded bg-slate-950/60 py-0.5">R3:{Number(entry.round3_score || 0)}</span>
                       <span className="rounded bg-slate-950/60 py-0.5 text-emerald-300">R4:{Number(entry.round4_score || 0)}</span>
-                      <span className="rounded bg-slate-950/60 py-0.5 text-amber-300">R5:{Number(entry.round5_score || 0)}</span>
                     </div>
                   </div>
                 </div>
@@ -130,19 +129,18 @@ export function LeaderboardTable({
               <tr>
                 <th className="px-4 py-3.5">Rank</th>
                 <th className="px-4 py-3.5">Team & Leader</th>
-                <th className="px-3 py-3.5 text-center">R1 Meme (/10)</th>
-                <th className="px-3 py-3.5 text-center">R2 Movie (/20)</th>
+                <th className="px-3 py-3.5 text-center">R1 MemeGen (/10)</th>
+                <th className="px-3 py-3.5 text-center">R2 VideoVerse (/20)</th>
                 <th className="px-3 py-3.5 text-center">R3 Brainstorm (/30)</th>
-                <th className="px-3 py-3.5 text-center text-emerald-300">R4 Blacksite (/40)</th>
-                <th className="px-3 py-3.5 text-center text-amber-300">R5 Pitch (/50)</th>
-                <th className="px-4 py-3.5 text-right text-cyan-300">Total (/150)</th>
+                <th className="px-3 py-3.5 text-center text-emerald-300">R4 Escape (/40)</th>
+                <th className="px-4 py-3.5 text-right text-cyan-300">Total (/100)</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-800/70 text-slate-200">
               {entries.length === 0 ? (
                 <tr>
                   <td
-                    colSpan={8}
+                    colSpan={7}
                     className="px-4 py-8 text-center text-xs text-slate-400"
                   >
                     No leaderboard standings recorded yet.
@@ -156,12 +154,8 @@ export function LeaderboardTable({
                   const r2 = Number(row.round2_score || 0);
                   const r3 = Number(row.round3_score || 0);
                   const r4 = Number(row.round4_score || 0);
-                  const r5 = Number(row.round5_score || 0);
                   const total = Number(row.total_score || 0);
-                  const totalPct = Math.min(
-                    100,
-                    Math.max(0, Math.round((total / 150) * 100))
-                  );
+                  const totalPct = Math.min(100, Math.max(0, Math.round(total)));
 
                   return (
                     <tr
@@ -230,14 +224,10 @@ export function LeaderboardTable({
                         {r4}
                         <span className="text-[10px] text-slate-500">/40</span>
                       </td>
-                      <td className="px-3 py-3.5 text-center font-mono-tech font-bold text-amber-200">
-                        {r5}
-                        <span className="text-[10px] text-slate-500">/50</span>
-                      </td>
                       <td className="px-4 py-3.5 text-right">
                         <div className="font-mono-tech font-black text-cyan-300">
                           {total}
-                          <span className="text-[11px] font-normal text-slate-400">/150</span>
+                          <span className="text-[11px] font-normal text-slate-400">/100</span>
                         </div>
                         <div className="mt-1 ml-auto h-1.5 w-20 overflow-hidden rounded-full bg-slate-900">
                           <div

@@ -9,7 +9,6 @@ import {
   Lock,
   LockKeyhole,
   FileText,
-  KeyRound,
   History,
   Trophy,
   LogOut,
@@ -20,7 +19,6 @@ import {
   Mail,
   Megaphone,
   Layers,
-  Shield,
 } from "lucide-react";
 import { AiArenaBackground } from "@/components/AiArenaBackground";
 import { ArenaLogo } from "@/components/ArenaLogo";
@@ -29,10 +27,9 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 import { SyncedCountdown } from "@/components/SyncedCountdown";
 import { LeaderboardTable } from "@/components/LeaderboardTable";
 import { Arena3DStage } from "@/components/three/Arena3DStage";
-import { SecurityKey3D } from "@/components/three/SecurityKey3D";
 import { SubmissionRoundPanel } from "@/components/participant/SubmissionRoundPanel";
-import { NexusBlacksiteWorld } from "@/components/participant/NexusBlacksiteWorld";
-import { NexusFinalVaultPanel } from "@/components/participant/NexusFinalVaultPanel";
+import { OrbitAdventureWorld } from "@/components/participant/OrbitAdventureWorld";
+import type { OrbitR4StatePublic } from "@/lib/orbit-r4-service";
 import type { CodingGameRoundBundle } from "@/lib/coding-games-service";
 import { formatISTDateTime } from "@/lib/time";
 import type {
@@ -49,7 +46,7 @@ import type {
   TimerState,
 } from "@/lib/types";
 
-type PortalTab = string; // "round:<round_number>" | "vault" | "history" | "leaderboard"
+type PortalTab = string; // "round:<round_number>" | "history" | "leaderboard"
 
 interface ParticipantPortalData {
   team: {
@@ -73,6 +70,7 @@ interface ParticipantPortalData {
   security_keys?: TeamSecurityKeyPublic[];
   nexus_blacksite?: NexusBlacksiteStatePublic;
   nexus_vault?: NexusVaultBundlePublic;
+  orbit_r4?: OrbitR4StatePublic;
   released_scores: Array<{
     round_id: string;
     round_number: number;
@@ -189,7 +187,7 @@ export default function ParticipantPortalPage() {
   }
 
   const portalConfig = data.settings.portal_config;
-  const enabledRounds = data.rounds.filter((r) => r.is_enabled);
+  const enabledRounds = data.rounds.filter((r) => r.is_enabled && r.round_number <= 4);
   const activeRound =
     enabledRounds.find((r) => r.is_active) ?? enabledRounds[0] ?? null;
 
@@ -207,9 +205,6 @@ export default function ParticipantPortalPage() {
     if (r.round_type === "escape_room" || r.round_number === 4) {
       return LockKeyhole;
     }
-    if (r.round_type === "innovation_pitch" || r.round_number === 5) {
-      return Shield;
-    }
     if (r.round_type === "submission_video" || r.round_number === 2) {
       return Film;
     }
@@ -218,9 +213,6 @@ export default function ParticipantPortalPage() {
     return Layers;
   };
 
-  const securityKeys = data.security_keys ?? [];
-  const earnedKeyCount = securityKeys.filter((k) => k.earned).length;
-  const allFiveKeysEarned = earnedKeyCount >= 5;
   const showHistory = portalConfig?.show_submissions_history !== false;
   const navItems: Array<{
     id: PortalTab;
@@ -234,23 +226,13 @@ export default function ParticipantPortalPage() {
       const unlocked = r.is_unlocked_for_team !== false;
       return {
         id: `round:${r.round_number}`,
-        label: `Ch.${r.round_number}: ${r.title.replace(/^Round \d+:\s*/i, "")}`,
+        label: `R${r.round_number}: ${r.title.replace(/^Round \d+:\s*/i, "")}`,
         icon: unlocked ? roundIcon(r) : Lock,
         isLive: r.is_active && unlocked,
         disabled: !unlocked,
         locked: !unlocked,
       };
     }),
-    {
-      id: "vault",
-      label: allFiveKeysEarned
-        ? "Final Vault (5/5 Keys)"
-        : `Final Vault (Locked ${earnedKeyCount}/5)`,
-      icon: allFiveKeysEarned ? KeyRound : Lock,
-      isLive: data.nexus_vault?.vault_status === "unlocked",
-      disabled: !allFiveKeysEarned,
-      locked: !allFiveKeysEarned,
-    },
     ...(showHistory
       ? [{ id: "history", label: "Submissions & Results", icon: History }]
       : []),
@@ -510,62 +492,16 @@ export default function ParticipantPortalPage() {
               </div>
             )}
 
-            {/* Guardian 5-Key Armory Progress Strip */}
-            {securityKeys.length > 0 && (
-              <div className="space-y-2.5 pt-1">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="font-mono-tech text-xs font-bold uppercase tracking-wider text-cyan-300 flex items-center gap-1.5">
-                    <KeyRound className="h-3.5 w-3.5" />
-                    ORBIT AI Security Keys Collected ({earnedKeyCount} / 5)
-                  </p>
-                  <button
-                    type="button"
-                    disabled={!allFiveKeysEarned}
-                    onClick={() => allFiveKeysEarned && setActiveTab("vault")}
-                    className={`text-xs font-bold transition ${
-                      allFiveKeysEarned
-                        ? "text-amber-300 hover:text-amber-200 underline cursor-pointer"
-                        : "text-slate-500 cursor-not-allowed"
-                    }`}
-                  >
-                    {allFiveKeysEarned
-                      ? "Open Final Override Vault →"
-                      : `Final Override Vault Locked (${earnedKeyCount}/5 Keys)`}
-                  </button>
-                </div>
-                <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-5">
-                  {securityKeys.map((k) => {
-                    const targetRound = enabledRounds.find(
-                      (r) => r.round_number === k.round_number
-                    );
-                    const canOpen = targetRound?.is_unlocked_for_team !== false;
-                    return (
-                      <SecurityKey3D
-                        key={k.key_slug}
-                        securityKey={k}
-                        compact
-                        onClick={
-                          canOpen
-                            ? () => setActiveTab(`round:${k.round_number}`)
-                            : undefined
-                        }
-                      />
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-
-            {/* Dynamic Round Progress Strip */}
+            {/* Dynamic Round Progress Strip (Exact 4 Main Rounds) */}
             {portalConfig?.show_progress_strip !== false && enabledRounds.length > 0 && (
-              <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                 {enabledRounds.map((r) => {
                   const sub = subForRound(r.id);
                   const unlocked = r.is_unlocked_for_team !== false;
                   const isEscape =
                     r.round_type === "escape_room" || r.round_number === 4;
                   const isDone = isEscape
-                    ? Boolean(data.nexus_blacksite?.is_completed || data.team.escape_completed_at)
+                    ? Boolean(data.orbit_r4?.master_unlocked || data.team.escape_completed_at)
                     : sub?.status === "accepted" || Boolean(sub);
                   return (
                     <button
@@ -618,25 +554,24 @@ export default function ParticipantPortalPage() {
           </div>
         )}
 
-        {/* Enabled Round Content (Enforces sequential lock gate) */}
+        {/* Enabled Round Content (Enforces sequential lock gate & Round 4 Orbit Adventure) */}
         {selectedRound &&
           (selectedRound.is_unlocked_for_team === false ? (
             <div className="glass-card rounded-3xl border border-rose-500/40 bg-slate-950/85 p-8 text-center space-y-3">
               <Lock className="h-10 w-10 text-rose-400 mx-auto" />
-              <h2 className="font-orbitron text-xl font-black text-white">
-                CHAPTER {selectedRound.round_number} IS LOCKED
+              <h2 className="text-xl font-black text-white">
+                ROUND {selectedRound.round_number} IS LOCKED
               </h2>
               <p className="text-sm text-rose-200 max-w-lg mx-auto">
                 {selectedRound.locked_reason ||
-                  "Complete all previous competition chapters in sequence to earn the required Security Key."}
+                  "Complete all previous main rounds first to unlock this round."}
               </p>
             </div>
           ) : selectedRound.round_type === "escape_room" ||
           selectedRound.round_number === 4 ? (
-            data.nexus_blacksite ? (
-              <NexusBlacksiteWorld
-                blacksite={data.nexus_blacksite}
-                securityKeys={securityKeys}
+            data.orbit_r4 ? (
+              <OrbitAdventureWorld
+                orbitR4={data.orbit_r4}
                 onSync={loadData}
               />
             ) : null
@@ -648,14 +583,6 @@ export default function ParticipantPortalPage() {
               onSubmitted={loadData}
             />
           ))}
-
-        {effectiveTab === "vault" && data.nexus_vault && allFiveKeysEarned && (
-          <NexusFinalVaultPanel
-            vault={data.nexus_vault}
-            securityKeys={securityKeys}
-            onSync={loadData}
-          />
-        )}
 
         {effectiveTab === "history" && showHistory && (
           <div className="space-y-6">

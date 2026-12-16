@@ -118,11 +118,39 @@
   animation: pageEnter 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+@keyframes orbitClockwise {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes orbitCounter {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+.orbit-ring-clockwise {
+  animation: orbitClockwise 44s linear infinite;
+}
+
+.orbit-node-counter {
+  animation: orbitCounter 44s linear infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-float-slow,
   .animate-pulse-glow,
   .animate-unlock,
-  .animate-page-enter {
+  .animate-page-enter,
+  .orbit-ring-clockwise,
+  .orbit-node-counter {
     animation: none !important;
   }
   .glass-card-hover:hover {

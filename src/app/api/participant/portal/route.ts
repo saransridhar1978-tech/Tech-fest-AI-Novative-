@@ -9,6 +9,7 @@ import {
   getNexusVaultBundle,
   getTeamSecurityKeysPublic,
 } from "@/lib/nexus-service";
+import { getOrbitR4ParticipantState } from "@/lib/orbit-r4-service";
 
 export const dynamic = "force-dynamic";
 
@@ -396,14 +397,21 @@ export async function GET() {
 
     const activeRound = bundle.rounds.find((r) => r.is_active) ?? null;
 
-    const [codingGames, securityKeys, nexusBlacksite, nexusVault, roundUnlockMap] =
-      await Promise.all([
-        getParticipantCodingGamesBundle(team.id),
-        getTeamSecurityKeysPublic(team.id),
-        getNexusBlacksiteState(team.id),
-        getNexusVaultBundle(team.id),
-        computeRoundUnlockMapForTeam(team.id),
-      ]);
+    const [
+      codingGames,
+      securityKeys,
+      nexusBlacksite,
+      nexusVault,
+      roundUnlockMap,
+      orbitR4,
+    ] = await Promise.all([
+      getParticipantCodingGamesBundle(team.id),
+      getTeamSecurityKeysPublic(team.id),
+      getNexusBlacksiteState(team.id),
+      getNexusVaultBundle(team.id),
+      computeRoundUnlockMapForTeam(team.id),
+      getOrbitR4ParticipantState(team.id),
+    ]);
 
     return NextResponse.json({
       team: { ...team, participants: bundle.participants },
@@ -414,24 +422,27 @@ export async function GET() {
       current_key_status: null,
       team_round_access: bundle.round_access,
       settings: bundle.settings,
-      rounds: bundle.rounds.map((r) => {
-        const t = timerMap.get(r.id);
-        const gate = roundUnlockMap.get(r.round_number);
-        return {
-          ...r,
-          is_unlocked_for_team: gate ? gate.unlocked : true,
-          locked_reason: gate ? gate.reason : null,
-          instructions: bundle.instructions.filter((i) => i.round_id === r.id),
-          reference_assets: bundle.active_assets.filter((a) => a.round_id === r.id),
-          timer: t ?? null,
-        };
-      }),
+      rounds: bundle.rounds
+        .filter((r) => r.round_number <= 4)
+        .map((r) => {
+          const t = timerMap.get(r.id);
+          const gate = roundUnlockMap.get(r.round_number);
+          return {
+            ...r,
+            is_unlocked_for_team: gate ? gate.unlocked : true,
+            locked_reason: gate ? gate.reason : null,
+            instructions: bundle.instructions.filter((i) => i.round_id === r.id),
+            reference_assets: bundle.active_assets.filter((a) => a.round_id === r.id),
+            timer: t ?? null,
+          };
+        }),
       submissions,
       escape_stages: escapeStages,
       coding_games: codingGames,
-      security_keys: securityKeys,
+      security_keys: securityKeys.filter((k) => k.round_number <= 4),
       nexus_blacksite: nexusBlacksite,
       nexus_vault: nexusVault,
+      orbit_r4: orbitR4,
       released_scores: bundle.released_scores,
       leaderboard: bundle.leaderboard,
       server_now: new Date().toISOString(),

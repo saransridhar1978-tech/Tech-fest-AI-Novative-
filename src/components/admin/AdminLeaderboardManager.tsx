@@ -160,11 +160,10 @@ export function AdminLeaderboardManager({
                 onChange={(e) => setRoundNum(e.target.value)}
                 className="rounded-xl border border-slate-700 bg-slate-900 px-2.5 py-2 text-xs text-white"
               >
-                <option value="1">Round 1 (MemeGen /10)</option>
-                <option value="2">Round 2 (VideoVerse /20)</option>
-                <option value="3">Round 3 (Brainstorm /30)</option>
-                <option value="4">Round 4 (Blacksite /40)</option>
-                <option value="5">Round 5 (Innovation Pitch /50)</option>
+                <option value="1">Round 1 (MEMEGEN /10)</option>
+                <option value="2">Round 2 (AI VIDEOVERSE /20)</option>
+                <option value="3">Round 3 (AI BRAINSTORM /30)</option>
+                <option value="4">Round 4 (AI ESCAPE RIDDLE ROOM /40)</option>
               </select>
               <input
                 type="number"

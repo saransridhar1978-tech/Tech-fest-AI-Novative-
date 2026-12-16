@@ -41,9 +41,9 @@ import {
   type AdminCodingGamesPayload,
 } from "@/components/admin/AdminEscapeManager";
 import {
-  AdminNexusControl,
-  type AdminNexusPayload,
-} from "@/components/admin/AdminNexusControl";
+  AdminOrbitR4Manager,
+  type AdminOrbitR4Payload,
+} from "@/components/admin/AdminOrbitR4Manager";
 import { AdminLeaderboardManager } from "@/components/admin/AdminLeaderboardManager";
 import { AdminActivityRecords } from "@/components/admin/AdminActivityRecords";
 import { AdminSettingsManager } from "@/components/admin/AdminSettingsManager";
@@ -114,7 +114,7 @@ interface AdminOverviewData {
     submitted_answer: string | null;
   }>;
   coding_games_admin?: AdminCodingGamesPayload;
-  nexus_admin?: AdminNexusPayload;
+  orbit_r4_admin?: AdminOrbitR4Payload;
   leaderboard: LeaderboardEntry[];
   settings: EventSettings;
   admin_users: (AdminUser & { assigned_room_number?: string | null })[];
@@ -214,12 +214,11 @@ export default function AdminDashboardPage() {
     { id: "leaderboard", label: "Leaderboard", icon: Trophy },
     {
       id: "nexus",
-      label: "Nexus Keys & Final Vault",
+      label: "Round 4: ORBIT AI vs NEXUS",
       icon: KeyRound,
       badge:
-        data.nexus_admin?.vault_unlocks?.filter(
-          (v) => v.vault_status === "unlocked"
-        ).length || undefined,
+        data.orbit_r4_admin?.team_states?.filter((t) => t.master_unlocked)
+          .length || undefined,
     },
     {
       id: "escape",
@@ -530,20 +529,23 @@ export default function AdminDashboardPage() {
                                   s.team_id === t.id && s.round_id === activeRound.id
                               )
                             : null;
-                          const teamBlacksite =
-                            data.nexus_admin?.blacksite_progress?.find(
+                          const teamOrbitR4 =
+                            data.orbit_r4_admin?.team_states?.find(
                               (b) => b.team_id === t.id
                             );
-                          const teamEscapeDone = teamBlacksite
-                            ? Array.isArray(teamBlacksite.completed_levels)
-                              ? teamBlacksite.completed_levels.length
+                          const teamEscapeDone = teamOrbitR4
+                            ? Array.isArray(teamOrbitR4.completed_subrounds)
+                              ? teamOrbitR4.completed_subrounds.length
                               : 0
                             : data.team_progress.filter(
                                 (p) => p.team_id === t.id && p.status === "completed"
                               ).length;
-                          const totalEscapeStages = teamBlacksite
-                            ? 5
-                            : data.escape_stages.filter((st) => st.is_enabled).length || 5;
+                          const totalEscapeStages = teamOrbitR4
+                            ? Math.max(
+                                3,
+                                data.orbit_r4_admin?.subrounds?.filter((s) => s.is_active).length || 3
+                              )
+                            : data.escape_stages.filter((st) => st.is_enabled).length || 4;
 
                           return (
                             <tr key={t.id} className="hover:bg-purple-500/5">
@@ -676,9 +678,9 @@ export default function AdminDashboardPage() {
           )}
 
           {activeTab === "nexus" && (
-            <AdminNexusControl
+            <AdminOrbitR4Manager
               teams={data.teams}
-              nexusAdmin={data.nexus_admin}
+              orbitAdmin={data.orbit_r4_admin}
               onUpdated={loadData}
             />
           )}

@@ -122,18 +122,17 @@ export function AdminScoringManager({
               <tr className="border-b border-slate-800 bg-slate-950/60 uppercase tracking-wider text-slate-400">
                 <th className="px-4 py-3">Rank</th>
                 <th className="px-4 py-3">Team</th>
-                <th className="px-4 py-3">R1 Meme /10</th>
-                <th className="px-4 py-3">R2 Movie /20</th>
+                <th className="px-4 py-3">R1 MemeGen /10</th>
+                <th className="px-4 py-3">R2 VideoVerse /20</th>
                 <th className="px-4 py-3">R3 Brainstorm /30</th>
-                <th className="px-4 py-3">R4 Blacksite /40</th>
-                <th className="px-4 py-3">R5 Pitch /50</th>
-                <th className="px-4 py-3">Overall /150</th>
+                <th className="px-4 py-3">R4 Escape /40</th>
+                <th className="px-4 py-3">Overall /100</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-800/70">
               {entries.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="px-4 py-8 text-center text-slate-400">
+                  <td colSpan={7} className="px-4 py-8 text-center text-slate-400">
                     No team scores recorded yet.
                   </td>
                 </tr>
@@ -153,9 +152,8 @@ export function AdminScoringManager({
                     <td className="px-4 py-3 font-mono-tech text-slate-200">{Number(row.round2_score)} /20</td>
                     <td className="px-4 py-3 font-mono-tech text-slate-200">{Number(row.round3_score)} /30</td>
                     <td className="px-4 py-3 font-mono-tech text-slate-200">{Number(row.round4_score)} /40</td>
-                    <td className="px-4 py-3 font-mono-tech text-amber-200">{Number(row.round5_score ?? 0)} /50</td>
                     <td className="px-4 py-3 font-mono-tech font-bold text-cyan-300">
-                      {Number(row.total_score)} /150
+                      {Number(row.total_score)} /100
                     </td>
                   </tr>
                 ))

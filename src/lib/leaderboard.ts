@@ -53,6 +53,10 @@ export async function recalculateLeaderboard(): Promise<void> {
     `SELECT team_id, score_points::text AS points FROM nexus_blacksite_progress`
   );
 
+  const orbitR4Rows = await dbQuery<{ team_id: string; points: string }>(
+    `SELECT team_id, total_score::text AS points FROM orbit_r4_team_state`
+  );
+
   const escapeMap = new Map<string, number>();
   for (const row of round4PointsRows) {
     if (Number(row.points) > 0) {
@@ -65,6 +69,11 @@ export async function recalculateLeaderboard(): Promise<void> {
     }
   }
   for (const row of blacksiteRows) {
+    if (Number(row.points) > 0) {
+      escapeMap.set(row.team_id, Number(row.points));
+    }
+  }
+  for (const row of orbitR4Rows) {
     if (Number(row.points) > 0) {
       escapeMap.set(row.team_id, Number(row.points));
     }
@@ -94,8 +103,9 @@ export async function recalculateLeaderboard(): Promise<void> {
     const r2 = teamScores[2] ?? 0;
     const r3 = teamScores[3] ?? 0;
     const r4 = teamScores[4] ?? escapeMap.get(t.id) ?? 0;
-    const r5 = teamScores[5] ?? 0;
-    const total = r1 + r2 + r3 + r4 + r5;
+    // Exactly 4 main competition rounds (10 + 20 + 30 + 40 = 100 pts max)
+    const r5 = 0;
+    const total = r1 + r2 + r3 + r4;
 
     const escapeCompleted = Boolean(t.escape_completed_at);
     let escapeTimeSec: number | null = null;

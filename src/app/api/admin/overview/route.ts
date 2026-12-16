@@ -4,6 +4,7 @@ import { dbExecute, dbQuery, dbQueryOne } from "@/lib/db";
 import { computeLiveTimer } from "@/lib/realtime";
 import { getPublicRound4Games } from "@/lib/round4-games";
 import { ensureNexusVaultConfig } from "@/lib/nexus-service";
+import { getOrbitR4AdminBundle } from "@/lib/orbit-r4-service";
 
 export const dynamic = "force-dynamic";
 
@@ -288,6 +289,7 @@ export async function GET() {
       nexusTeamKeys,
       nexusBlacksiteRows,
       nexusVaultUnlocks,
+      orbitR4Admin,
     ] = await Promise.all([
       ensureNexusVaultConfig(),
       dbQuery(
@@ -310,6 +312,7 @@ export async function GET() {
          JOIN teams t ON t.id = nvu.team_id
          ORDER BY nvu.unlocked_at DESC NULLS LAST, t.team_code ASC`
       ),
+      getOrbitR4AdminBundle(),
     ]);
 
     const activeTimer = activeRound ? timerMap.get(activeRound.id) : null;
@@ -378,6 +381,7 @@ export async function GET() {
         blacksite_progress: nexusBlacksiteRows,
         vault_unlocks: nexusVaultUnlocks,
       },
+      orbit_r4_admin: orbitR4Admin,
       leaderboard,
       settings,
       admin_users: adminUsers,

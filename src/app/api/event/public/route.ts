@@ -55,7 +55,9 @@ export async function GET() {
     }>(
       `SELECT id, round_number, slug, title, subtitle, theme, topic, description,
               is_enabled, is_active, submissions_open, duration_seconds, max_score
-       FROM rounds ORDER BY round_number ASC`
+       FROM rounds
+       WHERE round_number <= 4 AND is_enabled = TRUE
+       ORDER BY round_number ASC`
     );
 
     const timers = await dbQuery<{
