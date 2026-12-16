@@ -159,7 +159,7 @@ function OrbitRoundBadge({
         selected
           ? "border-[#D34BBE] bg-[#241044]/90 shadow-[0_0_32px_rgba(211,75,190,0.65)] scale-105"
           : "border-[#923CCB]/80 bg-[#100C2B]/85 shadow-[0_0_24px_rgba(146,60,203,0.45)] hover:border-[#D34BBE] hover:scale-105"
-      } h-40 w-40 sm:h-44 sm:w-44`}
+      } h-[154px] w-[154px] sm:h-[164px] sm:w-[164px]`}
     >
       <Icon />
       <span className="mt-1 text-[10px] font-bold uppercase tracking-widest text-[#C99BFA]">
@@ -412,7 +412,7 @@ export function UnifiedLoginPortal({
 
   return (
     <div
-      className="relative min-h-screen w-full overflow-hidden flex flex-col items-center justify-center px-4 py-12 select-none"
+      className="relative min-h-screen w-full overflow-x-hidden overflow-y-auto flex flex-col items-center justify-center px-4 py-6 lg:py-4 select-none"
       style={{
         background:
           "radial-gradient(circle at 50% 44%, #241044 0%, #100C2B 42%, #080611 100%)",
@@ -453,19 +453,19 @@ export function UnifiedLoginPortal({
       </div>
 
       {/* Orbital Stage Container */}
-      <div className="relative z-10 flex w-full max-w-[1160px] flex-col items-center justify-center lg:h-[680px]">
+      <div className="relative z-10 flex w-full max-w-[1160px] flex-col items-center justify-center lg:h-[852px]">
         {/* DESKTOP CLOCKWISE ORBITING 4 ROUND CIRCLES (No overlap with central sphere!) */}
         {isMainParticipantScreen && (
           <div
             aria-label="Four Main Competition Rounds Orbit"
-            className="hidden lg:block pointer-events-none absolute left-1/2 top-1/2 h-[740px] w-[740px] -translate-x-1/2 -translate-y-1/2"
+            className="hidden lg:block pointer-events-none absolute left-1/2 top-1/2 h-[684px] w-[684px] -translate-x-1/2 -translate-y-1/2"
           >
             <div className="orbit-ring-clockwise relative h-full w-full rounded-full border border-[#923CCB]/25">
               {FOUR_ORBIT_ROUNDS.map((item) => {
                 const rad = (item.angleDeg * Math.PI) / 180;
-                const radius = 370;
-                const cx = 370 + radius * Math.cos(rad);
-                const cy = 370 + radius * Math.sin(rad);
+                const radius = 342;
+                const cx = 342 + radius * Math.cos(rad);
+                const cy = 342 + radius * Math.sin(rad);
                 return (
                   <div
                     key={item.number}
@@ -491,7 +491,7 @@ export function UnifiedLoginPortal({
         )}
 
         {/* CENTRAL GLOWING CIRCULAR LOGIN SPHERE */}
-        <div className="relative flex flex-col items-center justify-center rounded-full border-2 border-[#C99BFA]/55 bg-[#100C2B]/90 backdrop-blur-2xl shadow-[0_0_75px_rgba(146,60,203,0.6),inset_0_0_45px_rgba(84,33,125,0.45)] px-7 py-8 sm:px-12 sm:py-10 w-full max-w-[445px] min-h-[445px] sm:w-[468px] sm:h-[468px] lg:w-[478px] lg:h-[478px] overflow-y-auto">
+        <div className="relative flex flex-col items-center justify-center rounded-[2.25rem] sm:rounded-full border-2 border-[#C99BFA]/55 bg-[#100C2B]/90 backdrop-blur-2xl shadow-[0_0_75px_rgba(146,60,203,0.6),inset_0_0_45px_rgba(84,33,125,0.45)] px-6 py-7 sm:px-11 sm:py-9 w-full max-w-[358px] sm:max-w-[446px] sm:w-[446px] sm:h-[446px] lg:w-[446px] lg:h-[446px] overflow-y-auto">
           {/* Glowing Neon Side Rim Accents matching Reference 2 */}
           <span
             aria-hidden="true"
@@ -899,7 +899,7 @@ export function UnifiedLoginPortal({
 
         {/* MOBILE / TABLET 4 SURROUNDING ROUND CIRCLES (Zero Overlap Responsive Grid) */}
         {isMainParticipantScreen && (
-          <div className="mt-7 grid grid-cols-2 gap-4 lg:hidden">
+          <div className="mt-7 grid grid-cols-2 gap-3 sm:gap-5 lg:hidden">
             {FOUR_ORBIT_ROUNDS.map((item) => (
               <OrbitRoundBadge
                 key={item.number}
@@ -916,7 +916,7 @@ export function UnifiedLoginPortal({
       {isMainParticipantScreen && (
         <Link
           href="/admin/login"
-          className="fixed bottom-4 left-4 z-50 inline-flex items-center gap-2 rounded-full border border-[#923CCB]/70 bg-[#100C2B]/90 px-4 py-2 text-xs font-bold text-white shadow-[0_0_20px_rgba(146,60,203,0.45)] backdrop-blur-md transition hover:border-[#D34BBE] hover:bg-[#241044]"
+          className="relative z-40 mt-7 lg:mt-0 lg:fixed lg:bottom-5 lg:left-5 lg:z-50 inline-flex items-center gap-2 rounded-full border border-[#923CCB]/70 bg-[#100C2B]/90 px-4 py-2 text-xs font-bold text-white shadow-[0_0_20px_rgba(146,60,203,0.45)] backdrop-blur-md transition hover:border-[#D34BBE] hover:bg-[#241044]"
         >
           <UserCog className="h-4 w-4 text-[#C99BFA]" />
           <span>Admin Login</span>
