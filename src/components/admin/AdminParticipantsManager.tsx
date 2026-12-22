@@ -111,7 +111,7 @@ export function AdminParticipantsManager({
 
       <form onSubmit={handleAdd} className="glass-card rounded-3xl p-6 space-y-4">
         <div className="flex items-center gap-2">
-          <UserPlus className="h-5 w-5 text-cyan-400" />
+          <UserPlus className="h-5 w-5 text-[#F38C2B]" />
           <h3 className="text-lg font-bold text-white">Add Individual Participant</h3>
         </div>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
@@ -119,7 +119,7 @@ export function AdminParticipantsManager({
             required
             value={teamId}
             onChange={(e) => setTeamId(e.target.value)}
-            className="rounded-xl border border-slate-700 bg-slate-950/80 px-3 py-2 text-xs text-white"
+            className="rounded-xl border border-[#E7D7BA]/25 bg-[#121B36] px-3 py-2 text-xs text-white"
           >
             <option value="">Select Team...</option>
             {teams.map((t) => (
@@ -134,21 +134,21 @@ export function AdminParticipantsManager({
             value={fullName}
             onChange={(e) => setFullName(e.target.value)}
             placeholder="Full Name *"
-            className="rounded-xl border border-slate-700 bg-slate-950/80 px-3 py-2 text-xs text-white"
+            className="rounded-xl border border-[#E7D7BA]/25 bg-[#121B36] px-3 py-2 text-xs text-white"
           />
           <input
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="Email Address"
-            className="rounded-xl border border-slate-700 bg-slate-950/80 px-3 py-2 text-xs text-white"
+            className="rounded-xl border border-[#E7D7BA]/25 bg-[#121B36] px-3 py-2 text-xs text-white"
           />
           <input
             type="text"
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
             placeholder="Contact Number"
-            className="rounded-xl border border-slate-700 bg-slate-950/80 px-3 py-2 text-xs text-white"
+            className="rounded-xl border border-[#E7D7BA]/25 bg-[#121B36] px-3 py-2 text-xs text-white"
           />
           <div className="flex gap-2">
             <input
@@ -156,12 +156,12 @@ export function AdminParticipantsManager({
               value={department}
               onChange={(e) => setDepartment(e.target.value)}
               placeholder="Dept / Year"
-              className="flex-1 rounded-xl border border-slate-700 bg-slate-950/80 px-3 py-2 text-xs text-white"
+              className="flex-1 rounded-xl border border-[#E7D7BA]/25 bg-[#121B36] px-3 py-2 text-xs text-white"
             />
             <button
               type="submit"
               disabled={!teamId}
-              className="rounded-xl bg-gradient-to-r from-purple-600 to-cyan-500 px-4 py-2 text-xs font-bold text-white disabled:opacity-50"
+              className="rounded-xl bg-[#F38C2B] px-4 py-2 text-xs font-bold text-white disabled:opacity-50"
             >
               Add
             </button>
@@ -170,7 +170,7 @@ export function AdminParticipantsManager({
       </form>
 
       <div className="glass-card rounded-3xl overflow-hidden">
-        <div className="p-5 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3">
+        <div className="p-5 border-b border-[#E7D7BA]/25 flex flex-wrap items-center justify-between gap-3">
           <h3 className="text-lg font-bold text-white">
             All Registered Participants ({filtered.length})
           </h3>
@@ -182,13 +182,13 @@ export function AdminParticipantsManager({
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search name, email, phone..."
-                className="rounded-xl border border-slate-700 bg-slate-950 pl-8 pr-3 py-1.5 text-xs text-white"
+                className="rounded-xl border border-[#E7D7BA]/25 bg-[#121B36] pl-8 pr-3 py-1.5 text-xs text-white"
               />
             </div>
             <select
               value={teamFilter}
               onChange={(e) => setTeamFilter(e.target.value)}
-              className="rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs text-white"
+              className="rounded-xl border border-[#E7D7BA]/25 bg-[#121B36] px-3 py-1.5 text-xs text-white"
             >
               <option value="all">All Teams</option>
               {teams.map((t) => (
@@ -203,7 +203,7 @@ export function AdminParticipantsManager({
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-slate-800 bg-slate-950/60 uppercase tracking-wider text-slate-400">
+              <tr className="border-b border-[#E7D7BA]/25 bg-[#121B36] uppercase tracking-wider text-slate-400">
                 <th className="px-4 py-3">Participant Name</th>
                 <th className="px-4 py-3">Role</th>
                 <th className="px-4 py-3">Team & Room</th>
@@ -225,13 +225,13 @@ export function AdminParticipantsManager({
                   const tm = teamMap.get(p.team_id);
                   const isEdit = editingId === p.id;
                   return (
-                    <tr key={p.id} className="hover:bg-purple-500/5">
+                    <tr key={p.id} className="hover:bg-[#F38C2B]/5">
                       <td className="px-4 py-3 font-semibold text-white">
                         {isEdit ? (
                           <input
                             value={editName}
                             onChange={(e) => setEditName(e.target.value)}
-                            className="rounded border border-slate-600 bg-slate-900 px-2 py-1 text-xs text-white"
+                            className="rounded border border-slate-600 bg-[#1B274A] px-2 py-1 text-xs text-white"
                           />
                         ) : (
                           p.full_name
@@ -241,7 +241,7 @@ export function AdminParticipantsManager({
                         <span
                           className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${
                             p.is_leader
-                              ? "bg-purple-500/20 text-purple-200"
+                              ? "bg-[#F38C2B]/20 text-[#E7D7BA]"
                               : "bg-slate-800 text-slate-300"
                           }`}
                         >
@@ -252,7 +252,7 @@ export function AdminParticipantsManager({
                         <span className="font-semibold text-white">
                           {tm?.team_name || "—"}
                         </span>
-                        <span className="block font-mono-tech text-[11px] text-cyan-300">
+                        <span className="block font-mono-tech text-[11px] text-[#F38C2B]">
                           {tm?.team_code} • Room {tm?.room_number || "TBA"}
                         </span>
                       </td>
@@ -263,13 +263,13 @@ export function AdminParticipantsManager({
                               value={editEmail}
                               onChange={(e) => setEditEmail(e.target.value)}
                               placeholder="Email"
-                              className="block rounded border border-slate-600 bg-slate-900 px-2 py-1 text-xs text-white"
+                              className="block rounded border border-slate-600 bg-[#1B274A] px-2 py-1 text-xs text-white"
                             />
                             <input
                               value={editPhone}
                               onChange={(e) => setEditPhone(e.target.value)}
                               placeholder="Phone"
-                              className="block rounded border border-slate-600 bg-slate-900 px-2 py-1 text-xs text-white"
+                              className="block rounded border border-slate-600 bg-[#1B274A] px-2 py-1 text-xs text-white"
                             />
                           </div>
                         ) : (
@@ -286,7 +286,7 @@ export function AdminParticipantsManager({
                           <input
                             value={editDept}
                             onChange={(e) => setEditDept(e.target.value)}
-                            className="w-24 rounded border border-slate-600 bg-slate-900 px-2 py-1 text-xs text-white"
+                            className="w-24 rounded border border-slate-600 bg-[#1B274A] px-2 py-1 text-xs text-white"
                           />
                         ) : (
                           p.department || "—"
@@ -324,7 +324,7 @@ export function AdminParticipantsManager({
                                 setEditPhone(p.phone || "");
                                 setEditDept(p.department || "");
                               }}
-                              className="rounded-lg border border-slate-700 p-1.5 text-slate-300 hover:border-cyan-400"
+                              className="rounded-lg border border-[#E7D7BA]/25 p-1.5 text-slate-300 hover:border-[#F38C2B]/40"
                             >
                               <Edit3 className="h-3.5 w-3.5" />
                             </button>

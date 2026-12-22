@@ -65,11 +65,11 @@ export function AdminTimerControl({
   const timer = selectedRound.timer;
 
   return (
-    <div className="glass-card rounded-3xl border border-purple-500/35 p-5 sm:p-6 space-y-5">
+    <div className="glass-card rounded-3xl border border-[#F38C2B]/40 p-5 sm:p-6 space-y-5">
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="space-y-1">
-          <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-cyan-300">
-            <Clock className="h-4 w-4 text-purple-400" />
+          <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-[#F38C2B]">
+            <Clock className="h-4 w-4 text-[#F38C2B]" />
             Global Synchronized Timer & Buzzer Controller
           </div>
           <div className="flex flex-wrap items-center gap-2 pt-1">
@@ -83,8 +83,8 @@ export function AdminTimerControl({
                 }}
                 className={`rounded-xl px-3 py-1.5 text-xs font-semibold transition ${
                   selectedRound.id === r.id
-                    ? "bg-purple-600 text-white shadow-md shadow-purple-600/30"
-                    : "border border-slate-700 bg-slate-900/70 text-slate-300 hover:border-purple-400"
+                    ? "bg-[#F38C2B] text-white shadow-md shadow-[#1B274A]/35"
+                    : "border border-[#E7D7BA]/25 bg-[#1B274A] text-slate-300 hover:border-[#F38C2B]/40"
                 }`}
               >
                 R{r.round_number}: {r.title}
@@ -131,7 +131,7 @@ export function AdminTimerControl({
               type="button"
               disabled={busy || timer?.status !== "paused"}
               onClick={() => runTimerAction("resume")}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-cyan-600 px-3.5 py-2.5 text-xs font-bold text-white hover:bg-cyan-500 transition disabled:opacity-40"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#F38C2B] px-3.5 py-2.5 text-xs font-bold text-white hover:bg-[#F38C2B]/20 transition disabled:opacity-40"
             >
               <Play className="h-3.5 w-3.5" />
               Resume
@@ -142,7 +142,7 @@ export function AdminTimerControl({
             type="button"
             disabled={busy}
             onClick={() => runTimerAction("reset")}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-xs font-semibold text-slate-200 hover:bg-slate-800 transition disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#E7D7BA]/25 bg-[#1B274A] px-3.5 py-2.5 text-xs font-semibold text-slate-200 hover:bg-slate-800 transition disabled:opacity-50"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             Reset
@@ -170,7 +170,7 @@ export function AdminTimerControl({
               max={240}
               value={customMinutes}
               onChange={(e) => setCustomMinutes(e.target.value)}
-              className="w-full rounded-xl border border-slate-700 bg-slate-950/80 px-3 py-2 text-xs font-mono-tech text-white focus:border-cyan-400 focus:outline-none"
+              className="w-full rounded-xl border border-[#E7D7BA]/25 bg-[#121B36] px-3 py-2 text-xs font-mono-tech text-white focus:border-[#F38C2B]/40 focus:outline-none"
             />
           </div>
           <button
@@ -181,7 +181,7 @@ export function AdminTimerControl({
                 durationSeconds: Math.max(1, Number(customMinutes || 30)) * 60,
               })
             }
-            className="mt-4 rounded-xl border border-cyan-500/40 bg-cyan-500/15 px-3 py-2 text-xs font-semibold text-cyan-200 hover:bg-cyan-500/25 transition"
+            className="mt-4 rounded-xl border border-[#F38C2B]/40 bg-[#F38C2B]/15 px-3 py-2 text-xs font-semibold text-[#E7D7BA] hover:bg-[#F38C2B]/25 transition"
           >
             Set Time
           </button>
@@ -210,7 +210,7 @@ export function AdminTimerControl({
               type="text"
               value={buzzerMsg}
               onChange={(e) => setBuzzerMsg(e.target.value)}
-              className="w-full rounded-xl border border-slate-700 bg-slate-950/80 px-3 py-2 text-xs text-white focus:border-rose-400 focus:outline-none"
+              className="w-full rounded-xl border border-[#E7D7BA]/25 bg-[#121B36] px-3 py-2 text-xs text-white focus:border-rose-400 focus:outline-none"
             />
           </div>
           <button

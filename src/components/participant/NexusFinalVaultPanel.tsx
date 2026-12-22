@@ -138,12 +138,12 @@ export function NexusFinalVaultPanel({
         className={`glass-card relative overflow-hidden rounded-3xl border p-6 sm:p-8 ${
           isUnlocked
             ? "border-emerald-400/70 bg-gradient-to-br from-emerald-950/60 via-slate-950 to-cyan-950/50"
-            : "border-purple-500/45 bg-gradient-to-br from-slate-950 via-purple-950/35 to-black"
+            : "border-[#F38C2B]/40 bg-gradient-to-br from-slate-950 via-purple-950/35 to-black"
         }`}
       >
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="space-y-1.5">
-            <p className="font-mono-tech text-xs uppercase tracking-[0.22em] text-cyan-300">
+            <p className="font-mono-tech text-xs uppercase tracking-[0.22em] text-[#F38C2B]">
               ORBIT AI HEADQUARTERS // FINAL OVERRIDE CHAMBER
             </p>
             <h2 className="font-orbitron text-2xl sm:text-3xl font-black text-white">
@@ -178,7 +178,7 @@ export function NexusFinalVaultPanel({
         {/* Interactive HQ Vault SVG Visualization */}
         <div className="mt-6 relative h-52 sm:h-60 w-full overflow-hidden rounded-2xl border border-white/10 bg-black/75">
           <svg viewBox="0 0 800 240" className="h-full w-full" preserveAspectRatio="xMidYMid slice">
-            <rect width="800" height="240" fill="#030712" />
+            <rect width="800" height="240" fill="#1B274A" />
             {/* Vault Door Halves */}
             <rect
               x={isUnlocked ? "40" : "180"}
@@ -265,7 +265,7 @@ export function NexusFinalVaultPanel({
       </div>
 
       {/* Guardian 5-Key Inventory */}
-      <div className="glass-card rounded-3xl border border-purple-500/35 p-6 space-y-4">
+      <div className="glass-card rounded-3xl border border-[#F38C2B]/40 p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h3 className="font-orbitron text-base sm:text-lg font-bold text-white">
@@ -283,7 +283,7 @@ export function NexusFinalVaultPanel({
             <button
               type="button"
               onClick={() => setSlotOrder([])}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-300 hover:border-cyan-400"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#E7D7BA]/25 bg-[#1B274A] px-3 py-1.5 text-xs font-semibold text-slate-300 hover:border-[#F38C2B]/40"
             >
               <RotateCcw className="h-3.5 w-3.5" /> Reset Slots
             </button>
@@ -311,8 +311,8 @@ export function NexusFinalVaultPanel({
 
         {/* Key Sequence Verification Controls */}
         {vault.all_five_keys_earned && !vault.sequence_verified && (
-          <div className="rounded-2xl border border-cyan-500/35 bg-slate-950/75 p-4 space-y-3">
-            <p className="text-xs font-mono-tech uppercase tracking-wider text-cyan-300">
+          <div className="rounded-2xl border border-[#F38C2B]/40 bg-[#121B36] p-4 space-y-3">
+            <p className="text-xs font-mono-tech uppercase tracking-wider text-[#F38C2B]">
               Vault Insertion Order ({slotOrder.length}/5 Placed)
             </p>
             <div className="grid grid-cols-5 gap-2">
@@ -326,8 +326,8 @@ export function NexusFinalVaultPanel({
                     key={slotIdx}
                     className={`rounded-xl border p-2.5 text-center text-[11px] font-bold ${
                       meta
-                        ? `${KEY_VISUAL_STYLES[meta.key_slug].border} bg-slate-900 text-white`
-                        : "border-dashed border-slate-700 bg-slate-950/50 text-slate-500"
+                        ? `${KEY_VISUAL_STYLES[meta.key_slug].border} bg-[#1B274A] text-white`
+                        : "border-dashed border-[#E7D7BA]/25 bg-[#121B36] text-slate-500"
                     }`}
                   >
                     <span className="block text-[9px] text-slate-400">
@@ -386,7 +386,7 @@ export function NexusFinalVaultPanel({
 
       {/* Decoded Clues & Master Password Entry (ONLY revealed after sequence_verified === true!) */}
       {vault.sequence_verified && !isUnlocked && (
-        <div className="glass-card rounded-3xl border border-amber-400/45 bg-slate-950/85 p-6 space-y-5">
+        <div className="glass-card rounded-3xl border border-amber-400/45 bg-[#121B36] p-6 space-y-5">
           <div>
             <p className="font-mono-tech text-xs uppercase tracking-widest text-amber-300">
               DECODED KEY SIGNATURES UNLOCKED
@@ -439,7 +439,7 @@ export function NexusFinalVaultPanel({
               value={passwordInput}
               onChange={(e) => setPasswordInput(e.target.value.toUpperCase())}
               placeholder="ENTER DECODED MASTER ACCESS PASSWORD"
-              className="flex-1 rounded-2xl border border-cyan-400/40 bg-slate-900 px-4 py-3 font-orbitron text-sm font-bold tracking-widest text-white uppercase placeholder:text-slate-500 focus:border-cyan-300 focus:outline-none"
+              className="flex-1 rounded-2xl border border-[#F38C2B]/40 bg-[#1B274A] px-4 py-3 font-orbitron text-sm font-bold tracking-widest text-white uppercase placeholder:text-slate-500 focus:border-[#F38C2B]/40 focus:outline-none"
             />
             <button
               type="submit"

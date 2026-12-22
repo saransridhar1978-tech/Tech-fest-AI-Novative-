@@ -48,7 +48,7 @@ export function OwnerReauthModal({
 
   return (
     <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
-      <div className="w-full max-w-md rounded-3xl border border-amber-400/50 bg-slate-950 p-6 space-y-4 shadow-2xl">
+      <div className="w-full max-w-md rounded-3xl border border-amber-400/50 bg-[#121B36] p-6 space-y-4 shadow-2xl">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <div className="flex h-10 w-10 items-center justify-center rounded-2xl border border-amber-400/40 bg-amber-500/15">
@@ -92,13 +92,13 @@ export function OwnerReauthModal({
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             placeholder="Super Admin Password"
-            className="w-full rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-sm text-white focus:border-amber-400 focus:outline-none"
+            className="w-full rounded-xl border border-[#E7D7BA]/25 bg-[#1B274A] px-3.5 py-2.5 text-sm text-white focus:border-amber-400 focus:outline-none"
           />
           <div className="flex items-center justify-end gap-2">
             <button
               type="button"
               onClick={onClose}
-              className="rounded-xl border border-slate-700 bg-slate-900 px-4 py-2 text-xs font-bold text-slate-300"
+              className="rounded-xl border border-[#E7D7BA]/25 bg-[#1B274A] px-4 py-2 text-xs font-bold text-slate-300"
             >
               Cancel
             </button>

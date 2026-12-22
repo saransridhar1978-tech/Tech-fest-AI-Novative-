@@ -45,7 +45,6 @@ export function SyncedCountdown({
       return;
     }
 
-    // Offset between authoritative server clock and browser clock prevents local tampering
     const refServerMs = new Date(serverNow || timer.server_now).getTime();
     const offsetMs = Number.isFinite(refServerMs) ? refServerMs - Date.now() : 0;
 
@@ -109,18 +108,18 @@ export function SyncedCountdown({
 
   return (
     <div
-      className={`rounded-3xl border transition-all ${
+      className={`rounded-3xl border transition-all shadow-lg ${
         prominent ? "px-6 py-5 sm:px-8 sm:py-6" : "px-4 py-3"
       } ${
         isEnded
-          ? "border-rose-500/70 bg-gradient-to-br from-rose-950/60 via-slate-950/90 to-purple-950/40 shadow-xl shadow-rose-950/40"
+          ? "border-rose-500/80 bg-[#2A1420] text-[#F5ECE0]"
           : isFinalTwoMin
-          ? "border-rose-500/80 bg-gradient-to-br from-rose-950/55 via-slate-950/90 to-purple-950/40 shadow-xl shadow-rose-500/25"
+          ? "border-rose-500/80 bg-[#2B1722] text-[#F5ECE0]"
           : isLowHighlight
-          ? "border-amber-400/70 bg-gradient-to-br from-amber-950/35 via-slate-950/90 to-purple-950/40 shadow-xl shadow-amber-500/15"
+          ? "border-[#F38C2B] bg-[#262135] text-[#F5ECE0]"
           : timer?.status === "running"
-          ? "border-cyan-400/50 bg-gradient-to-br from-purple-950/45 via-slate-950/90 to-cyan-950/35 shadow-xl shadow-cyan-500/15"
-          : "border-purple-500/35 bg-slate-950/80"
+          ? "border-[#F38C2B] bg-[#1B274A] text-[#F5ECE0]"
+          : "border-[#F38C2B]/40 bg-[#1B274A] text-[#F5ECE0]"
       }`}
     >
       <div
@@ -134,9 +133,7 @@ export function SyncedCountdown({
           } ${
             isFinalTwoMin || isEnded
               ? "text-rose-300"
-              : isLowHighlight
-              ? "text-amber-300"
-              : "text-cyan-300"
+              : "text-[#E7D7BA]"
           }`}
         >
           {isEnded ? (
@@ -144,7 +141,7 @@ export function SyncedCountdown({
           ) : isFinalTwoMin ? (
             <AlertTriangle className="h-4 w-4 text-rose-400 animate-bounce" />
           ) : (
-            <Clock className="h-4 w-4 text-cyan-400" />
+            <Clock className="h-4 w-4 text-[#F38C2B]" />
           )}
           {label || "ROUND TIMER"}
         </span>
@@ -153,13 +150,13 @@ export function SyncedCountdown({
           className={`rounded-full px-3 py-0.5 text-[11px] font-extrabold tracking-widest ${
             statusBadge === "LIVE"
               ? isFinalTwoMin
-                ? "bg-rose-500/25 text-rose-200 border border-rose-400/50 animate-pulse"
-                : "bg-emerald-500/20 text-emerald-300 border border-emerald-500/40"
+                ? "bg-rose-500/25 text-rose-200 border border-rose-400/60 animate-pulse"
+                : "bg-[#F38C2B] text-[#1B274A]"
               : statusBadge === "PAUSED"
-              ? "bg-amber-500/20 text-amber-300 border border-amber-500/40"
+              ? "bg-[#E7D7BA]/20 text-[#E7D7BA] border border-[#E7D7BA]/50"
               : statusBadge === "TIME'S UP!"
-              ? "bg-rose-600/30 text-rose-200 border border-rose-400/60"
-              : "bg-purple-500/20 text-purple-200 border border-purple-400/40"
+              ? "bg-rose-600 text-white"
+              : "bg-[#121B36] text-[#E7D7BA] border border-[#E7D7BA]/30"
           }`}
         >
           {statusBadge}
@@ -177,8 +174,8 @@ export function SyncedCountdown({
             : isFinalTwoMin
             ? "text-rose-400"
             : isLowHighlight
-            ? "text-amber-300"
-            : "bg-gradient-to-r from-white via-cyan-200 to-purple-300 bg-clip-text text-transparent"
+            ? "text-[#F38C2B]"
+            : "text-[#F38C2B]"
         }`}
       >
         {isEnded ? "TIME'S UP!" : formatSeconds(remaining)}
@@ -206,7 +203,7 @@ export function SyncedCountdown({
 
       {isLowHighlight && !isEnded && (
         <p
-          className={`mt-1 text-xs font-medium text-amber-300 ${
+          className={`mt-1 text-xs font-medium text-[#E7D7BA] ${
             prominent ? "text-center" : ""
           }`}
         >

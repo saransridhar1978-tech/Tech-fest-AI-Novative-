@@ -100,7 +100,7 @@ function ExplosionCinematicCanvas() {
       };
     });
 
-    const shardColors = ["#334155", "#475569", "#0891b2", "#7c3aed", "#f59e0b"];
+    const shardColors = ["#334155", "#475569", "#0891b2", "#F38C2B", "#f59e0b"];
     const shards: DebrisShard[] = Array.from({ length: 28 }, (_, i) => {
       const a = Math.random() * Math.PI * 2;
       const spd = (0.2 + Math.random() * 0.8) * minDim * 0.011;
@@ -468,7 +468,7 @@ export function BombDefuseWorld({
     const timedOut = state.status === "timed_out";
     const solvedCount = questions.filter((q) => q.is_solved).length;
     return (
-      <div className="mx-auto max-w-3xl rounded-3xl border border-rose-400/50 bg-slate-950/95 p-8 text-center space-y-5 shadow-2xl">
+      <div className="mx-auto max-w-3xl rounded-3xl border border-rose-400/50 bg-[#121B36] p-8 text-center space-y-5 shadow-2xl">
         {!timedOut ? (
           <Trophy className="mx-auto h-16 w-16 text-amber-300 animate-bounce" />
         ) : (
@@ -487,7 +487,7 @@ export function BombDefuseWorld({
             ? "The shared 60-second countdown reached zero and overloaded the virtual glitter-core vault. All points you earned before timeout have been safely recorded!"
             : `Solved ${solvedCount}/${questions.length} locks with +${state.bonus_seconds}s bonus time earned!`}
         </p>
-        <div className="inline-flex flex-wrap items-center justify-center gap-4 rounded-2xl border border-slate-800 bg-slate-900/90 px-6 py-3">
+        <div className="inline-flex flex-wrap items-center justify-center gap-4 rounded-2xl border border-[#E7D7BA]/25 bg-[#1B274A] px-6 py-3">
           <div>
             <span className="text-[10px] uppercase tracking-wider text-slate-400 block">
               Bomb Defuse Score
@@ -501,7 +501,7 @@ export function BombDefuseWorld({
             <span className="text-[10px] uppercase tracking-wider text-slate-400 block">
               Locks Disarmed
             </span>
-            <span className="font-mono-tech text-xl font-black text-cyan-300">
+            <span className="font-mono-tech text-xl font-black text-[#F38C2B]">
               {solvedCount} / {questions.length}
             </span>
           </div>
@@ -510,7 +510,7 @@ export function BombDefuseWorld({
           <button
             type="button"
             onClick={onCompletedExit}
-            className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-purple-600 to-cyan-500 px-6 py-3 text-sm font-extrabold text-white shadow-xl hover:brightness-110"
+            className="inline-flex items-center gap-2 rounded-2xl bg-[#F38C2B] px-6 py-3 text-sm font-extrabold text-white shadow-xl hover:brightness-110"
           >
             Return to Arena Overview & Leaderboard
           </button>
@@ -547,7 +547,7 @@ export function BombDefuseWorld({
         <div className="absolute inset-0 z-50 overflow-hidden rounded-3xl bg-rose-950/35 backdrop-blur-[1px]">
           <ExplosionCinematicCanvas />
           <div className="pointer-events-none absolute inset-x-0 bottom-8 z-50 flex justify-center px-4">
-            <div className="inline-flex items-center gap-2 rounded-full border border-amber-300/70 bg-slate-950/85 px-5 py-2 font-mono-tech text-xs sm:text-sm font-black tracking-widest text-amber-300 shadow-2xl">
+            <div className="inline-flex items-center gap-2 rounded-full border border-amber-300/70 bg-[#121B36] px-5 py-2 font-mono-tech text-xs sm:text-sm font-black tracking-widest text-amber-300 shadow-2xl">
               <Flame className="h-4 w-4 text-orange-400 animate-pulse" />
               CORE OVERLOAD DETECTED — 00:00
             </div>
@@ -557,16 +557,16 @@ export function BombDefuseWorld({
 
       <div className="grid gap-5 lg:grid-cols-12 items-start">
         {/* Left: Futuristic Fictional Core Console & ONE Shared 60s Countdown */}
-        <div className="lg:col-span-5 relative overflow-hidden rounded-3xl border-2 border-purple-500/50 p-5 space-y-5 shadow-2xl">
+        <div className="lg:col-span-5 relative overflow-hidden rounded-3xl border-2 border-[#F38C2B]/40 p-5 space-y-5 shadow-2xl">
           <img
             src="/games/bomb-lab-bg.jpg"
             alt="Futuristic AI vault game background"
             className="absolute inset-0 h-full w-full object-cover"
           />
-          <div className="absolute inset-0 bg-slate-950/68" />
+          <div className="absolute inset-0 bg-[#121B36]" />
 
           <div className="relative z-10 space-y-4">
-            <div className="flex items-center justify-between rounded-xl border border-amber-400/40 bg-slate-950/85 px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest text-amber-300">
+            <div className="flex items-center justify-between rounded-xl border border-amber-400/40 bg-[#121B36] px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest text-amber-300">
               <span>SHARED 60s TIMER • +5s PER SOLVE</span>
               <span>FICTIONAL PUZZLE</span>
             </div>
@@ -584,7 +584,7 @@ export function BombDefuseWorld({
                   ? "border-rose-500 bg-rose-950/85 animate-pulse"
                   : secondsLeft <= 20
                   ? "border-amber-400 bg-amber-950/80"
-                  : "border-cyan-400/60 bg-slate-950/90"
+                  : "border-[#F38C2B]/40 bg-[#121B36]"
               }`}
             >
               {bonusToast && (
@@ -605,7 +605,7 @@ export function BombDefuseWorld({
                     ? "text-rose-400"
                     : secondsLeft <= 20
                     ? "text-amber-300"
-                    : "text-cyan-300"
+                    : "text-[#F38C2B]"
                 }`}
               >
                 {formatMMSS(secondsLeft)}
@@ -636,9 +636,9 @@ export function BombDefuseWorld({
                   stroke={animState === "defused_green" ? "#34d399" : "#64748b"}
                   strokeWidth="4"
                 />
-                <path d="M 45 55 C 90 35, 190 35, 235 55" fill="none" stroke="#22d3ee" strokeWidth="6" strokeLinecap="round" />
+                <path d="M 45 55 C 90 35, 190 35, 235 55" fill="none" stroke="#F38C2B" strokeWidth="6" strokeLinecap="round" />
                 <path d="M 45 85 C 95 105, 185 105, 235 85" fill="none" stroke="#f59e0b" strokeWidth="6" strokeLinecap="round" />
-                <path d="M 45 140 C 90 120, 190 120, 235 140" fill="none" stroke="#a855f7" strokeWidth="6" strokeLinecap="round" />
+                <path d="M 45 140 C 90 120, 190 120, 235 140" fill="none" stroke="#F38C2B" strokeWidth="6" strokeLinecap="round" />
 
                 <circle
                   cx="140"
@@ -676,9 +676,9 @@ export function BombDefuseWorld({
               </svg>
             </div>
 
-            <div className="flex items-center justify-between text-xs text-slate-300 rounded-xl border border-slate-800 bg-slate-950/85 px-3.5 py-2">
+            <div className="flex items-center justify-between text-xs text-slate-300 rounded-xl border border-[#E7D7BA]/25 bg-[#121B36] px-3.5 py-2">
               <span className="flex items-center gap-1.5 font-semibold">
-                <Zap className="h-4 w-4 text-cyan-400" />
+                <Zap className="h-4 w-4 text-[#F38C2B]" />
                 {String(activeQuestion?.checkpoint_meta?.circuit_name || "Core Wire")}
               </span>
               <span className="font-mono-tech text-emerald-300 font-bold">

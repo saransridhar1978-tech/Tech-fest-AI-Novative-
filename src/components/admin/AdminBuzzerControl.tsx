@@ -78,7 +78,7 @@ export function AdminBuzzerControl({
                 className={`rounded-xl px-3 py-1.5 text-xs font-semibold ${
                   selected.id === r.id
                     ? "bg-amber-600 text-white"
-                    : "border border-slate-700 bg-slate-900 text-slate-300"
+                    : "border border-[#E7D7BA]/25 bg-[#1B274A] text-slate-300"
                 }`}
               >
                 R{r.round_number} {r.is_active ? "●" : ""}
@@ -96,7 +96,7 @@ export function AdminBuzzerControl({
               type="text"
               value={buzzerMessage}
               onChange={(e) => setBuzzerMessage(e.target.value)}
-              className="w-full rounded-xl border border-slate-700 bg-slate-950/80 px-3.5 py-2.5 text-sm text-white"
+              className="w-full rounded-xl border border-[#E7D7BA]/25 bg-[#121B36] px-3.5 py-2.5 text-sm text-white"
             />
           </div>
           <div className="sm:col-span-4 flex flex-wrap gap-2">
@@ -112,7 +112,7 @@ export function AdminBuzzerControl({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-800 bg-slate-950/70 p-4 text-xs">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E7D7BA]/25 bg-[#121B36] p-4 text-xs">
           <label className="flex items-center gap-2 text-slate-200 cursor-pointer">
             <input
               type="checkbox"

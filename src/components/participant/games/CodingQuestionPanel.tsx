@@ -26,15 +26,15 @@ export function CodingQuestionPanel({
     busy || question.hint_used || question.is_solved || question.question_closed;
 
   return (
-    <div className="glass-card rounded-3xl border border-purple-500/40 p-4 sm:p-6 space-y-4 shadow-2xl">
+    <div className="glass-card rounded-3xl border border-[#F38C2B]/40 p-4 sm:p-6 space-y-4 shadow-2xl">
       {/* Question Header, Points Available & Single-Use Hint */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E7D7BA]/25 pb-3">
         <div className="flex flex-wrap items-center gap-2">
           <span
             className={`inline-flex items-center gap-1 rounded-full px-3 py-0.5 text-[11px] font-bold uppercase tracking-wider border ${
               question.language === "python"
                 ? "border-amber-400/50 bg-amber-500/15 text-amber-200"
-                : "border-cyan-400/50 bg-cyan-500/15 text-cyan-200"
+                : "border-[#F38C2B]/40 bg-[#F38C2B]/15 text-[#E7D7BA]"
             }`}
           >
             <Code2 className="h-3.5 w-3.5" />
@@ -43,7 +43,7 @@ export function CodingQuestionPanel({
           <span className="rounded-full border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-0.5 font-mono-tech text-[11px] font-bold text-emerald-300">
             Available: {question.available_points} / {question.points} pts
           </span>
-          <span className="rounded-full border border-slate-700 bg-slate-900 px-2.5 py-0.5 font-mono-tech text-[10px] font-bold text-slate-300">
+          <span className="rounded-full border border-[#E7D7BA]/25 bg-[#1B274A] px-2.5 py-0.5 font-mono-tech text-[10px] font-bold text-slate-300">
             Attempts: {question.attempts}/{question.max_attempts}
           </span>
         </div>
@@ -58,7 +58,7 @@ export function CodingQuestionPanel({
               ? "border-amber-400/40 bg-amber-500/10 text-amber-200 cursor-default"
               : !hintDisabled
               ? "border-amber-400/60 bg-gradient-to-r from-amber-500/20 to-orange-500/20 text-amber-200 hover:brightness-125"
-              : "border-slate-800 bg-slate-900 text-slate-500 cursor-not-allowed"
+              : "border-[#E7D7BA]/25 bg-[#1B274A] text-slate-500 cursor-not-allowed"
           }`}
         >
           <Lightbulb className="h-3.5 w-3.5 text-amber-300" />
@@ -77,8 +77,8 @@ export function CodingQuestionPanel({
       </div>
 
       {/* Readable Code Snippet Box */}
-      <div className="overflow-hidden rounded-2xl border border-slate-700/80 bg-[#070b16] shadow-inner">
-        <div className="flex items-center justify-between border-b border-slate-800 bg-slate-900/90 px-3.5 py-1.5 text-[10px] font-mono-tech text-slate-400">
+      <div className="overflow-hidden rounded-2xl border border-[#E7D7BA]/25 bg-[#070b16] shadow-inner">
+        <div className="flex items-center justify-between border-b border-[#E7D7BA]/25 bg-[#1B274A] px-3.5 py-1.5 text-[10px] font-mono-tech text-slate-400">
           <div className="flex items-center gap-1.5">
             <span className="h-2.5 w-2.5 rounded-full bg-rose-500/80" />
             <span className="h-2.5 w-2.5 rounded-full bg-amber-400/80" />
@@ -89,7 +89,7 @@ export function CodingQuestionPanel({
           </div>
           <span>READ OUTPUT CAREFULLY</span>
         </div>
-        <pre className="overflow-x-auto p-4 font-mono-tech text-xs sm:text-sm leading-relaxed text-cyan-200">
+        <pre className="overflow-x-auto p-4 font-mono-tech text-xs sm:text-sm leading-relaxed text-[#E7D7BA]">
           <code>{question.code_snippet}</code>
         </pre>
       </div>
@@ -107,7 +107,7 @@ export function CodingQuestionPanel({
 
       {/* Lock Banner (e.g. while car approaches bridge or dice is rolling) */}
       {lockedMessage ? (
-        <div className="rounded-2xl border border-cyan-500/35 bg-cyan-950/30 p-4 text-center text-xs sm:text-sm font-semibold text-cyan-200 animate-pulse">
+        <div className="rounded-2xl border border-[#F38C2B]/40 bg-[#121B36] p-4 text-center text-xs sm:text-sm font-semibold text-[#E7D7BA] animate-pulse">
           {lockedMessage}
         </div>
       ) : (
@@ -123,11 +123,11 @@ export function CodingQuestionPanel({
                 onClick={() => onSelectOption(opt.key)}
                 className={`group flex items-center gap-3 rounded-2xl border px-4 py-3 text-left transition active:scale-[0.98] disabled:opacity-60 ${
                   isPicked
-                    ? "border-cyan-400 bg-cyan-500/20 text-white ring-2 ring-cyan-400/40"
-                    : "border-slate-700/90 bg-slate-900/90 text-slate-100 hover:border-purple-400 hover:bg-purple-500/15"
+                    ? "border-[#F38C2B]/40 bg-[#F38C2B]/20 text-white ring-2 ring-cyan-400/40"
+                    : "border-[#E7D7BA]/25 bg-[#1B274A] text-slate-100 hover:border-[#F38C2B]/40 hover:bg-[#F38C2B]/15"
                 }`}
               >
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-purple-600/40 to-cyan-500/40 border border-white/15 font-mono-tech text-xs font-extrabold text-white group-hover:from-purple-500 group-hover:to-cyan-500">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#1B274A] border border-white/15 font-mono-tech text-xs font-extrabold text-white group-hover:from-purple-500 group-hover:to-cyan-500">
                   {opt.key}
                 </span>
                 <span className="font-mono-tech text-xs sm:text-sm font-semibold">

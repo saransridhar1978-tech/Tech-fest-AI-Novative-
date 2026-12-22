@@ -24,9 +24,9 @@ interface KeyStyleMeta {
 export const KEY_VISUAL_STYLES: Record<SecurityKeySlug, KeyStyleMeta> = {
   creativity_key: {
     gradient: "from-fuchsia-500 via-pink-500 to-amber-400",
-    border: "border-fuchsia-400/55",
+    border: "border-[#F38C2B]/40",
     glow: "shadow-[0_0_28px_rgba(232,121,249,0.35)]",
-    accentText: "text-fuchsia-300",
+    accentText: "text-[#E7D7BA]",
     ringColor: "#e879f9",
     bladePath: "M12 2 L20 10 L16 14 L22 20 L12 28 L2 20 L8 14 L4 10 Z",
     emblem: "prism",
@@ -34,19 +34,19 @@ export const KEY_VISUAL_STYLES: Record<SecurityKeySlug, KeyStyleMeta> = {
   },
   vision_key: {
     gradient: "from-cyan-400 via-sky-500 to-indigo-500",
-    border: "border-cyan-400/55",
+    border: "border-[#F38C2B]/40",
     glow: "shadow-[0_0_28px_rgba(34,211,238,0.35)]",
-    accentText: "text-cyan-300",
-    ringColor: "#22d3ee",
+    accentText: "text-[#F38C2B]",
+    ringColor: "#F38C2B",
     bladePath: "M12 2 A10 10 0 1 1 11.9 2 Z",
     emblem: "turbine",
     tagline: "Holo-Cinema Turbine • Ch.2",
   },
   intelligence_key: {
     gradient: "from-violet-500 via-purple-500 to-indigo-400",
-    border: "border-violet-400/55",
+    border: "border-[#F38C2B]/40",
     glow: "shadow-[0_0_28px_rgba(167,139,250,0.38)]",
-    accentText: "text-violet-300",
+    accentText: "text-[#E7D7BA]",
     ringColor: "#a78bfa",
     bladePath: "M12 2 L22 8 L22 20 L12 26 L2 20 L2 8 Z",
     emblem: "neural",
@@ -114,8 +114,8 @@ export function SecurityKey3D({
         compact ? "p-3" : "p-4"
       } ${
         earned
-          ? `${style.border} ${style.glow} bg-slate-950/85 hover:-translate-y-1 hover:scale-[1.01]`
-          : "border-slate-800/80 bg-slate-950/55 opacity-75"
+          ? `${style.border} ${style.glow} bg-[#121B36] hover:-translate-y-1 hover:scale-[1.01]`
+          : "border-[#E7D7BA]/25 bg-[#121B36] opacity-75"
       } ${
         selected
           ? "ring-2 ring-cyan-300 ring-offset-2 ring-offset-slate-950"
@@ -131,7 +131,7 @@ export function SecurityKey3D({
       )}
 
       {typeof slotNumber === "number" && (
-        <span className="absolute right-2.5 top-2.5 rounded-full border border-cyan-400/50 bg-cyan-500/20 px-2 py-0.5 font-mono-tech text-[10px] font-bold text-cyan-200">
+        <span className="absolute right-2.5 top-2.5 rounded-full border border-[#F38C2B]/40 bg-[#F38C2B]/20 px-2 py-0.5 font-mono-tech text-[10px] font-bold text-[#E7D7BA]">
           SLOT {slotNumber}
         </span>
       )}
@@ -144,7 +144,7 @@ export function SecurityKey3D({
           } ${
             earned
               ? `border-white/25 bg-gradient-to-br ${style.gradient}`
-              : "border-slate-800 bg-slate-900"
+              : "border-[#E7D7BA]/25 bg-[#1B274A]"
           }`}
           style={{
             transformStyle: "preserve-3d",
@@ -216,7 +216,7 @@ export function SecurityKey3D({
           {earned && (
             <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
               {securityKey.key_token && (
-                <span className="rounded-md border border-slate-700/80 bg-slate-900/90 px-1.5 py-0.5 font-mono-tech text-[10px] text-slate-300">
+                <span className="rounded-md border border-[#E7D7BA]/25 bg-[#1B274A] px-1.5 py-0.5 font-mono-tech text-[10px] text-slate-300">
                   {securityKey.key_token}
                 </span>
               )}
@@ -225,7 +225,7 @@ export function SecurityKey3D({
                   DECODED: {securityKey.revealed_symbol}
                 </span>
               ) : (
-                <span className="rounded-md border border-purple-500/30 bg-purple-950/40 px-1.5 py-0.5 font-mono-tech text-[10px] text-purple-300">
+                <span className="rounded-md border border-[#F38C2B]/40 bg-[#121B36] px-1.5 py-0.5 font-mono-tech text-[10px] text-[#E7D7BA]">
                   CIPHER: [SEALED UNTIL FINALE]
                 </span>
               )}

@@ -47,7 +47,7 @@ export function ThemeToggle({ compact = false }: { compact?: boolean }) {
 
   if (!mounted) {
     return (
-      <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-slate-700/60 bg-slate-900/70" />
+      <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-[#F38C2B]/40 bg-[#1B274A]" />
     );
   }
 
@@ -55,19 +55,19 @@ export function ThemeToggle({ compact = false }: { compact?: boolean }) {
     <button
       type="button"
       onClick={toggle}
-      aria-label={`Switch to ${theme === "dark" ? "Light" : "Dark"} Mode`}
-      title={`Switch to ${theme === "dark" ? "Light" : "Dark"} Mode`}
-      className="theme-toggle-btn inline-flex items-center gap-1.5 rounded-xl border border-slate-700/80 bg-slate-900/85 px-2.5 py-1.5 text-xs font-semibold text-slate-200 transition hover:border-cyan-400"
+      aria-label={`Switch to ${theme === "dark" ? "Sandal Light" : "Navy Panel"} Mode`}
+      title={`Switch to ${theme === "dark" ? "Sandal Light" : "Navy Panel"} Mode`}
+      className="theme-toggle-btn inline-flex items-center gap-1.5 rounded-xl border border-[#F38C2B]/45 bg-[#121B36] px-2.5 py-1.5 text-xs font-semibold text-[#E7D7BA] transition hover:border-[#F38C2B] hover:bg-[#263663]"
     >
       {theme === "dark" ? (
         <>
-          <Sun className="h-3.5 w-3.5 text-amber-300" />
+          <Sun className="h-3.5 w-3.5 text-[#F38C2B]" />
           {!compact && <span className="hidden sm:inline">Light</span>}
         </>
       ) : (
         <>
-          <Moon className="h-3.5 w-3.5 text-indigo-600" />
-          {!compact && <span className="hidden sm:inline">Dark</span>}
+          <Moon className="h-3.5 w-3.5 text-[#F38C2B]" />
+          {!compact && <span className="hidden sm:inline">Navy</span>}
         </>
       )}
     </button>

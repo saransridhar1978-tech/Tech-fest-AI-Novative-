@@ -31,18 +31,16 @@ function Round1MemeIcon() {
   return (
     <div className="relative flex h-12 w-12 items-center justify-center">
       {/* Cartoon Meme Robot with Sunglasses + Laughing Emoji */}
-      <svg viewBox="0 0 64 64" className="h-12 w-12 drop-shadow-[0_0_10px_rgba(211,75,190,0.6)]">
-        <rect x="12" y="18" width="32" height="28" rx="8" fill="#cbd5e1" stroke="#080611" strokeWidth="2.5" />
-        <line x1="28" y1="10" x2="28" y2="18" stroke="#c99bfa" strokeWidth="2.5" />
-        <circle cx="28" cy="9" r="3.5" fill="#d34bbe" />
-        {/* Cool Sunglasses */}
-        <rect x="15" y="24" width="12" height="7" rx="2" fill="#080611" />
-        <rect x="29" y="24" width="12" height="7" rx="2" fill="#080611" />
-        <line x1="27" y1="27" x2="29" y2="27" stroke="#080611" strokeWidth="2" />
-        <path d="M21 36 Q28 42 35 36" fill="none" stroke="#080611" strokeWidth="2.5" strokeLinecap="round" />
-        {/* Side Laughing Badge */}
-        <circle cx="48" cy="40" r="10" fill="#fbbf24" stroke="#080611" strokeWidth="2" />
-        <path d="M44 41 Q48 45 52 41" fill="none" stroke="#080611" strokeWidth="2" strokeLinecap="round" />
+      <svg viewBox="0 0 64 64" className="h-12 w-12 drop-shadow-[0_0_8px_rgba(243,140,43,0.55)]">
+        <rect x="12" y="18" width="32" height="28" rx="8" fill="#E7D7BA" stroke="#1B274A" strokeWidth="2.5" />
+        <line x1="28" y1="10" x2="28" y2="18" stroke="#F38C2B" strokeWidth="2.5" />
+        <circle cx="28" cy="9" r="3.5" fill="#F38C2B" />
+        <rect x="15" y="24" width="12" height="7" rx="2" fill="#1B274A" />
+        <rect x="29" y="24" width="12" height="7" rx="2" fill="#1B274A" />
+        <line x1="27" y1="27" x2="29" y2="27" stroke="#1B274A" strokeWidth="2" />
+        <path d="M21 36 Q28 42 35 36" fill="none" stroke="#1B274A" strokeWidth="2.5" strokeLinecap="round" />
+        <circle cx="48" cy="40" r="10" fill="#F38C2B" stroke="#1B274A" strokeWidth="2" />
+        <path d="M44 41 Q48 45 52 41" fill="none" stroke="#1B274A" strokeWidth="2" strokeLinecap="round" />
       </svg>
     </div>
   );
@@ -50,21 +48,21 @@ function Round1MemeIcon() {
 
 function Round2VideoIcon() {
   return (
-    <svg viewBox="0 0 64 64" className="h-12 w-12 drop-shadow-[0_0_12px_rgba(211,75,190,0.65)]">
-      <rect x="12" y="24" width="40" height="26" rx="4" fill="#100c2b" stroke="#c99bfa" strokeWidth="2.5" />
-      <path d="M12 24 L48 12 L52 19 L16 31 Z" fill="#241044" stroke="#d34bbe" strokeWidth="2" />
-      <polygon points="28,31 28,43 39,37" fill="#ffffff" />
+    <svg viewBox="0 0 64 64" className="h-12 w-12 drop-shadow-[0_0_10px_rgba(243,140,43,0.55)]">
+      <rect x="12" y="24" width="40" height="26" rx="4" fill="#121B36" stroke="#E7D7BA" strokeWidth="2.5" />
+      <path d="M12 24 L48 12 L52 19 L16 31 Z" fill="#F38C2B" stroke="#E7D7BA" strokeWidth="1.8" />
+      <polygon points="28,31 28,43 39,37" fill="#F38C2B" />
     </svg>
   );
 }
 
 function Round3BrainIcon() {
   return (
-    <svg viewBox="0 0 64 64" className="h-12 w-12 drop-shadow-[0_0_12px_rgba(34,211,238,0.65)]">
+    <svg viewBox="0 0 64 64" className="h-12 w-12 drop-shadow-[0_0_10px_rgba(243,140,43,0.55)]">
       <defs>
         <linearGradient id="brainGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#22d3ee" />
-          <stop offset="100%" stopColor="#d34bbe" />
+          <stop offset="0%" stopColor="#E7D7BA" />
+          <stop offset="100%" stopColor="#F38C2B" />
         </linearGradient>
       </defs>
       <path
@@ -79,27 +77,27 @@ function Round3BrainIcon() {
         stroke="url(#brainGrad)"
         strokeWidth="2.6"
       />
-      <circle cx="23" cy="27" r="2.2" fill="#22d3ee" />
-      <circle cx="41" cy="27" r="2.2" fill="#d34bbe" />
-      <circle cx="24" cy="37" r="2.2" fill="#c99bfa" />
-      <circle cx="40" cy="37" r="2.2" fill="#22d3ee" />
+      <circle cx="23" cy="27" r="2.2" fill="#F38C2B" />
+      <circle cx="41" cy="27" r="2.2" fill="#E7D7BA" />
+      <circle cx="24" cy="37" r="2.2" fill="#E7D7BA" />
+      <circle cx="40" cy="37" r="2.2" fill="#F38C2B" />
     </svg>
   );
 }
 
 function Round4PuzzleIcon() {
   return (
-    <svg viewBox="0 0 64 64" className="h-12 w-12 drop-shadow-[0_0_12px_rgba(201,155,250,0.75)]">
+    <svg viewBox="0 0 64 64" className="h-12 w-12 drop-shadow-[0_0_10px_rgba(243,140,43,0.6)]">
       <defs>
         <linearGradient id="puzzleGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#c99bfa" />
-          <stop offset="100%" stopColor="#923ccb" />
+          <stop offset="0%" stopColor="#F38C2B" />
+          <stop offset="100%" stopColor="#E7D7BA" />
         </linearGradient>
       </defs>
       <path
         d="M16 20 H25 A5 5 0 1 1 35 20 H44 V29 A5 5 0 1 1 44 39 V48 H35 A5 5 0 1 0 25 48 H16 V39 A5 5 0 1 1 16 29 Z"
         fill="url(#puzzleGrad)"
-        stroke="#ffffff"
+        stroke="#1B274A"
         strokeWidth="1.8"
       />
     </svg>
@@ -157,18 +155,18 @@ function OrbitRoundBadge({
       onClick={onSelect}
       className={`group flex flex-col items-center justify-center rounded-full border-2 p-3 text-center transition-all duration-300 backdrop-blur-xl ${
         selected
-          ? "border-[#D34BBE] bg-[#241044]/90 shadow-[0_0_32px_rgba(211,75,190,0.65)] scale-105"
-          : "border-[#923CCB]/80 bg-[#100C2B]/85 shadow-[0_0_24px_rgba(146,60,203,0.45)] hover:border-[#D34BBE] hover:scale-105"
+          ? "border-[#F38C2B] bg-[#121B36] shadow-[0_0_32px_rgba(243,140,43,0.55)] scale-105"
+          : "border-[#F38C2B]/75 bg-[#1B274A]/95 shadow-[0_12px_28px_rgba(27,39,74,0.45)] hover:border-[#F38C2B] hover:scale-105"
       } h-[154px] w-[154px] sm:h-[164px] sm:w-[164px]`}
     >
       <Icon />
-      <span className="mt-1 text-[10px] font-bold uppercase tracking-widest text-[#C99BFA]">
+      <span className="mt-1 text-[10px] font-bold uppercase tracking-widest text-[#E7D7BA]">
         {item.tag}
       </span>
       <span className="text-[11px] sm:text-xs font-extrabold uppercase leading-tight text-white max-w-[125px]">
         {item.title}
       </span>
-      <span className="mt-1.5 rounded-full bg-gradient-to-r from-[#923CCB] to-[#D34BBE] px-3.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white shadow">
+      <span className="mt-1.5 rounded-full bg-[#F38C2B] px-3.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-[#1B274A] shadow">
         {item.action}
       </span>
     </button>
@@ -208,6 +206,7 @@ export function UnifiedLoginPortal({
   // Super Admin Login State
   const [superEmail, setSuperEmail] = useState("");
   const [superPassword, setSuperPassword] = useState("");
+  const [ownerSetupAvailable, setOwnerSetupAvailable] = useState(false);
 
   // Password Recovery
   const [showRecovery, setShowRecovery] = useState(false);
@@ -225,6 +224,19 @@ export function UnifiedLoginPortal({
     setShowRecovery(false);
     setSuggestSuperPortal(false);
   }, [initialView]);
+
+  useEffect(() => {
+    if (view !== "super_admin_login") {
+      setOwnerSetupAvailable(false);
+      return;
+    }
+    fetch("/api/auth/owner-setup", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((j) =>
+        setOwnerSetupAvailable(Boolean(j?.setup_available && !j?.owner_exists))
+      )
+      .catch(() => setOwnerSetupAvailable(false));
+  }, [view]);
 
   const switchView = (next: AuthView) => {
     setView(next);
@@ -415,7 +427,7 @@ export function UnifiedLoginPortal({
       className="relative min-h-screen w-full overflow-x-hidden overflow-y-auto flex flex-col items-center justify-center px-4 py-6 lg:py-4 select-none"
       style={{
         background:
-          "radial-gradient(circle at 50% 44%, #241044 0%, #100C2B 42%, #080611 100%)",
+          "radial-gradient(circle at 50% 42%, #F5ECE0 0%, #E7D7BA 55%, #D5BD93 100%)",
       }}
     >
       {/* Subtle Ambient Energy Glows & Background Particles */}
@@ -423,25 +435,25 @@ export function UnifiedLoginPortal({
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 overflow-hidden"
       >
-        <div className="absolute left-1/2 top-1/2 h-[660px] w-[660px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#54217D]/35 blur-[130px]" />
-        <div className="absolute left-1/2 top-[76%] h-44 w-[760px] -translate-x-1/2 rounded-full bg-[#D34BBE]/20 blur-[90px]" />
+        <div className="absolute left-1/2 top-1/2 h-[660px] w-[660px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#F38C2B]/18 blur-[125px]" />
+        <div className="absolute left-1/2 top-[76%] h-44 w-[760px] -translate-x-1/2 rounded-full bg-[#1B274A]/18 blur-[80px]" />
         {/* Tilted 3D Energy Orbit Rings behind the Central Sphere */}
         <div
-          className="hidden lg:block absolute left-1/2 top-1/2 h-[540px] w-[960px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#D34BBE]/45 shadow-[0_0_40px_rgba(211,75,190,0.28)]"
+          className="hidden lg:block absolute left-1/2 top-1/2 h-[540px] w-[960px] -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#1B274A]/35 shadow-[0_0_32px_rgba(27,39,74,0.2)]"
           style={{ transform: "translate(-50%, -50%) rotateX(68deg) rotateZ(-14deg)" }}
         />
         <div
-          className="hidden lg:block absolute left-1/2 top-1/2 h-[540px] w-[960px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#923CCB]/45 shadow-[0_0_40px_rgba(146,60,203,0.28)]"
+          className="hidden lg:block absolute left-1/2 top-1/2 h-[540px] w-[960px] -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#F38C2B]/55 shadow-[0_0_36px_rgba(243,140,43,0.28)]"
           style={{ transform: "translate(-50%, -50%) rotateX(68deg) rotateZ(14deg)" }}
         />
         {/* 3D Chakra Platform beneath Central Circle */}
         <div className="hidden sm:flex absolute left-1/2 bottom-6 -translate-x-1/2 items-center justify-center">
           <div
-            className="h-28 w-[640px] rounded-full border-2 border-[#D34BBE]/50 bg-gradient-to-t from-[#54217D]/45 via-[#923CCB]/15 to-transparent shadow-[0_0_60px_rgba(211,75,190,0.45)]"
+            className="h-28 w-[640px] rounded-full border-2 border-[#F38C2B]/65 bg-gradient-to-t from-[#1B274A]/35 via-[#F38C2B]/15 to-transparent shadow-[0_0_48px_rgba(27,39,74,0.3)]"
             style={{ transform: "perspective(500px) rotateX(68deg)" }}
           />
           <div
-            className="absolute h-16 w-[430px] rounded-full border border-[#C99BFA]/60 bg-[#923CCB]/20"
+            className="absolute h-16 w-[430px] rounded-full border border-[#1B274A]/50 bg-[#F38C2B]/20"
             style={{ transform: "perspective(500px) rotateX(68deg)" }}
           />
         </div>
@@ -460,7 +472,7 @@ export function UnifiedLoginPortal({
             aria-label="Four Main Competition Rounds Orbit"
             className="hidden lg:block pointer-events-none absolute left-1/2 top-1/2 h-[684px] w-[684px] -translate-x-1/2 -translate-y-1/2"
           >
-            <div className="orbit-ring-clockwise relative h-full w-full rounded-full border border-[#923CCB]/25">
+            <div className="orbit-ring-clockwise relative h-full w-full rounded-full border-2 border-dashed border-[#1B274A]/35">
               {FOUR_ORBIT_ROUNDS.map((item) => {
                 const rad = (item.angleDeg * Math.PI) / 180;
                 const radius = 342;
@@ -491,36 +503,36 @@ export function UnifiedLoginPortal({
         )}
 
         {/* CENTRAL GLOWING CIRCULAR LOGIN SPHERE */}
-        <div className="relative flex flex-col items-center justify-center rounded-[2.25rem] sm:rounded-full border-2 border-[#C99BFA]/55 bg-[#100C2B]/90 backdrop-blur-2xl shadow-[0_0_75px_rgba(146,60,203,0.6),inset_0_0_45px_rgba(84,33,125,0.45)] px-6 py-7 sm:px-11 sm:py-9 w-full max-w-[358px] sm:max-w-[446px] sm:w-[446px] sm:h-[446px] lg:w-[446px] lg:h-[446px] overflow-y-auto">
-          {/* Glowing Neon Side Rim Accents matching Reference 2 */}
+        <div className="relative flex flex-col items-center justify-center rounded-[2.25rem] sm:rounded-full border-2 border-[#F38C2B]/80 bg-[#1B274A]/97 backdrop-blur-2xl shadow-[0_24px_70px_rgba(27,39,74,0.5),0_0_40px_rgba(243,140,43,0.24)] px-6 py-7 sm:px-11 sm:py-9 w-full max-w-[358px] sm:max-w-[446px] sm:w-[446px] sm:h-[446px] lg:w-[446px] lg:h-[446px] overflow-y-auto">
+          {/* Glowing Orange Side Rim Accents */}
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute -left-1 top-1/2 h-24 w-1.5 -translate-y-1/2 rounded-full bg-gradient-to-b from-[#D34BBE] via-white to-[#923CCB] blur-[1px]"
+            className="pointer-events-none absolute -left-1 top-1/2 h-24 w-1.5 -translate-y-1/2 rounded-full bg-gradient-to-b from-[#F38C2B] via-[#E7D7BA] to-[#F38C2B]"
           />
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute -right-1 top-1/2 h-24 w-1.5 -translate-y-1/2 rounded-full bg-gradient-to-b from-[#D34BBE] via-white to-[#923CCB] blur-[1px]"
+            className="pointer-events-none absolute -right-1 top-1/2 h-24 w-1.5 -translate-y-1/2 rounded-full bg-gradient-to-b from-[#F38C2B] via-[#E7D7BA] to-[#F38C2B]"
           />
 
           {/* Futuristic A Emblem + AI NOVATIVE Header inside Circle */}
           <div className="text-center space-y-1 mb-3">
-            <svg viewBox="0 0 44 38" className="h-8 w-9 mx-auto drop-shadow-[0_0_12px_rgba(211,75,190,0.85)]">
+            <svg viewBox="0 0 44 38" className="h-8 w-9 mx-auto drop-shadow-[0_0_10px_rgba(243,140,43,0.7)]">
               <defs>
                 <linearGradient id="logoApex" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#923CCB" />
-                  <stop offset="100%" stopColor="#D34BBE" />
+                  <stop offset="0%" stopColor="#F38C2B" />
+                  <stop offset="100%" stopColor="#E7D7BA" />
                 </linearGradient>
               </defs>
               <path d="M22 2 L40 34 L31 34 L22 17 L13 34 L4 34 Z" fill="url(#logoApex)" />
-              <path d="M12 24 L36 15" stroke="#C99BFA" strokeWidth="2.4" strokeLinecap="round" />
+              <path d="M12 24 L36 15" stroke="#E7D7BA" strokeWidth="2.4" strokeLinecap="round" />
             </svg>
             <h1 className="text-2xl sm:text-[27px] font-black tracking-wider text-white leading-none">
-              <span className="italic bg-gradient-to-r from-[#C99BFA] to-[#D34BBE] bg-clip-text text-transparent mr-1">
+              <span className="italic text-[#F38C2B] mr-1">
                 AI
               </span>
               NOVATIVE
             </h1>
-            <p className="text-[10px] font-semibold tracking-[0.22em] text-[#C99BFA] uppercase">
+            <p className="text-[10px] font-semibold tracking-[0.22em] text-[#E7D7BA] uppercase">
               THINK • CREATE • DECODE • INNOVATE
             </p>
           </div>
@@ -560,7 +572,7 @@ export function UnifiedLoginPortal({
               </p>
 
               <div className="relative">
-                <Mail className="absolute left-3.5 top-3 h-4 w-4 text-[#C99BFA]" />
+                <Mail className="absolute left-3.5 top-3 h-4 w-4 text-[#F38C2B]" />
                 <input
                   id="part-login-email"
                   type="email"
@@ -569,12 +581,12 @@ export function UnifiedLoginPortal({
                   value={partEmail}
                   onChange={(e) => setPartEmail(e.target.value)}
                   placeholder="Email Address"
-                  className="w-full rounded-xl border border-[#923CCB]/55 bg-[#080611]/75 pl-10 pr-4 py-2.5 text-sm text-white placeholder:text-slate-400 focus:border-[#D34BBE] focus:outline-none"
+                  className="w-full rounded-xl border border-[#E7D7BA]/35 bg-[#121B36] pl-10 pr-4 py-2.5 text-sm text-white placeholder:text-[#E7D7BA]/55 focus:border-[#F38C2B] focus:outline-none"
                 />
               </div>
 
               <div className="relative">
-                <Lock className="absolute left-3.5 top-3 h-4 w-4 text-[#C99BFA]" />
+                <Lock className="absolute left-3.5 top-3 h-4 w-4 text-[#F38C2B]" />
                 <input
                   id="part-login-password"
                   type={showPartPassword ? "text" : "password"}
@@ -583,13 +595,13 @@ export function UnifiedLoginPortal({
                   value={partLoginPassword}
                   onChange={(e) => setPartLoginPassword(e.target.value)}
                   placeholder="Password"
-                  className="w-full rounded-xl border border-[#923CCB]/55 bg-[#080611]/75 pl-10 pr-10 py-2.5 text-sm text-white placeholder:text-slate-400 focus:border-[#D34BBE] focus:outline-none"
+                  className="w-full rounded-xl border border-[#E7D7BA]/35 bg-[#121B36] pl-10 pr-10 py-2.5 text-sm text-white placeholder:text-[#E7D7BA]/55 focus:border-[#F38C2B] focus:outline-none"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPartPassword((s) => !s)}
                   aria-label={showPartPassword ? "Hide password" : "Show password"}
-                  className="absolute right-3 top-2.5 text-slate-400 hover:text-white"
+                  className="absolute right-3 top-2.5 text-[#E7D7BA]/70 hover:text-white"
                 >
                   {showPartPassword ? (
                     <EyeOff className="h-4 w-4" />
@@ -602,17 +614,17 @@ export function UnifiedLoginPortal({
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#923CCB] via-[#D34BBE] to-[#E56DD4] py-2.5 text-sm font-black uppercase tracking-wider text-white shadow-[0_0_24px_rgba(211,75,190,0.65)] transition hover:brightness-110 disabled:opacity-50"
+                className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#F38C2B] py-2.5 text-sm font-black uppercase tracking-wider text-[#1B274A] shadow-[0_8px_22px_rgba(243,140,43,0.45)] transition hover:bg-[#DF7B1C] disabled:opacity-50"
               >
                 {submitting ? "Signing In..." : "LOGIN"}
                 <ArrowRight className="h-4 w-4" />
               </button>
 
-              <div className="pt-1 flex items-center justify-center gap-3 text-xs text-[#C99BFA]">
+              <div className="pt-1 flex items-center justify-center gap-3 text-xs text-[#E7D7BA]">
                 <button
                   type="button"
                   onClick={() => switchView("participant_register")}
-                  className="underline underline-offset-2 hover:text-white transition"
+                  className="underline underline-offset-2 hover:text-[#F38C2B] transition"
                 >
                   Register Now
                 </button>
@@ -620,7 +632,7 @@ export function UnifiedLoginPortal({
                 <button
                   type="button"
                   onClick={() => setShowRecovery(true)}
-                  className="hover:text-white transition"
+                  className="hover:text-[#F38C2B] transition"
                 >
                   Forgot Password?
                 </button>
@@ -632,12 +644,12 @@ export function UnifiedLoginPortal({
           {view === "participant_register" && !showRecovery && (
             <form onSubmit={handleParticipantRegister} className="w-full max-w-[330px] space-y-2.5">
               <p className="text-center text-sm font-bold text-white flex items-center justify-center gap-1.5">
-                <Users className="h-4 w-4 text-[#D34BBE]" />
+                <Users className="h-4 w-4 text-[#F38C2B]" />
                 Team Registration
               </p>
 
               <div className="relative">
-                <Users className="absolute left-3 top-2.5 h-3.5 w-3.5 text-[#C99BFA]" />
+                <Users className="absolute left-3 top-2.5 h-3.5 w-3.5 text-[#F38C2B]" />
                 <input
                   id="reg-team-name"
                   type="text"
@@ -645,12 +657,12 @@ export function UnifiedLoginPortal({
                   value={teamName}
                   onChange={(e) => setTeamName(e.target.value)}
                   placeholder="Team Name"
-                  className="w-full rounded-xl border border-[#923CCB]/55 bg-[#080611]/80 pl-9 pr-3 py-2 text-xs text-white placeholder:text-slate-400 focus:border-[#D34BBE] focus:outline-none"
+                  className="w-full rounded-xl border border-[#E7D7BA]/35 bg-[#121B36] pl-9 pr-3 py-2 text-xs text-white placeholder:text-[#E7D7BA]/55 focus:border-[#F38C2B] focus:outline-none"
                 />
               </div>
 
               <div className="relative">
-                <UserCheck className="absolute left-3 top-2.5 h-3.5 w-3.5 text-[#C99BFA]" />
+                <UserCheck className="absolute left-3 top-2.5 h-3.5 w-3.5 text-[#F38C2B]" />
                 <input
                   id="reg-leader-name"
                   type="text"
@@ -658,12 +670,12 @@ export function UnifiedLoginPortal({
                   value={leaderName}
                   onChange={(e) => setLeaderName(e.target.value)}
                   placeholder="Team Leader Name"
-                  className="w-full rounded-xl border border-[#923CCB]/55 bg-[#080611]/80 pl-9 pr-3 py-2 text-xs text-white placeholder:text-slate-400 focus:border-[#D34BBE] focus:outline-none"
+                  className="w-full rounded-xl border border-[#E7D7BA]/35 bg-[#121B36] pl-9 pr-3 py-2 text-xs text-white placeholder:text-[#E7D7BA]/55 focus:border-[#F38C2B] focus:outline-none"
                 />
               </div>
 
               <div className="relative">
-                <Mail className="absolute left-3 top-2.5 h-3.5 w-3.5 text-[#C99BFA]" />
+                <Mail className="absolute left-3 top-2.5 h-3.5 w-3.5 text-[#F38C2B]" />
                 <input
                   id="reg-team-email"
                   type="email"
@@ -671,7 +683,7 @@ export function UnifiedLoginPortal({
                   value={regEmail}
                   onChange={(e) => setRegEmail(e.target.value)}
                   placeholder="Team Email Address"
-                  className="w-full rounded-xl border border-[#923CCB]/55 bg-[#080611]/80 pl-9 pr-3 py-2 text-xs text-white placeholder:text-slate-400 focus:border-[#D34BBE] focus:outline-none"
+                  className="w-full rounded-xl border border-[#E7D7BA]/35 bg-[#121B36] pl-9 pr-3 py-2 text-xs text-white placeholder:text-[#E7D7BA]/55 focus:border-[#F38C2B] focus:outline-none"
                 />
               </div>
 
@@ -684,7 +696,7 @@ export function UnifiedLoginPortal({
                   value={partPassword}
                   onChange={(e) => setPartPassword(e.target.value)}
                   placeholder="Password (8+)"
-                  className="w-full rounded-xl border border-[#923CCB]/55 bg-[#080611]/80 px-3 py-2 text-xs text-white placeholder:text-slate-400 focus:border-[#D34BBE] focus:outline-none"
+                  className="w-full rounded-xl border border-[#E7D7BA]/35 bg-[#121B36] px-3 py-2 text-xs text-white placeholder:text-[#E7D7BA]/55 focus:border-[#F38C2B] focus:outline-none"
                 />
                 <input
                   id="reg-confirm"
@@ -694,25 +706,25 @@ export function UnifiedLoginPortal({
                   value={partConfirm}
                   onChange={(e) => setPartConfirm(e.target.value)}
                   placeholder="Confirm"
-                  className="w-full rounded-xl border border-[#923CCB]/55 bg-[#080611]/80 px-3 py-2 text-xs text-white placeholder:text-slate-400 focus:border-[#D34BBE] focus:outline-none"
+                  className="w-full rounded-xl border border-[#E7D7BA]/35 bg-[#121B36] px-3 py-2 text-xs text-white placeholder:text-[#E7D7BA]/55 focus:border-[#F38C2B] focus:outline-none"
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#923CCB] to-[#D34BBE] py-2 text-xs font-black uppercase tracking-wider text-white shadow-lg disabled:opacity-50"
+                className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#F38C2B] py-2 text-xs font-black uppercase tracking-wider text-[#1B274A] hover:bg-[#DF7B1C] shadow-lg disabled:opacity-50"
               >
                 {submitting ? "Registering..." : "Create Team Account"}
                 <ArrowRight className="h-3.5 w-3.5" />
               </button>
 
-              <p className="text-center text-xs text-[#C99BFA]">
+              <p className="text-center text-xs text-[#E7D7BA]">
                 Already registered?{" "}
                 <button
                   type="button"
                   onClick={() => switchView("participant_login")}
-                  className="underline hover:text-white font-semibold"
+                  className="underline hover:text-[#F38C2B] font-semibold"
                 >
                   Log in
                 </button>
@@ -724,12 +736,12 @@ export function UnifiedLoginPortal({
           {view === "admin_login" && !showRecovery && (
             <form onSubmit={handleAdminLogin} className="w-full max-w-[315px] space-y-3">
               <p className="text-center text-sm font-bold text-white flex items-center justify-center gap-1.5">
-                <ShieldCheck className="h-4 w-4 text-[#D34BBE]" />
+                <ShieldCheck className="h-4 w-4 text-[#F38C2B]" />
                 Administrator Login
               </p>
 
               <div className="relative">
-                <Mail className="absolute left-3.5 top-3 h-4 w-4 text-[#C99BFA]" />
+                <Mail className="absolute left-3.5 top-3 h-4 w-4 text-[#F38C2B]" />
                 <input
                   id="admin-login-email"
                   type="email"
@@ -738,12 +750,12 @@ export function UnifiedLoginPortal({
                   value={adminEmail}
                   onChange={(e) => setAdminEmail(e.target.value)}
                   placeholder="Administrator Email Address"
-                  className="w-full rounded-xl border border-[#923CCB]/55 bg-[#080611]/80 pl-10 pr-4 py-2.5 text-sm text-white placeholder:text-slate-400 focus:border-[#D34BBE] focus:outline-none"
+                  className="w-full rounded-xl border border-[#E7D7BA]/35 bg-[#121B36] pl-10 pr-4 py-2.5 text-sm text-white placeholder:text-[#E7D7BA]/55 focus:border-[#F38C2B] focus:outline-none"
                 />
               </div>
 
               <div className="relative">
-                <Lock className="absolute left-3.5 top-3 h-4 w-4 text-[#C99BFA]" />
+                <Lock className="absolute left-3.5 top-3 h-4 w-4 text-[#F38C2B]" />
                 <input
                   id="admin-login-password"
                   type={showAdminPassword ? "text" : "password"}
@@ -752,13 +764,13 @@ export function UnifiedLoginPortal({
                   value={adminPassword}
                   onChange={(e) => setAdminPassword(e.target.value)}
                   placeholder="Password"
-                  className="w-full rounded-xl border border-[#923CCB]/55 bg-[#080611]/80 pl-10 pr-10 py-2.5 text-sm text-white placeholder:text-slate-400 focus:border-[#D34BBE] focus:outline-none"
+                  className="w-full rounded-xl border border-[#E7D7BA]/35 bg-[#121B36] pl-10 pr-10 py-2.5 text-sm text-white placeholder:text-[#E7D7BA]/55 focus:border-[#F38C2B] focus:outline-none"
                 />
                 <button
                   type="button"
                   onClick={() => setShowAdminPassword((s) => !s)}
                   aria-label="Toggle password visibility"
-                  className="absolute right-3 top-2.5 text-slate-400 hover:text-white"
+                  className="absolute right-3 top-2.5 text-[#E7D7BA]/70 hover:text-white"
                 >
                   {showAdminPassword ? (
                     <EyeOff className="h-4 w-4" />
@@ -771,19 +783,19 @@ export function UnifiedLoginPortal({
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#54217D] via-[#923CCB] to-[#D34BBE] py-2.5 text-sm font-bold text-white shadow-lg disabled:opacity-50"
+                className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#F38C2B] py-2.5 text-sm font-black text-[#1B274A] hover:bg-[#DF7B1C] shadow-lg disabled:opacity-50"
               >
                 {submitting ? "Verifying..." : "Login to Admin Portal"}
                 <ArrowRight className="h-4 w-4" />
               </button>
 
-              <div className="flex items-center justify-between text-xs text-[#C99BFA] pt-1">
-                <Link href="/" className="inline-flex items-center gap-1 hover:text-white">
+              <div className="flex items-center justify-between text-xs text-[#E7D7BA] pt-1">
+                <Link href="/" className="inline-flex items-center gap-1 hover:text-[#F38C2B]">
                   <ArrowLeft className="h-3 w-3" /> Participant Login
                 </Link>
                 <Link
                   href="/super-admin/login"
-                  className="inline-flex items-center gap-1 text-amber-300 hover:text-amber-200"
+                  className="inline-flex items-center gap-1 text-[#F38C2B] hover:underline"
                 >
                   <Crown className="h-3 w-3" /> Owner Portal
                 </Link>
@@ -794,13 +806,13 @@ export function UnifiedLoginPortal({
           {/* SUPER ADMIN LOGIN VIEW */}
           {view === "super_admin_login" && !showRecovery && (
             <form onSubmit={handleSuperAdminLogin} className="w-full max-w-[315px] space-y-3">
-              <p className="text-center text-sm font-bold text-amber-200 flex items-center justify-center gap-1.5">
-                <Crown className="h-4 w-4 text-amber-400" />
+              <p className="text-center text-sm font-bold text-[#F38C2B] flex items-center justify-center gap-1.5">
+                <Crown className="h-4 w-4 text-[#F38C2B]" />
                 Owner / Super Admin
               </p>
 
               <div className="relative">
-                <Mail className="absolute left-3.5 top-3 h-4 w-4 text-amber-300" />
+                <Mail className="absolute left-3.5 top-3 h-4 w-4 text-[#F38C2B]" />
                 <input
                   id="super-login-email"
                   type="email"
@@ -809,12 +821,12 @@ export function UnifiedLoginPortal({
                   value={superEmail}
                   onChange={(e) => setSuperEmail(e.target.value)}
                   placeholder="Owner Email Address"
-                  className="w-full rounded-xl border border-amber-400/50 bg-[#080611]/80 pl-10 pr-4 py-2.5 text-sm text-white placeholder:text-slate-400 focus:border-amber-300 focus:outline-none"
+                  className="w-full rounded-xl border border-[#F38C2B]/55 bg-[#121B36] pl-10 pr-4 py-2.5 text-sm text-white placeholder:text-[#E7D7BA]/55 focus:border-[#F38C2B] focus:outline-none"
                 />
               </div>
 
               <div className="relative">
-                <Lock className="absolute left-3.5 top-3 h-4 w-4 text-amber-300" />
+                <Lock className="absolute left-3.5 top-3 h-4 w-4 text-[#F38C2B]" />
                 <input
                   id="super-login-password"
                   type={showSuperPassword ? "text" : "password"}
@@ -823,13 +835,13 @@ export function UnifiedLoginPortal({
                   value={superPassword}
                   onChange={(e) => setSuperPassword(e.target.value)}
                   placeholder="Owner Password"
-                  className="w-full rounded-xl border border-amber-400/50 bg-[#080611]/80 pl-10 pr-10 py-2.5 text-sm text-white placeholder:text-slate-400 focus:border-amber-300 focus:outline-none"
+                  className="w-full rounded-xl border border-[#F38C2B]/55 bg-[#121B36] pl-10 pr-10 py-2.5 text-sm text-white placeholder:text-[#E7D7BA]/55 focus:border-[#F38C2B] focus:outline-none"
                 />
                 <button
                   type="button"
                   onClick={() => setShowSuperPassword((s) => !s)}
                   aria-label="Toggle password visibility"
-                  className="absolute right-3 top-2.5 text-slate-400 hover:text-white"
+                  className="absolute right-3 top-2.5 text-[#E7D7BA]/70 hover:text-white"
                 >
                   {showSuperPassword ? (
                     <EyeOff className="h-4 w-4" />
@@ -842,17 +854,25 @@ export function UnifiedLoginPortal({
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-amber-500 via-orange-500 to-[#D34BBE] py-2.5 text-sm font-bold text-white shadow-lg disabled:opacity-50"
+                className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#F38C2B] py-2.5 text-sm font-black text-[#1B274A] hover:bg-[#DF7B1C] shadow-lg disabled:opacity-50"
               >
                 {submitting ? "Authenticating..." : "Enter Owner Console"}
                 <ArrowRight className="h-4 w-4" />
               </button>
 
-              <div className="flex items-center justify-between text-xs text-[#C99BFA] pt-1">
-                <Link href="/" className="inline-flex items-center gap-1 hover:text-white">
+              {ownerSetupAvailable && (
+                <p className="text-center text-[11px] text-[#E7D7BA]">
+                  <Link href="/owner-setup" className="underline text-[#F38C2B] font-semibold">
+                    Private One-Time Owner Setup
+                  </Link>
+                </p>
+              )}
+
+              <div className="flex items-center justify-between text-xs text-[#E7D7BA] pt-1">
+                <Link href="/" className="inline-flex items-center gap-1 hover:text-[#F38C2B]">
                   <ArrowLeft className="h-3 w-3" /> Participant Login
                 </Link>
-                <Link href="/admin/login" className="hover:text-white">
+                <Link href="/admin/login" className="hover:text-[#F38C2B]">
                   Admin Login
                 </Link>
               </div>
@@ -864,18 +884,18 @@ export function UnifiedLoginPortal({
             <form onSubmit={handlePasswordRecovery} className="w-full max-w-[310px] space-y-3">
               <div className="flex items-center justify-between">
                 <span className="inline-flex items-center gap-1.5 text-xs font-bold text-white">
-                  <KeyRound className="h-4 w-4 text-[#D34BBE]" />
+                  <KeyRound className="h-4 w-4 text-[#F38C2B]" />
                   Safe Password Recovery
                 </span>
                 <button
                   type="button"
                   onClick={() => setShowRecovery(false)}
-                  className="text-xs text-[#C99BFA] hover:text-white"
+                  className="text-xs text-[#E7D7BA] hover:text-[#F38C2B]"
                 >
                   Back
                 </button>
               </div>
-              <p className="text-[11px] text-slate-300 text-center">
+              <p className="text-[11px] text-[#E7D7BA] text-center">
                 Log a verified password reset request with AI NOVATIVE administrators.
               </p>
               <input
@@ -884,12 +904,12 @@ export function UnifiedLoginPortal({
                 value={recoverEmail}
                 onChange={(e) => setRecoverEmail(e.target.value)}
                 placeholder="Registered email address"
-                className="w-full rounded-xl border border-[#923CCB]/55 bg-[#080611]/80 px-3.5 py-2 text-xs text-white focus:border-[#D34BBE] focus:outline-none"
+                className="w-full rounded-xl border border-[#E7D7BA]/35 bg-[#121B36] px-3.5 py-2 text-xs text-white placeholder:text-[#E7D7BA]/55 focus:border-[#F38C2B] focus:outline-none"
               />
               <button
                 type="submit"
                 disabled={recoverLoading}
-                className="w-full rounded-full bg-gradient-to-r from-[#923CCB] to-[#D34BBE] py-2 text-xs font-bold text-white"
+                className="w-full rounded-full bg-[#F38C2B] py-2 text-xs font-black text-[#1B274A] hover:bg-[#DF7B1C]"
               >
                 {recoverLoading ? "Sending..." : "Submit Recovery Request"}
               </button>
@@ -916,9 +936,9 @@ export function UnifiedLoginPortal({
       {isMainParticipantScreen && (
         <Link
           href="/admin/login"
-          className="relative z-40 mt-7 lg:mt-0 lg:fixed lg:bottom-5 lg:left-5 lg:z-50 inline-flex items-center gap-2 rounded-full border border-[#923CCB]/70 bg-[#100C2B]/90 px-4 py-2 text-xs font-bold text-white shadow-[0_0_20px_rgba(146,60,203,0.45)] backdrop-blur-md transition hover:border-[#D34BBE] hover:bg-[#241044]"
+          className="relative z-40 mt-7 lg:mt-0 lg:fixed lg:bottom-5 lg:left-5 lg:z-50 inline-flex items-center gap-2 rounded-full border border-[#F38C2B]/70 bg-[#1B274A] px-4 py-2 text-xs font-bold text-[#E7D7BA] shadow-lg transition hover:border-[#F38C2B] hover:bg-[#121B36]"
         >
-          <UserCog className="h-4 w-4 text-[#C99BFA]" />
+          <UserCog className="h-4 w-4 text-[#F38C2B]" />
           <span>Admin Login</span>
         </Link>
       )}

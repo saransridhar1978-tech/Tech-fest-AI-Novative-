@@ -96,7 +96,7 @@ export function AdminRoundManager({
         <button
           type="button"
           onClick={() => setShowCreateForm(true)}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-purple-600 px-4 py-2 text-xs font-bold text-white"
+          className="inline-flex items-center gap-1.5 rounded-xl bg-[#F38C2B] px-4 py-2 text-xs font-bold text-white"
         >
           <Plus className="h-4 w-4" /> Create Round
         </button>
@@ -298,8 +298,8 @@ export function AdminRoundManager({
               onClick={() => selectRound(r)}
               className={`rounded-2xl border px-4 py-2.5 text-sm font-semibold transition ${
                 current?.id === r.id
-                  ? "border-cyan-400 bg-gradient-to-r from-purple-600/30 to-cyan-500/20 text-white shadow-lg"
-                  : "border-slate-800 bg-slate-900/60 text-slate-300 hover:border-purple-500/40"
+                  ? "border-[#F38C2B]/40 bg-[#F38C2B] text-white shadow-lg"
+                  : "border-[#E7D7BA]/25 bg-[#1B274A] text-slate-300 hover:border-[#F38C2B]/40"
               }`}
             >
               Round {r.round_number}: {r.title}
@@ -309,7 +309,7 @@ export function AdminRoundManager({
         <button
           type="button"
           onClick={() => setShowCreateForm(!showCreateForm)}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-purple-600 to-cyan-500 px-4 py-2.5 text-xs font-bold text-white shadow-md"
+          className="inline-flex items-center gap-1.5 rounded-xl bg-[#F38C2B] px-4 py-2.5 text-xs font-bold text-white shadow-md"
         >
           <Plus className="h-4 w-4" /> Create Round
         </button>
@@ -318,7 +318,7 @@ export function AdminRoundManager({
       {showCreateForm && (
         <form
           onSubmit={createRound}
-          className="glass-card rounded-3xl border border-cyan-500/35 p-5 grid gap-3 sm:grid-cols-6 items-end"
+          className="glass-card rounded-3xl border border-[#F38C2B]/40 p-5 grid gap-3 sm:grid-cols-6 items-end"
         >
           <div>
             <label className="block text-[11px] font-semibold text-slate-300 mb-1">
@@ -330,7 +330,7 @@ export function AdminRoundManager({
               value={newRoundNumber}
               onChange={(e) => setNewRoundNumber(e.target.value)}
               placeholder={String((rounds[rounds.length - 1]?.round_number || 0) + 1)}
-              className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white"
+              className="w-full rounded-xl border border-[#E7D7BA]/25 bg-[#121B36] px-3 py-2 text-xs text-white"
             />
           </div>
           <div className="sm:col-span-2">
@@ -343,7 +343,7 @@ export function AdminRoundManager({
               value={newTitle}
               onChange={(e) => setNewTitle(e.target.value)}
               placeholder="e.g. AI Agents Showdown"
-              className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white"
+              className="w-full rounded-xl border border-[#E7D7BA]/25 bg-[#121B36] px-3 py-2 text-xs text-white"
             />
           </div>
           <div>
@@ -360,7 +360,7 @@ export function AdminRoundManager({
                     | "escape_room"
                 )
               }
-              className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white"
+              className="w-full rounded-xl border border-[#E7D7BA]/25 bg-[#121B36] px-3 py-2 text-xs text-white"
             >
               <option value="submission_image">Image Submission</option>
               <option value="submission_video">Video Submission</option>
@@ -376,7 +376,7 @@ export function AdminRoundManager({
               min={1}
               value={newDurationMin}
               onChange={(e) => setNewDurationMin(e.target.value)}
-              className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white"
+              className="w-full rounded-xl border border-[#E7D7BA]/25 bg-[#121B36] px-3 py-2 text-xs text-white"
             />
           </div>
           <button
@@ -392,7 +392,7 @@ export function AdminRoundManager({
               value={newSubtitle}
               onChange={(e) => setNewSubtitle(e.target.value)}
               placeholder="Subtitle (optional)"
-              className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white"
+              className="w-full rounded-xl border border-[#E7D7BA]/25 bg-[#121B36] px-3 py-2 text-xs text-white"
             />
           </div>
           <div className="sm:col-span-3">
@@ -401,7 +401,7 @@ export function AdminRoundManager({
               value={newTheme}
               onChange={(e) => setNewTheme(e.target.value)}
               placeholder="Theme / Topic (optional)"
-              className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white"
+              className="w-full rounded-xl border border-[#E7D7BA]/25 bg-[#121B36] px-3 py-2 text-xs text-white"
             />
           </div>
         </form>
@@ -419,7 +419,7 @@ export function AdminRoundManager({
             className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition ${
               current.is_enabled
                 ? "bg-emerald-600/20 text-emerald-300 border border-emerald-500/40"
-                : "bg-slate-800 text-slate-400 border border-slate-700"
+                : "bg-slate-800 text-slate-400 border border-[#E7D7BA]/25"
             }`}
           >
             {current.is_enabled ? "Round Enabled" : "Round Disabled"}
@@ -430,8 +430,8 @@ export function AdminRoundManager({
             onClick={() => quickToggle({ is_active: !current.is_active })}
             className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition ${
               current.is_active
-                ? "bg-cyan-600 text-white shadow-md shadow-cyan-500/25"
-                : "bg-slate-800 text-slate-300 border border-slate-700 hover:border-cyan-400"
+                ? "bg-[#F38C2B] text-white shadow-md shadow-[#1B274A]/35"
+                : "bg-slate-800 text-slate-300 border border-[#E7D7BA]/25 hover:border-[#F38C2B]/40"
             }`}
           >
             <Eye className="h-3.5 w-3.5" />
@@ -445,7 +445,7 @@ export function AdminRoundManager({
             }
             className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition ${
               current.submissions_open
-                ? "bg-purple-600/25 text-purple-200 border border-purple-500/40"
+                ? "bg-[#F38C2B]/25 text-[#E7D7BA] border border-[#F38C2B]/40"
                 : "bg-rose-950/60 text-rose-300 border border-rose-500/30"
             }`}
           >
@@ -468,7 +468,7 @@ export function AdminRoundManager({
             className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition ${
               current.allow_resubmission
                 ? "bg-amber-500/20 text-amber-300 border border-amber-500/40"
-                : "bg-slate-800 text-slate-400 border border-slate-700"
+                : "bg-slate-800 text-slate-400 border border-[#E7D7BA]/25"
             }`}
           >
             <RefreshCw className="h-3.5 w-3.5" />
@@ -530,7 +530,7 @@ export function AdminRoundManager({
                 type="text"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                className="w-full rounded-xl border border-slate-700 bg-slate-950/80 px-3 py-2 text-sm text-white focus:border-cyan-400 focus:outline-none"
+                className="w-full rounded-xl border border-[#E7D7BA]/25 bg-[#121B36] px-3 py-2 text-sm text-white focus:border-[#F38C2B]/40 focus:outline-none"
               />
             </div>
             <div>
@@ -541,7 +541,7 @@ export function AdminRoundManager({
                 type="text"
                 value={subtitle}
                 onChange={(e) => setSubtitle(e.target.value)}
-                className="w-full rounded-xl border border-slate-700 bg-slate-950/80 px-3 py-2 text-sm text-white focus:border-cyan-400 focus:outline-none"
+                className="w-full rounded-xl border border-[#E7D7BA]/25 bg-[#121B36] px-3 py-2 text-sm text-white focus:border-[#F38C2B]/40 focus:outline-none"
               />
             </div>
           </div>
@@ -559,7 +559,7 @@ export function AdminRoundManager({
                 type="text"
                 value={theme}
                 onChange={(e) => setTheme(e.target.value)}
-                className="w-full rounded-xl border border-slate-700 bg-slate-950/80 px-3 py-2 text-sm text-white focus:border-cyan-400 focus:outline-none"
+                className="w-full rounded-xl border border-[#E7D7BA]/25 bg-[#121B36] px-3 py-2 text-sm text-white focus:border-[#F38C2B]/40 focus:outline-none"
               />
             </div>
             <div>
@@ -570,7 +570,7 @@ export function AdminRoundManager({
                 type="text"
                 value={topic}
                 onChange={(e) => setTopic(e.target.value)}
-                className="w-full rounded-xl border border-slate-700 bg-slate-950/80 px-3 py-2 text-sm text-white focus:border-cyan-400 focus:outline-none"
+                className="w-full rounded-xl border border-[#E7D7BA]/25 bg-[#121B36] px-3 py-2 text-sm text-white focus:border-[#F38C2B]/40 focus:outline-none"
               />
             </div>
           </div>
@@ -583,7 +583,7 @@ export function AdminRoundManager({
               rows={3}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="w-full rounded-xl border border-slate-700 bg-slate-950/80 px-3 py-2 text-sm text-white focus:border-cyan-400 focus:outline-none"
+              className="w-full rounded-xl border border-[#E7D7BA]/25 bg-[#121B36] px-3 py-2 text-sm text-white focus:border-[#F38C2B]/40 focus:outline-none"
             />
           </div>
 
@@ -596,7 +596,7 @@ export function AdminRoundManager({
                 type="number"
                 value={durationMin}
                 onChange={(e) => setDurationMin(e.target.value)}
-                className="w-full rounded-xl border border-slate-700 bg-slate-950/80 px-3 py-2 text-sm font-mono-tech text-white"
+                className="w-full rounded-xl border border-[#E7D7BA]/25 bg-[#121B36] px-3 py-2 text-sm font-mono-tech text-white"
               />
             </div>
             <div>
@@ -607,7 +607,7 @@ export function AdminRoundManager({
                 type="number"
                 value={maxFileSize}
                 onChange={(e) => setMaxFileSize(e.target.value)}
-                className="w-full rounded-xl border border-slate-700 bg-slate-950/80 px-3 py-2 text-sm font-mono-tech text-white"
+                className="w-full rounded-xl border border-[#E7D7BA]/25 bg-[#121B36] px-3 py-2 text-sm font-mono-tech text-white"
               />
             </div>
             <div>
@@ -618,7 +618,7 @@ export function AdminRoundManager({
                 type="number"
                 value={maxScore}
                 onChange={(e) => setMaxScore(e.target.value)}
-                className="w-full rounded-xl border border-slate-700 bg-slate-950/80 px-3 py-2 text-sm font-mono-tech text-white"
+                className="w-full rounded-xl border border-[#E7D7BA]/25 bg-[#121B36] px-3 py-2 text-sm font-mono-tech text-white"
               />
             </div>
             {current.round_number === 2 && (
@@ -630,7 +630,7 @@ export function AdminRoundManager({
                   type="number"
                   value={videoLimit}
                   onChange={(e) => setVideoLimit(e.target.value)}
-                  className="w-full rounded-xl border border-slate-700 bg-slate-950/80 px-3 py-2 text-sm font-mono-tech text-white"
+                  className="w-full rounded-xl border border-[#E7D7BA]/25 bg-[#121B36] px-3 py-2 text-sm font-mono-tech text-white"
                 />
               </div>
             )}
@@ -639,7 +639,7 @@ export function AdminRoundManager({
           {/* Step-by-step Instructions */}
           <div className="space-y-3 pt-2">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold uppercase tracking-wider text-purple-300">
+              <span className="text-xs font-bold uppercase tracking-wider text-[#E7D7BA]">
                 Round Instructions
               </span>
               <button
@@ -650,7 +650,7 @@ export function AdminRoundManager({
                     { title: `Step ${instructions.length + 1}`, content: "" },
                   ])
                 }
-                className="inline-flex items-center gap-1 rounded-lg bg-purple-600/20 px-2.5 py-1 text-xs font-semibold text-purple-200 hover:bg-purple-600/35"
+                className="inline-flex items-center gap-1 rounded-lg bg-[#F38C2B]/20 px-2.5 py-1 text-xs font-semibold text-[#E7D7BA] hover:bg-[#F38C2B]/35"
               >
                 <Plus className="h-3.5 w-3.5" /> Add Step
               </button>
@@ -659,7 +659,7 @@ export function AdminRoundManager({
             {instructions.map((inst, idx) => (
               <div
                 key={idx}
-                className="rounded-xl border border-slate-800 bg-slate-950/60 p-3 space-y-2"
+                className="rounded-xl border border-[#E7D7BA]/25 bg-[#121B36] p-3 space-y-2"
               >
                 <div className="flex items-center gap-2">
                   <input
@@ -671,7 +671,7 @@ export function AdminRoundManager({
                       setInstructions(copy);
                     }}
                     placeholder="Step title"
-                    className="flex-1 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs font-semibold text-white"
+                    className="flex-1 rounded-lg border border-[#E7D7BA]/25 bg-[#1B274A] px-2.5 py-1.5 text-xs font-semibold text-white"
                   />
                   <button
                     type="button"
@@ -692,7 +692,7 @@ export function AdminRoundManager({
                     setInstructions(copy);
                   }}
                   placeholder="Instruction details..."
-                  className="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-slate-200"
+                  className="w-full rounded-lg border border-[#E7D7BA]/25 bg-[#1B274A] px-2.5 py-1.5 text-xs text-slate-200"
                 />
               </div>
             ))}
@@ -701,7 +701,7 @@ export function AdminRoundManager({
           <button
             type="submit"
             disabled={saving}
-            className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-purple-600 to-cyan-500 px-5 py-2.5 text-sm font-bold text-white shadow-lg transition hover:brightness-110 disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-xl bg-[#F38C2B] px-5 py-2.5 text-sm font-bold text-white shadow-lg transition hover:brightness-110 disabled:opacity-50"
           >
             <Save className="h-4 w-4" />
             {saving ? "Saving..." : "Save Round Changes"}
@@ -721,20 +721,20 @@ export function AdminRoundManager({
             </p>
           </div>
 
-          <form onSubmit={handleAssetUpload} className="space-y-3 rounded-2xl border border-slate-800 bg-slate-950/60 p-4">
+          <form onSubmit={handleAssetUpload} className="space-y-3 rounded-2xl border border-[#E7D7BA]/25 bg-[#121B36] p-4">
             <input
               type="text"
               value={assetTitle}
               onChange={(e) => setAssetTitle(e.target.value)}
               placeholder="Asset Title (e.g. Target Cyber City)"
-              className="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white"
+              className="w-full rounded-xl border border-[#E7D7BA]/25 bg-[#1B274A] px-3 py-2 text-xs text-white"
             />
             <input
               type="text"
               value={assetCaption}
               onChange={(e) => setAssetCaption(e.target.value)}
               placeholder="Caption / Hint for participants"
-              className="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white"
+              className="w-full rounded-xl border border-[#E7D7BA]/25 bg-[#1B274A] px-3 py-2 text-xs text-white"
             />
             <div className="grid grid-cols-2 gap-2">
               <select
@@ -744,7 +744,7 @@ export function AdminRoundManager({
                     e.target.value as "image" | "video" | "example_meme"
                   )
                 }
-                className="rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white"
+                className="rounded-xl border border-[#E7D7BA]/25 bg-[#1B274A] px-3 py-2 text-xs text-white"
               >
                 <option value="image">Reference Image</option>
                 <option value="example_meme">Example Meme</option>
@@ -763,12 +763,12 @@ export function AdminRoundManager({
               type="file"
               accept="image/*,video/mp4,video/webm,video/quicktime"
               onChange={(e) => setAssetFile(e.target.files?.[0] || null)}
-              className="w-full text-xs text-slate-300 file:mr-3 file:rounded-lg file:border-0 file:bg-purple-600/30 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-purple-200"
+              className="w-full text-xs text-slate-300 file:mr-3 file:rounded-lg file:border-0 file:bg-[#F38C2B]/30 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-[#E7D7BA]"
             />
             <button
               type="submit"
               disabled={!assetFile || uploading}
-              className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-purple-600 px-4 py-2 text-xs font-bold text-white hover:bg-purple-500 disabled:opacity-50"
+              className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#F38C2B] px-4 py-2 text-xs font-bold text-white hover:bg-[#F38C2B]/20 disabled:opacity-50"
             >
               <Upload className="h-3.5 w-3.5" />
               {uploading ? "Uploading..." : "Upload Reference Asset"}
@@ -781,8 +781,8 @@ export function AdminRoundManager({
                 key={asset.id}
                 className={`rounded-2xl border p-3 space-y-2 ${
                   asset.is_active
-                    ? "border-cyan-500/40 bg-cyan-950/15"
-                    : "border-slate-800 bg-slate-950/50 opacity-70"
+                    ? "border-[#F38C2B]/40 bg-[#121B36]"
+                    : "border-[#E7D7BA]/25 bg-[#121B36] opacity-70"
                 }`}
               >
                 <div className="flex items-start justify-between gap-2">
@@ -797,7 +797,7 @@ export function AdminRoundManager({
                       <button
                         type="button"
                         onClick={() => toggleAssetActive(asset.id, true, true)}
-                        className="rounded-lg bg-cyan-600/25 px-2 py-1 text-[10px] font-bold text-cyan-200 hover:bg-cyan-600/40"
+                        className="rounded-lg bg-[#F38C2B]/25 px-2 py-1 text-[10px] font-bold text-[#E7D7BA] hover:bg-[#F38C2B]/40"
                       >
                         Set Only Active
                       </button>
@@ -832,7 +832,7 @@ export function AdminRoundManager({
                   <img
                     src={`/api/files/${asset.storage_path}`}
                     alt={asset.title}
-                    className="w-full max-h-40 object-contain rounded-xl bg-slate-950"
+                    className="w-full max-h-40 object-contain rounded-xl bg-[#121B36]"
                   />
                 )}
               </div>

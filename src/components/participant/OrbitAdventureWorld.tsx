@@ -29,7 +29,7 @@ const LazyOrbitStoryCinema = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="glass-card rounded-3xl border border-[#923CCB]/40 p-10 text-center text-xs font-mono-tech text-[#C99BFA]">
+      <div className="glass-card rounded-3xl border border-[#F38C2B]/40 p-10 text-center text-xs font-mono-tech text-[#E7D7BA]">
         Initializing 2D Cartoon Adventure Cinema...
       </div>
     ),
@@ -300,9 +300,9 @@ export function OrbitAdventureWorld({
     return (
       <div className="space-y-4">
         {/* Clip Progress Dots 1..8 */}
-        <div className="glass-card rounded-2xl border border-[#923CCB]/40 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div className="glass-card rounded-2xl border border-[#F38C2B]/40 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2 text-xs font-bold text-white">
-            <ShieldAlert className="h-4 w-4 text-[#D34BBE]" />
+            <ShieldAlert className="h-4 w-4 text-[#F38C2B]" />
             <span>THE FALL OF ORBIT AI — STORY OPENING</span>
           </div>
           <div className="flex flex-wrap items-center gap-1.5">
@@ -313,10 +313,10 @@ export function OrbitAdventureWorld({
                 onClick={() => setOpeningIdx(idx)}
                 className={`h-7 px-2.5 rounded-full text-[11px] font-bold transition ${
                   idx === openingIdx
-                    ? "bg-gradient-to-r from-[#923CCB] to-[#D34BBE] text-white"
+                    ? "bg-gradient-to-r from-[#F38C2B] to-[#F38C2B] text-white"
                     : idx < openingIdx
                     ? "bg-emerald-500/20 text-emerald-300 border border-emerald-400/40"
-                    : "bg-slate-900 text-slate-400 border border-slate-700"
+                    : "bg-[#1B274A] text-slate-400 border border-[#E7D7BA]/25"
                 }`}
               >
                 {idx + 1}
@@ -349,7 +349,7 @@ export function OrbitAdventureWorld({
               type="button"
               onClick={handleStartMission}
               disabled={startingMission}
-              className="rounded-full border border-[#D34BBE]/60 bg-[#241044]/90 px-5 py-2 text-xs font-bold text-[#C99BFA] hover:text-white"
+              className="rounded-full border border-[#F38C2B]/60 bg-[#1B274A]/90 px-5 py-2 text-xs font-bold text-[#E7D7BA] hover:text-white"
             >
               {startingMission ? "Starting..." : "Skip Story & START MISSION →"}
             </button>
@@ -366,9 +366,9 @@ export function OrbitAdventureWorld({
   return (
     <div className="space-y-5">
       {/* Round 4 Top Game HUD */}
-      <div className="glass-card rounded-3xl border border-[#923CCB]/45 p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
+      <div className="glass-card rounded-3xl border border-[#F38C2B]/45 p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <p className="font-mono-tech text-[10px] uppercase tracking-[0.22em] text-[#C99BFA]">
+          <p className="font-mono-tech text-[10px] uppercase tracking-[0.22em] text-[#E7D7BA]">
             ROUND 4 • AI ESCAPE RIDDLE ROOM (ORBIT AI VS NEXUS)
           </p>
           <h2 className="text-lg sm:text-xl font-black text-white">
@@ -377,8 +377,8 @@ export function OrbitAdventureWorld({
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
-          <div className="rounded-2xl border border-cyan-400/45 bg-[#080611]/85 px-4 py-2 text-center">
-            <p className="text-[9px] font-bold uppercase tracking-widest text-cyan-300 flex items-center gap-1 justify-center">
+          <div className="rounded-2xl border border-[#F38C2B]/40 bg-[#121B36]/85 px-4 py-2 text-center">
+            <p className="text-[9px] font-bold uppercase tracking-widest text-[#F38C2B] flex items-center gap-1 justify-center">
               <Clock className="h-3 w-3" /> R4 TIMER
             </p>
             <p className="font-mono-tech text-xl font-black text-white leading-none mt-0.5">
@@ -418,22 +418,22 @@ export function OrbitAdventureWorld({
               }}
               className={`rounded-2xl border p-3 text-left transition ${
                 isCurrent
-                  ? "border-[#D34BBE] bg-[#241044]/90 shadow-[0_0_20px_rgba(211,75,190,0.35)]"
+                  ? "border-[#F38C2B] bg-[#1B274A]/90 shadow-[0_0_20px_rgba(211,75,190,0.35)]"
                   : sr.completed
                   ? "border-emerald-400/50 bg-emerald-950/25"
                   : sr.unlocked
-                  ? "border-[#923CCB]/50 bg-[#100C2B]/80"
-                  : "border-slate-800 bg-[#080611]/60 opacity-60 cursor-not-allowed"
+                  ? "border-[#F38C2B]/50 bg-[#121B36]/80"
+                  : "border-[#E7D7BA]/25 bg-[#121B36]/60 opacity-60 cursor-not-allowed"
               }`}
             >
               <div className="flex items-center justify-between text-[10px] font-mono-tech font-bold uppercase">
-                <span className="text-[#C99BFA]">
+                <span className="text-[#E7D7BA]">
                   Sub-Round {sr.subround_number}
                 </span>
                 {sr.key_earned ? (
                   <KeyRound className="h-3.5 w-3.5 text-emerald-300" />
                 ) : sr.unlocked ? (
-                  <Unlock className="h-3.5 w-3.5 text-cyan-300" />
+                  <Unlock className="h-3.5 w-3.5 text-[#F38C2B]" />
                 ) : (
                   <Lock className="h-3.5 w-3.5 text-slate-500" />
                 )}
@@ -466,8 +466,8 @@ export function OrbitAdventureWorld({
             viewMode === "master"
               ? "border-amber-400 bg-amber-950/35 shadow-[0_0_22px_rgba(251,191,36,0.35)]"
               : orbitR4.master_stage_unlocked
-              ? "border-amber-400/50 bg-[#100C2B]/80"
-              : "border-slate-800 bg-[#080611]/60 opacity-55 cursor-not-allowed"
+              ? "border-amber-400/50 bg-[#121B36]/80"
+              : "border-[#E7D7BA]/25 bg-[#121B36]/60 opacity-55 cursor-not-allowed"
           }`}
         >
           <div className="flex items-center justify-between text-[10px] font-mono-tech font-bold uppercase">
@@ -513,14 +513,14 @@ export function OrbitAdventureWorld({
 
       {/* VICTORY COMPLETION BANNER (Exact Part 12 Dialogue) */}
       {orbitR4.master_unlocked && !activeClip && (
-        <div className="glass-card rounded-3xl border-2 border-emerald-400/70 bg-gradient-to-br from-emerald-950/60 via-[#100C2B] to-amber-950/40 p-7 text-center space-y-3">
+        <div className="glass-card rounded-3xl border-2 border-emerald-400/70 bg-gradient-to-br from-emerald-950/60 via-[#121B36] to-amber-950/40 p-7 text-center space-y-3">
           <Trophy className="h-14 w-14 text-amber-300 mx-auto" />
           <div className="space-y-1 font-black tracking-wide text-white text-base sm:text-xl">
             <p className="text-emerald-300">CONGRATULATIONS, GUARDIAN!</p>
             <p>YOU COMPLETED EVERY CHALLENGE!</p>
             <p>YOU COLLECTED ALL FOUR KEYS!</p>
-            <p className="text-[#D34BBE]">YOU DEFEATED NEXUS!</p>
-            <p className="text-cyan-300">ORBIT AI HAS BEEN RESTORED!</p>
+            <p className="text-[#F38C2B]">YOU DEFEATED NEXUS!</p>
+            <p className="text-[#F38C2B]">ORBIT AI HAS BEEN RESTORED!</p>
             <p className="text-amber-300 pt-1">
               YOU ARE THE TRUE GUARDIANS OF INNOVATION!
             </p>
@@ -542,10 +542,10 @@ export function OrbitAdventureWorld({
 
       {/* SUB-ROUND PUZZLE QUESTIONS UI (No answers/explanations sent!) */}
       {viewMode === "subround" && currentSr && !activeClip && (
-        <div className="glass-card rounded-3xl border border-[#923CCB]/45 p-5 sm:p-7 space-y-5">
+        <div className="glass-card rounded-3xl border border-[#F38C2B]/45 p-5 sm:p-7 space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <p className="font-mono-tech text-xs font-bold uppercase text-[#D34BBE]">
+              <p className="font-mono-tech text-xs font-bold uppercase text-[#F38C2B]">
                 SUB-ROUND {currentSr.subround_number} • BARRIER {currentSr.subround_number}
               </p>
               <h3 className="text-xl sm:text-2xl font-black text-white">
@@ -565,7 +565,7 @@ export function OrbitAdventureWorld({
                   onDone: () => setActiveClip(null),
                 })
               }
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#923CCB]/60 bg-[#241044] px-3.5 py-1.5 text-xs font-bold text-[#C99BFA] hover:text-white"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#F38C2B]/60 bg-[#1B274A] px-3.5 py-1.5 text-xs font-bold text-[#E7D7BA] hover:text-white"
             >
               <Film className="h-3.5 w-3.5" /> Replay Barrier Intro
             </button>
@@ -585,11 +585,11 @@ export function OrbitAdventureWorld({
                     className={`rounded-2xl border p-4 sm:p-5 space-y-3 ${
                       q.solved
                         ? "border-emerald-400/50 bg-emerald-950/25"
-                        : "border-[#54217D] bg-[#080611]/85"
+                        : "border-[#1B274A] bg-[#121B36]/85"
                     }`}
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="font-mono-tech text-xs font-bold text-[#C99BFA]">
+                      <span className="font-mono-tech text-xs font-bold text-[#E7D7BA]">
                         Q{q.question_order}. {q.title}
                       </span>
                       {q.solved ? (
@@ -597,7 +597,7 @@ export function OrbitAdventureWorld({
                           <CheckCircle2 className="h-3.5 w-3.5" /> Solved (+{q.points} pts)
                         </span>
                       ) : (
-                        <span className="rounded-full bg-[#241044] px-2.5 py-0.5 font-mono-tech text-[11px] font-bold text-[#D34BBE]">
+                        <span className="rounded-full bg-[#1B274A] px-2.5 py-0.5 font-mono-tech text-[11px] font-bold text-[#F38C2B]">
                           +{q.points} pts
                         </span>
                       )}
@@ -655,12 +655,12 @@ export function OrbitAdventureWorld({
                             }))
                           }
                           placeholder="Type your answer..."
-                          className="flex-1 rounded-xl border border-[#923CCB]/55 bg-[#100C2B]/90 px-4 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-[#D34BBE] focus:outline-none"
+                          className="flex-1 rounded-xl border border-[#F38C2B]/55 bg-[#121B36]/90 px-4 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-[#F38C2B] focus:outline-none"
                         />
                         <button
                           type="submit"
                           disabled={busyQuestionId === q.id || !(answersMap[q.id] || "").trim()}
-                          className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#923CCB] to-[#D34BBE] px-5 py-2.5 text-xs font-black uppercase tracking-wider text-white disabled:opacity-50"
+                          className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#F38C2B] to-[#F38C2B] px-5 py-2.5 text-xs font-black uppercase tracking-wider text-white disabled:opacity-50"
                         >
                           <Send className="h-3.5 w-3.5" />
                           {busyQuestionId === q.id ? "Checking..." : "Submit"}
@@ -677,7 +677,7 @@ export function OrbitAdventureWorld({
 
       {/* FINAL MASTER KEY ASSEMBLY STAGE (Internal to Round 4!) */}
       {viewMode === "master" && orbitR4.master_stage_unlocked && !orbitR4.master_unlocked && !activeClip && (
-        <div className="glass-card rounded-3xl border-2 border-amber-400/55 bg-[#100C2B]/95 p-6 space-y-5">
+        <div className="glass-card rounded-3xl border-2 border-amber-400/55 bg-[#121B36]/95 p-6 space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <p className="font-mono-tech text-xs font-bold uppercase text-amber-300">
@@ -691,7 +691,7 @@ export function OrbitAdventureWorld({
               <button
                 type="button"
                 onClick={() => setArrangedOrder([])}
-                className="inline-flex items-center gap-1 rounded-xl border border-slate-700 px-3 py-1.5 text-xs text-slate-300"
+                className="inline-flex items-center gap-1 rounded-xl border border-[#E7D7BA]/25 px-3 py-1.5 text-xs text-slate-300"
               >
                 <RotateCcw className="h-3.5 w-3.5" /> Reset Key Order
               </button>
@@ -699,7 +699,7 @@ export function OrbitAdventureWorld({
           </div>
 
           {orbitR4.master_hint && (
-            <p className="rounded-xl border border-[#923CCB]/50 bg-[#080611]/80 px-4 py-2.5 text-xs text-[#C99BFA]">
+            <p className="rounded-xl border border-[#F38C2B]/50 bg-[#121B36]/80 px-4 py-2.5 text-xs text-[#E7D7BA]">
               {orbitR4.master_hint}
             </p>
           )}
@@ -716,11 +716,11 @@ export function OrbitAdventureWorld({
                   className={`rounded-2xl border p-4 text-left transition ${
                     slotIdx >= 0
                       ? "border-amber-400 bg-amber-950/30 shadow-[0_0_20px_rgba(251,191,36,0.3)]"
-                      : "border-[#923CCB]/50 bg-[#080611]/80 hover:border-[#D34BBE]"
+                      : "border-[#F38C2B]/50 bg-[#121B36]/80 hover:border-[#F38C2B]"
                   }`}
                 >
                   <div className="flex items-center justify-between text-[10px] font-mono-tech font-bold">
-                    <span className="text-[#C99BFA]">BARRIER {sr.subround_number}</span>
+                    <span className="text-[#E7D7BA]">BARRIER {sr.subround_number}</span>
                     {slotIdx >= 0 && (
                       <span className="rounded-full bg-amber-400 px-2 py-0.5 text-slate-950">
                         SLOT {slotIdx + 1}
@@ -731,7 +731,7 @@ export function OrbitAdventureWorld({
                   <p className="text-xs font-mono-tech text-emerald-300 mt-1">
                     Token: {sr.key_token}
                   </p>
-                  <p className="mt-2 rounded-lg bg-[#241044] px-2.5 py-1 text-center font-mono-tech text-sm font-black text-amber-200">
+                  <p className="mt-2 rounded-lg bg-[#1B274A] px-2.5 py-1 text-center font-mono-tech text-sm font-black text-amber-200">
                     Fragment: {sr.key_fragment}
                   </p>
                 </button>
@@ -757,12 +757,12 @@ export function OrbitAdventureWorld({
               value={masterInput}
               onChange={(e) => setMasterInput(e.target.value.toUpperCase())}
               placeholder="ENTER COMBINED MASTER KEY TO DEFEAT NEXUS"
-              className="flex-1 rounded-2xl border border-amber-400/50 bg-[#080611] px-4 py-3 font-mono-tech text-sm font-bold tracking-widest text-white uppercase focus:border-amber-300 focus:outline-none"
+              className="flex-1 rounded-2xl border border-amber-400/50 bg-[#121B36] px-4 py-3 font-mono-tech text-sm font-bold tracking-widest text-white uppercase focus:border-amber-300 focus:outline-none"
             />
             <button
               type="submit"
               disabled={busyMaster || !masterInput.trim()}
-              className="inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#923CCB] via-[#D34BBE] to-amber-500 px-6 py-3 text-sm font-black uppercase tracking-wider text-white disabled:opacity-50"
+              className="inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#F38C2B] via-[#F38C2B] to-amber-500 px-6 py-3 text-sm font-black uppercase tracking-wider text-white disabled:opacity-50"
             >
               <Sparkles className="h-4 w-4" />
               {busyMaster ? "Overriding NEXUS..." : "Activate Master Key"}

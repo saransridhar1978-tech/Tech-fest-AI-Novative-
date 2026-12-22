@@ -17,9 +17,9 @@ export function ArenaLogo({ size = "md" }: { size?: "sm" | "md" | "lg" }) {
   return (
     <div className="inline-flex items-center gap-3 select-none">
       <div
-        className={`${dims} relative flex items-center justify-center rounded-xl bg-gradient-to-br from-purple-600 via-indigo-600 to-cyan-500 p-[2px] shadow-lg shadow-purple-500/30`}
+        className={`${dims} relative flex items-center justify-center rounded-xl bg-gradient-to-br from-[#F38C2B] via-[#E7D7BA] to-[#F38C2B] p-[2px] shadow-md shadow-[#1B274A]/30`}
       >
-        <div className="flex h-full w-full items-center justify-center rounded-[10px] bg-[#050816]">
+        <div className="flex h-full w-full items-center justify-center rounded-[10px] bg-[#1B274A]">
           <svg
             viewBox="0 0 36 36"
             className="h-2/3 w-2/3"
@@ -33,7 +33,7 @@ export function ArenaLogo({ size = "md" }: { size?: "sm" | "md" | "lg" }) {
             />
             <path
               d="M18 9L25 24H21.2L19.8 20.5H16.2L14.8 24H11L18 9ZM18 14.2L16.9 17.5H19.1L18 14.2Z"
-              fill="#e2e8f0"
+              fill="#E7D7BA"
             />
             <defs>
               <linearGradient
@@ -44,8 +44,8 @@ export function ArenaLogo({ size = "md" }: { size?: "sm" | "md" | "lg" }) {
                 y2="33"
                 gradientUnits="userSpaceOnUse"
               >
-                <stop stopColor="#a855f7" />
-                <stop offset="1" stopColor="#22d3ee" />
+                <stop stopColor="#F38C2B" />
+                <stop offset="1" stopColor="#E7D7BA" />
               </linearGradient>
             </defs>
           </svg>
@@ -53,13 +53,13 @@ export function ArenaLogo({ size = "md" }: { size?: "sm" | "md" | "lg" }) {
       </div>
       <div className="flex flex-col leading-none">
         <span
-          className={`${textSize} font-bold tracking-wider bg-gradient-to-r from-white via-purple-200 to-cyan-300 bg-clip-text text-transparent`}
+          className={`${textSize} font-black tracking-wider text-[#F5ECE0]`}
         >
-          AI NOVATIVE
+          <span className="text-[#F38C2B] mr-1">AI</span>NOVATIVE
         </span>
         {size !== "sm" && (
-          <span className="text-[10px] font-medium tracking-[0.22em] text-purple-300/80 uppercase mt-0.5">
-            Think • Create • Innovate • Conquer
+          <span className="text-[10px] font-semibold tracking-[0.22em] text-[#E7D7BA] uppercase mt-0.5">
+            Think • Create • Decode • Innovate
           </span>
         )}
       </div>

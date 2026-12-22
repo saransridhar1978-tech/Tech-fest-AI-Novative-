@@ -324,17 +324,17 @@ export function EscapeRoomPanel({
     <div className="space-y-6">
       {/* FULL-SCREEN IMMERSIVE GAME WORLD OVERLAY */}
       {activeBundle && (
-        <div className="fixed inset-0 z-50 overflow-y-auto bg-[#030712]">
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-[#1B274A]">
           <div className="pointer-events-none fixed inset-0 bg-[radial-gradient(ellipse_at_top,rgba(56,189,248,0.12),transparent_60%)]" />
 
-          <header className="sticky top-0 z-40 border-b border-white/10 bg-slate-950/90 backdrop-blur-xl">
+          <header className="sticky top-0 z-40 border-b border-white/10 bg-[#121B36] backdrop-blur-xl">
             <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
               <div className="flex items-center gap-2.5">
-                <span className="rounded-full border border-cyan-400/40 bg-cyan-500/15 px-3 py-1 text-xs font-extrabold text-cyan-200">
+                <span className="rounded-full border border-[#F38C2B]/40 bg-[#F38C2B]/15 px-3 py-1 text-xs font-extrabold text-[#E7D7BA]">
                   {activeBundle.config.title}
                 </span>
-                <span className="hidden sm:inline-flex items-center gap-1 rounded-full bg-slate-900 border border-slate-700 px-2.5 py-1 text-[11px] font-bold text-slate-300">
-                  <Code2 className="h-3.5 w-3.5 text-purple-400" />
+                <span className="hidden sm:inline-flex items-center gap-1 rounded-full bg-[#1B274A] border border-[#E7D7BA]/25 px-2.5 py-1 text-[11px] font-bold text-slate-300">
+                  <Code2 className="h-3.5 w-3.5 text-[#F38C2B]" />
                   {activeBundle.config.language}
                 </span>
               </div>
@@ -347,7 +347,7 @@ export function EscapeRoomPanel({
                   </span>
                 </div>
 
-                <div className="rounded-xl border border-slate-700 bg-slate-900 px-3 py-1.5 font-mono-tech text-xs font-bold text-white">
+                <div className="rounded-xl border border-[#E7D7BA]/25 bg-[#1B274A] px-3 py-1.5 font-mono-tech text-xs font-bold text-white">
                   Q{" "}
                   {Math.min(
                     activeBundle.state.current_question_order,
@@ -361,7 +361,7 @@ export function EscapeRoomPanel({
                 <button
                   type="button"
                   onClick={toggleMute}
-                  className="rounded-xl border border-slate-700 bg-slate-900 p-2 text-slate-200 hover:border-cyan-400"
+                  className="rounded-xl border border-[#E7D7BA]/25 bg-[#1B274A] p-2 text-slate-200 hover:border-[#F38C2B]/40"
                   title={muted ? "Unmute SFX" : "Mute SFX"}
                 >
                   {muted ? (
@@ -426,7 +426,7 @@ export function EscapeRoomPanel({
 
           {confirmExitOpen && (
             <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
-              <div className="w-full max-w-sm rounded-3xl border border-purple-500/40 bg-slate-950 p-6 space-y-4 shadow-2xl">
+              <div className="w-full max-w-sm rounded-3xl border border-[#F38C2B]/40 bg-[#121B36] p-6 space-y-4 shadow-2xl">
                 <h3 className="text-lg font-extrabold text-white">
                   Exit Game World?
                 </h3>
@@ -437,7 +437,7 @@ export function EscapeRoomPanel({
                   <button
                     type="button"
                     onClick={() => setConfirmExitOpen(false)}
-                    className="rounded-xl border border-slate-700 bg-slate-900 px-4 py-2 text-xs font-bold text-slate-200"
+                    className="rounded-xl border border-[#E7D7BA]/25 bg-[#1B274A] px-4 py-2 text-xs font-bold text-slate-200"
                   >
                     Keep Playing
                   </button>
@@ -474,11 +474,11 @@ export function EscapeRoomPanel({
         </div>
       )}
 
-      <div className="animate-page-enter glass-card glass-card-hover relative overflow-hidden rounded-3xl border border-purple-500/35 p-5 sm:p-6 space-y-4">
-        <div className="pointer-events-none absolute -top-20 -right-20 h-48 w-48 rounded-full bg-purple-600/20 blur-3xl" />
+      <div className="animate-page-enter glass-card glass-card-hover relative overflow-hidden rounded-3xl border border-[#F38C2B]/40 p-5 sm:p-6 space-y-4">
+        <div className="pointer-events-none absolute -top-20 -right-20 h-48 w-48 rounded-full bg-[#F38C2B]/20 blur-3xl" />
         <div className="relative z-10 flex flex-wrap items-center justify-between gap-4">
           <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-cyan-400/40 bg-cyan-500/15 px-3 py-0.5 text-[11px] font-bold uppercase tracking-widest text-cyan-200">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#F38C2B]/40 bg-[#F38C2B]/15 px-3 py-0.5 text-[11px] font-bold uppercase tracking-widest text-[#E7D7BA]">
               <Sparkles className="h-3.5 w-3.5" /> Three Immersive Coding Game Rounds (40 Pts Total)
             </span>
             <h2 className="mt-1.5 text-xl sm:text-2xl font-extrabold text-white">
@@ -491,18 +491,18 @@ export function EscapeRoomPanel({
 
           <div className="flex items-center gap-3">
             <ArenaSculptureFallback variant="admin_command" className="hidden sm:flex h-20 w-20 shrink-0" />
-            <div className="rounded-2xl border border-cyan-500/35 bg-slate-950/85 px-4 py-2.5 text-right">
+            <div className="rounded-2xl border border-[#F38C2B]/40 bg-[#121B36] px-4 py-2.5 text-right">
               <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
                 Round 4 Score & Progress
               </p>
-              <p className="font-mono-tech text-sm sm:text-base font-extrabold text-cyan-300">
+              <p className="font-mono-tech text-sm sm:text-base font-extrabold text-[#F38C2B]">
                 {totalSolved}/{totalQuestions} Challenges • {totalScore} / 40 pts
               </p>
             </div>
           </div>
         </div>
 
-        <div className="h-3 w-full overflow-hidden rounded-full border border-slate-800 bg-slate-950">
+        <div className="h-3 w-full overflow-hidden rounded-full border border-[#E7D7BA]/25 bg-[#121B36]">
           <div
             className="h-full bg-gradient-to-r from-amber-400 via-emerald-400 to-rose-500 transition-all duration-500"
             style={{
@@ -536,8 +536,8 @@ export function EscapeRoomPanel({
           return (
             <div
               key={config.game_key}
-              className={`glass-card-hover group overflow-hidden rounded-3xl border bg-slate-950/85 flex flex-col shadow-2xl ${
-                isLocked ? "border-slate-800 opacity-60" : accent.border
+              className={`glass-card-hover group overflow-hidden rounded-3xl border bg-[#121B36] flex flex-col shadow-2xl ${
+                isLocked ? "border-[#E7D7BA]/25 opacity-60" : accent.border
               }`}
             >
               <div className="relative h-44 w-full overflow-hidden">
@@ -573,7 +573,7 @@ export function EscapeRoomPanel({
                   {config.description}
                 </p>
 
-                <div className="grid grid-cols-3 gap-2 rounded-2xl border border-slate-800 bg-slate-900/70 p-2.5 text-center">
+                <div className="grid grid-cols-3 gap-2 rounded-2xl border border-[#E7D7BA]/25 bg-[#1B274A] p-2.5 text-center">
                   <div>
                     <p className="text-[10px] text-slate-400">Pts / Q</p>
                     <p className="font-mono-tech text-xs font-extrabold text-amber-300">
@@ -582,7 +582,7 @@ export function EscapeRoomPanel({
                   </div>
                   <div>
                     <p className="text-[10px] text-slate-400">Progress</p>
-                    <p className="font-mono-tech text-xs font-extrabold text-cyan-300">
+                    <p className="font-mono-tech text-xs font-extrabold text-[#F38C2B]">
                       {solvedCount} / {questions.length}
                     </p>
                   </div>
@@ -595,7 +595,7 @@ export function EscapeRoomPanel({
                 </div>
 
                 {isLocked ? (
-                  <div className="w-full inline-flex items-center justify-center gap-2 rounded-2xl border border-slate-800 bg-slate-900 px-4 py-3 text-xs font-bold text-slate-400">
+                  <div className="w-full inline-flex items-center justify-center gap-2 rounded-2xl border border-[#E7D7BA]/25 bg-[#1B274A] px-4 py-3 text-xs font-bold text-slate-400">
                     <Lock className="h-4 w-4" />
                     {!config.is_enabled
                       ? "Disabled by Admin"

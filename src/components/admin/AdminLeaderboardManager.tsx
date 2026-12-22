@@ -103,7 +103,7 @@ export function AdminLeaderboardManager({
               className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-bold transition ${
                 settings.results_published
                   ? "bg-emerald-600 text-white"
-                  : "border border-slate-700 bg-slate-900 text-slate-200 hover:border-cyan-400"
+                  : "border border-[#E7D7BA]/25 bg-[#1B274A] text-slate-200 hover:border-[#F38C2B]/40"
               }`}
             >
               {settings.results_published ? (
@@ -123,7 +123,7 @@ export function AdminLeaderboardManager({
               className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-bold transition ${
                 settings.winners_announced
                   ? "bg-amber-500 text-slate-950 shadow-lg shadow-amber-500/30"
-                  : "bg-gradient-to-r from-amber-500 to-purple-600 text-white"
+                  : "bg-[#F38C2B] text-[#1B274A] font-black hover:bg-[#DF7B1C]"
               }`}
             >
               <Crown className="h-4 w-4" />
@@ -138,16 +138,16 @@ export function AdminLeaderboardManager({
           {/* Edit Round Score */}
           <form
             onSubmit={updateTeamScore}
-            className="rounded-2xl border border-slate-800 bg-slate-950/60 p-4 space-y-3"
+            className="rounded-2xl border border-[#E7D7BA]/25 bg-[#121B36] p-4 space-y-3"
           >
-            <p className="text-xs font-bold uppercase tracking-wider text-cyan-300">
+            <p className="text-xs font-bold uppercase tracking-wider text-[#F38C2B]">
               Adjust Team Round Score
             </p>
             <div className="grid grid-cols-3 gap-2">
               <select
                 value={selectedTeamId}
                 onChange={(e) => setSelectedTeamId(e.target.value)}
-                className="rounded-xl border border-slate-700 bg-slate-900 px-2.5 py-2 text-xs text-white"
+                className="rounded-xl border border-[#E7D7BA]/25 bg-[#1B274A] px-2.5 py-2 text-xs text-white"
               >
                 {teams.map((t) => (
                   <option key={t.id} value={t.id}>
@@ -158,7 +158,7 @@ export function AdminLeaderboardManager({
               <select
                 value={roundNum}
                 onChange={(e) => setRoundNum(e.target.value)}
-                className="rounded-xl border border-slate-700 bg-slate-900 px-2.5 py-2 text-xs text-white"
+                className="rounded-xl border border-[#E7D7BA]/25 bg-[#1B274A] px-2.5 py-2 text-xs text-white"
               >
                 <option value="1">Round 1 (MEMEGEN /10)</option>
                 <option value="2">Round 2 (AI VIDEOVERSE /20)</option>
@@ -171,19 +171,19 @@ export function AdminLeaderboardManager({
                 value={points}
                 onChange={(e) => setPoints(e.target.value)}
                 placeholder="Points"
-                className="rounded-xl border border-slate-700 bg-slate-900 px-2.5 py-2 text-xs font-mono-tech text-white"
+                className="rounded-xl border border-[#E7D7BA]/25 bg-[#1B274A] px-2.5 py-2 text-xs font-mono-tech text-white"
               />
             </div>
             <button
               type="submit"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-purple-600 px-4 py-2 text-xs font-bold text-white hover:bg-purple-500"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#F38C2B] px-4 py-2 text-xs font-bold text-white hover:bg-[#F38C2B]/20"
             >
               <Save className="h-3.5 w-3.5" /> Update Score & Recalculate Ranks
             </button>
           </form>
 
           {/* Assign Winner Badge */}
-          <div className="rounded-2xl border border-slate-800 bg-slate-950/60 p-4 space-y-3">
+          <div className="rounded-2xl border border-[#E7D7BA]/25 bg-[#121B36] p-4 space-y-3">
             <p className="text-xs font-bold uppercase tracking-wider text-amber-300">
               Crown Podium Winners
             </p>
@@ -191,7 +191,7 @@ export function AdminLeaderboardManager({
               <select
                 value={winnerTeamId}
                 onChange={(e) => setWinnerTeamId(e.target.value)}
-                className="rounded-xl border border-slate-700 bg-slate-900 px-2.5 py-2 text-xs text-white"
+                className="rounded-xl border border-[#E7D7BA]/25 bg-[#1B274A] px-2.5 py-2 text-xs text-white"
               >
                 {teams.map((t) => (
                   <option key={t.id} value={t.id}>
@@ -204,7 +204,7 @@ export function AdminLeaderboardManager({
                 value={winnerTitle}
                 onChange={(e) => setWinnerTitle(e.target.value)}
                 placeholder="Winner Title"
-                className="rounded-xl border border-slate-700 bg-slate-900 px-2.5 py-2 text-xs text-white"
+                className="rounded-xl border border-[#E7D7BA]/25 bg-[#1B274A] px-2.5 py-2 text-xs text-white"
               />
             </div>
             <input
@@ -212,7 +212,7 @@ export function AdminLeaderboardManager({
               value={announcementMsg}
               onChange={(e) => setAnnouncementMsg(e.target.value)}
               placeholder="Winner announcement banner message"
-              className="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white"
+              className="w-full rounded-xl border border-[#E7D7BA]/25 bg-[#1B274A] px-3 py-2 text-xs text-white"
             />
             <div className="flex gap-2">
               <button
@@ -225,7 +225,7 @@ export function AdminLeaderboardManager({
               <button
                 type="button"
                 onClick={() => toggleWinnerBadge(false)}
-                className="rounded-xl border border-slate-700 px-3.5 py-2 text-xs font-semibold text-slate-300"
+                className="rounded-xl border border-[#E7D7BA]/25 px-3.5 py-2 text-xs font-semibold text-slate-300"
               >
                 Remove Badge
               </button>

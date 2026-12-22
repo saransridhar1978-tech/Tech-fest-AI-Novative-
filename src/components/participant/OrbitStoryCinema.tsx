@@ -330,12 +330,12 @@ export function OrbitStoryCinema({
   const cloudShift = (phaseTick * 1.4) % 920;
 
   return (
-    <div className="glass-card overflow-hidden rounded-3xl border-2 border-[#923CCB]/60 bg-[#100C2B]/95 p-4 sm:p-6 space-y-4 shadow-[0_0_50px_rgba(146,60,203,0.35)]">
+    <div className="glass-card overflow-hidden rounded-3xl border-2 border-[#F38C2B]/60 bg-[#121B36]/95 p-4 sm:p-6 space-y-4 shadow-[0_0_50px_rgba(146,60,203,0.35)]">
       {/* Header + Playback Controls */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#D34BBE]/50 bg-[#54217D]/50 px-3 py-0.5 font-mono-tech text-[10px] font-bold uppercase tracking-widest text-[#C99BFA]">
-            <Sparkles className="h-3 w-3 text-[#D34BBE]" />
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#F38C2B]/50 bg-[#1B274A]/50 px-3 py-0.5 font-mono-tech text-[10px] font-bold uppercase tracking-widest text-[#E7D7BA]">
+            <Sparkles className="h-3 w-3 text-[#F38C2B]" />
             {meta.badge}
           </span>
           <h3 className="text-lg sm:text-xl font-black text-white mt-1">
@@ -349,24 +349,24 @@ export function OrbitStoryCinema({
             onClick={() => setCaptionsOn((c) => !c)}
             className={`inline-flex items-center gap-1 rounded-xl border px-2.5 py-1.5 text-xs font-bold ${
               captionsOn
-                ? "border-[#D34BBE]/70 bg-[#54217D]/60 text-white"
-                : "border-slate-700 bg-slate-900 text-slate-400"
+                ? "border-[#F38C2B]/70 bg-[#1B274A]/60 text-white"
+                : "border-[#E7D7BA]/25 bg-[#1B274A] text-slate-400"
             }`}
           >
             <Captions className="h-3.5 w-3.5" /> CC
           </button>
 
-          <div className="flex items-center gap-1.5 rounded-xl border border-slate-700 bg-[#080611]/90 px-2.5 py-1.5">
+          <div className="flex items-center gap-1.5 rounded-xl border border-[#E7D7BA]/25 bg-[#121B36]/90 px-2.5 py-1.5">
             <button
               type="button"
               onClick={() => setMuted((m) => !m)}
               aria-label="Mute or unmute"
-              className="text-slate-200 hover:text-[#D34BBE]"
+              className="text-slate-200 hover:text-[#F38C2B]"
             >
               {muted ? (
                 <VolumeX className="h-4 w-4 text-rose-400" />
               ) : (
-                <Volume2 className="h-4 w-4 text-[#C99BFA]" />
+                <Volume2 className="h-4 w-4 text-[#E7D7BA]" />
               )}
             </button>
             <input
@@ -380,7 +380,7 @@ export function OrbitStoryCinema({
                 if (val > 0 && muted) setMuted(false);
               }}
               aria-label="Audio volume"
-              className="w-16 accent-[#D34BBE]"
+              className="w-16 accent-[#F38C2B]"
             />
           </div>
 
@@ -388,7 +388,7 @@ export function OrbitStoryCinema({
             type="button"
             onClick={() => setPlaying((p) => !p)}
             aria-label={playing ? "Pause animation" : "Play animation"}
-            className="rounded-xl border border-slate-700 bg-[#080611] p-1.5 text-white hover:border-[#D34BBE]"
+            className="rounded-xl border border-[#E7D7BA]/25 bg-[#121B36] p-1.5 text-white hover:border-[#F38C2B]"
           >
             {playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
           </button>
@@ -400,7 +400,7 @@ export function OrbitStoryCinema({
               setPlaying(true);
             }}
             aria-label="Replay clip"
-            className="rounded-xl border border-slate-700 bg-[#080611] p-1.5 text-white hover:border-[#D34BBE]"
+            className="rounded-xl border border-[#E7D7BA]/25 bg-[#121B36] p-1.5 text-white hover:border-[#F38C2B]"
           >
             <RotateCcw className="h-4 w-4" />
           </button>
@@ -409,12 +409,12 @@ export function OrbitStoryCinema({
 
       {/* 16:9 Wide Panoramic 2D Cartoon Action Viewport */}
       {loading ? (
-        <div className="aspect-video w-full rounded-2xl border border-[#54217D] bg-[#080611] flex flex-col items-center justify-center gap-2 text-xs text-[#C99BFA]">
-          <Loader2 className="h-8 w-8 animate-spin text-[#D34BBE]" />
+        <div className="aspect-video w-full rounded-2xl border border-[#1B274A] bg-[#121B36] flex flex-col items-center justify-center gap-2 text-xs text-[#E7D7BA]">
+          <Loader2 className="h-8 w-8 animate-spin text-[#F38C2B]" />
           <span className="font-mono-tech">Loading 2D Cartoon Story Scene...</span>
         </div>
       ) : (
-        <div className="relative aspect-video w-full overflow-hidden rounded-2xl border-2 border-[#923CCB]/60 bg-[#080611]">
+        <div className="relative aspect-video w-full overflow-hidden rounded-2xl border-2 border-[#F38C2B]/60 bg-[#121B36]">
           <svg
             viewBox="0 0 960 540"
             className="h-full w-full"
@@ -461,7 +461,7 @@ export function OrbitStoryCinema({
                 height={b.h}
                 rx="6"
                 fill={isDangerSky ? "#1e1b4b" : "#64748b"}
-                stroke="#080611"
+                stroke="#121B36"
                 strokeWidth="3"
               />
             ))}
@@ -475,7 +475,7 @@ export function OrbitStoryCinema({
                 height="295"
                 rx="12"
                 fill={clipId === "clip6_nexus_takeover" || clipId === "clip7_four_barriers" ? "#3b0764" : "#e2e8f0"}
-                stroke="#080611"
+                stroke="#121B36"
                 strokeWidth="4"
               />
               <rect
@@ -489,9 +489,9 @@ export function OrbitStoryCinema({
                     ? "#991b1b"
                     : clipId === "victory_finale"
                     ? "#059669"
-                    : "#100c2b"
+                    : "#121B36"
                 }
-                stroke="#080611"
+                stroke="#121B36"
                 strokeWidth="3"
               />
               <text x="120" y="55" textAnchor="middle" fill="#ffffff" fontSize="22" fontWeight="900">
@@ -500,14 +500,14 @@ export function OrbitStoryCinema({
               {/* Building Windows */}
               {[100, 155, 210].map((wy) => (
                 <g key={wy}>
-                  <rect x="36" y={wy} width="70" height="32" rx="4" fill={clipId === "clip6_nexus_takeover" ? "#f43f5e" : "#38bdf8"} stroke="#080611" strokeWidth="2" />
-                  <rect x="134" y={wy} width="70" height="32" rx="4" fill={clipId === "clip6_nexus_takeover" ? "#f43f5e" : "#38bdf8"} stroke="#080611" strokeWidth="2" />
+                  <rect x="36" y={wy} width="70" height="32" rx="4" fill={clipId === "clip6_nexus_takeover" ? "#f43f5e" : "#38bdf8"} stroke="#121B36" strokeWidth="2" />
+                  <rect x="134" y={wy} width="70" height="32" rx="4" fill={clipId === "clip6_nexus_takeover" ? "#f43f5e" : "#38bdf8"} stroke="#121B36" strokeWidth="2" />
                 </g>
               ))}
             </g>
 
             {/* Cartoon Ground & Street */}
-            <rect x="0" y="410" width="960" height="130" fill="#1e293b" stroke="#080611" strokeWidth="4" />
+            <rect x="0" y="410" width="960" height="130" fill="#1e293b" stroke="#121B36" strokeWidth="4" />
             <line x1="0" y1="472" x2="960" y2="472" stroke="#fbbf24" strokeDasharray="34 22" strokeWidth="5" />
 
             {/* SCENE-SPECIFIC CONTINUOUS CHARACTER ACTION */}
@@ -547,7 +547,7 @@ export function OrbitStoryCinema({
                   phase={phaseTick}
                 />
                 <ComicActionWord word="POW!" x={475} y={245} fill="#fde047" />
-                <ComicActionWord word="ZAP!" x={355} y={205} fill="#22d3ee" />
+                <ComicActionWord word="ZAP!" x={355} y={205} fill="#F38C2B" />
                 <ComicActionWord word="BOOM!" x={595} y={210} fill="#fb923c" />
               </g>
             )}
@@ -572,11 +572,11 @@ export function OrbitStoryCinema({
               <g>
                 {[140, 340, 560, 760].map((bx, i) => (
                   <g key={bx}>
-                    <rect x={bx} y="150" width="90" height="240" rx="14" fill="#100C2B" stroke="#D34BBE" strokeWidth="4" />
+                    <rect x={bx} y="150" width="90" height="240" rx="14" fill="#121B36" stroke="#F38C2B" strokeWidth="4" />
                     <text x={bx + 45} y="255" textAnchor="middle" fill="#FFFFFF" fontSize="22" fontWeight="900">
                       B{i + 1}
                     </text>
-                    <text x={bx + 45} y="290" textAnchor="middle" fill="#C99BFA" fontSize="13" fontWeight="bold">
+                    <text x={bx + 45} y="290" textAnchor="middle" fill="#E7D7BA" fontSize="13" fontWeight="bold">
                       LOCKED
                     </text>
                   </g>
@@ -597,7 +597,7 @@ export function OrbitStoryCinema({
                 {clipId.startsWith("transition_") ? (
                   <g transform="translate(560, 260)">
                     <circle cx="0" cy="0" r={56 + Math.sin(phaseTick * 0.2) * 6} fill="#34d399" opacity="0.25" />
-                    <rect x="-80" y="-42" width="160" height="84" rx="18" fill="#100C2B" stroke="#34d399" strokeWidth="4" />
+                    <rect x="-80" y="-42" width="160" height="84" rx="18" fill="#121B36" stroke="#34d399" strokeWidth="4" />
                     <text x="0" y="-4" textAnchor="middle" fill="#fde047" fontSize="16" fontWeight="900">
                       KEY ACQUIRED!
                     </text>
@@ -622,7 +622,7 @@ export function OrbitStoryCinema({
             {/* Bold Comic Top Overlay Text Banner */}
             {meta.onScreenText && (
               <g transform="translate(480, 56)">
-                <rect x="-320" y="-26" width="640" height="44" rx="22" fill="#080611" fillOpacity="0.88" stroke="#D34BBE" strokeWidth="3" />
+                <rect x="-320" y="-26" width="640" height="44" rx="22" fill="#121B36" fillOpacity="0.88" stroke="#F38C2B" strokeWidth="3" />
                 <text x="0" y="2" textAnchor="middle" fill="#ffffff" fontSize="17" fontWeight="900" letterSpacing="1.5">
                   {meta.onScreenText}
                 </text>
@@ -632,7 +632,7 @@ export function OrbitStoryCinema({
 
           {/* Subtitles / Dialogue Caption Box */}
           {captionsOn && (
-            <div className="absolute inset-x-3 bottom-3 rounded-2xl border border-[#923CCB]/60 bg-[#080611]/92 px-4 py-2.5 text-xs sm:text-sm text-white backdrop-blur-md shadow-xl">
+            <div className="absolute inset-x-3 bottom-3 rounded-2xl border border-[#F38C2B]/60 bg-[#121B36]/92 px-4 py-2.5 text-xs sm:text-sm text-white backdrop-blur-md shadow-xl">
               {meta.dialogue}
             </div>
           )}
@@ -641,15 +641,15 @@ export function OrbitStoryCinema({
 
       {/* Timeline + Continue Action */}
       <div className="space-y-3">
-        <div className="h-2 w-full overflow-hidden rounded-full bg-slate-900">
+        <div className="h-2 w-full overflow-hidden rounded-full bg-[#1B274A]">
           <div
-            className="h-full bg-gradient-to-r from-[#923CCB] via-[#D34BBE] to-[#22d3ee] transition-all duration-150"
+            className="h-full bg-gradient-to-r from-[#F38C2B] via-[#F38C2B] to-[#F38C2B] transition-all duration-150"
             style={{ width: `${Math.round(t * 100)}%` }}
           />
         </div>
 
         <div className="flex items-center justify-between gap-3">
-          <span className="inline-flex items-center gap-1.5 text-xs text-[#C99BFA]">
+          <span className="inline-flex items-center gap-1.5 text-xs text-[#E7D7BA]">
             {clipId.startsWith("transition_") && <KeyRound className="h-4 w-4 text-emerald-300" />}
             Animated 2D Comic Cinema ({Math.round(t * 100)}%)
           </span>
@@ -657,7 +657,7 @@ export function OrbitStoryCinema({
           <button
             type="button"
             onClick={onFinished}
-            className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#923CCB] via-[#D34BBE] to-[#E262CE] px-6 py-2.5 text-xs sm:text-sm font-black uppercase tracking-wider text-white shadow-[0_0_24px_rgba(211,75,190,0.55)] hover:brightness-110"
+            className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#F38C2B] via-[#F38C2B] to-[#E262CE] px-6 py-2.5 text-xs sm:text-sm font-black uppercase tracking-wider text-white shadow-[0_0_24px_rgba(211,75,190,0.55)] hover:brightness-110"
           >
             <FastForward className="h-4 w-4" />
             {ctaLabel}

@@ -33,7 +33,7 @@ const BOARD_TILES_TOP_TO_BOTTOM: number[] = (() => {
 
 const LADDERS: Array<{ from: number; to: number; color: string }> = [
   { from: 4, to: 9, color: "#fbbf24" },
-  { from: 15, to: 22, color: "#22d3ee" },
+  { from: 15, to: 22, color: "#F38C2B" },
   { from: 27, to: 30, color: "#facc15" },
 ];
 
@@ -257,7 +257,7 @@ export function SnakesLaddersWorld({
 
   if (state.status === "completed") {
     return (
-      <div className="mx-auto max-w-3xl rounded-3xl border border-emerald-400/50 bg-slate-950/90 p-8 text-center space-y-5 shadow-2xl">
+      <div className="mx-auto max-w-3xl rounded-3xl border border-emerald-400/50 bg-[#121B36] p-8 text-center space-y-5 shadow-2xl">
         <CheckCircle2 className="mx-auto h-16 w-16 text-emerald-400 animate-bounce" />
         <h2 className="text-2xl sm:text-3xl font-extrabold text-white">
           Round 2 Complete! Jungle Adventure Conquered!
@@ -290,14 +290,14 @@ export function SnakesLaddersWorld({
           alt="Jungle adventure Snakes & Ladders backdrop"
           className="absolute inset-0 h-full w-full object-cover"
         />
-        <div className="absolute inset-0 bg-slate-950/55" />
+        <div className="absolute inset-0 bg-[#121B36]" />
 
         {/* Subtle drifting jungle leaves overlay */}
         <div className="pointer-events-none absolute top-4 right-14 h-3 w-5 rounded-full bg-emerald-400/30 rotate-45 animate-float-slow" />
         <div className="pointer-events-none absolute bottom-10 left-10 h-3 w-5 rounded-full bg-lime-300/25 -rotate-12 animate-float-slow" />
 
         {/* Board Status & Dice Header */}
-        <div className="relative z-20 flex items-center justify-between gap-3 mb-3 rounded-2xl border border-emerald-400/35 bg-slate-950/85 px-4 py-2.5 backdrop-blur-md">
+        <div className="relative z-20 flex items-center justify-between gap-3 mb-3 rounded-2xl border border-emerald-400/35 bg-[#121B36] px-4 py-2.5 backdrop-blur-md">
           <div>
             <p className="text-[10px] font-bold uppercase tracking-widest text-emerald-300">
               Jungle Board • Tile {displayTile} / 30
@@ -330,7 +330,7 @@ export function SnakesLaddersWorld({
         </div>
 
         {/* 6x5 Numbered Game Board + Realistic Vector Snakes & Ladders */}
-        <div className="relative z-10 aspect-[6/5] w-full rounded-2xl border-2 border-amber-400/50 bg-slate-950/80 p-1.5 backdrop-blur-sm">
+        <div className="relative z-10 aspect-[6/5] w-full rounded-2xl border-2 border-amber-400/50 bg-[#121B36] p-1.5 backdrop-blur-sm">
           <div className="grid grid-cols-6 grid-rows-5 h-full w-full gap-1">
             {BOARD_TILES_TOP_TO_BOTTOM.map((tileNum) => {
               const isFinish = tileNum === 30;
@@ -343,9 +343,9 @@ export function SnakesLaddersWorld({
                 : paletteIdx === 0
                 ? "border-emerald-500/40 bg-emerald-950/70 text-emerald-100"
                 : paletteIdx === 1
-                ? "border-cyan-500/40 bg-cyan-950/70 text-cyan-100"
+                ? "border-[#F38C2B]/40 bg-[#121B36] text-[#E7D7BA]"
                 : paletteIdx === 2
-                ? "border-indigo-500/40 bg-indigo-950/70 text-indigo-100"
+                ? "border-[#F38C2B]/40 bg-[#121B36] text-[#E7D7BA]"
                 : "border-amber-500/40 bg-amber-950/65 text-amber-100";
 
               return (
@@ -361,7 +361,7 @@ export function SnakesLaddersWorld({
                       {decor.type === "coin" ? (
                         <Coins className="h-3 w-3 text-amber-300" />
                       ) : decor.type === "chest" ? (
-                        <Gem className="h-3 w-3 text-cyan-300" />
+                        <Gem className="h-3 w-3 text-[#F38C2B]" />
                       ) : (
                         <span className="inline-block h-2 w-2 rounded-full bg-emerald-400" />
                       )}

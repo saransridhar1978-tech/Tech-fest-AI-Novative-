@@ -361,7 +361,7 @@ export function AdminEscapeManager({
   return (
     <div className="space-y-6">
       {/* Navigation Pills */}
-      <div className="glass-card rounded-3xl border border-cyan-500/35 p-5 flex flex-wrap items-center justify-between gap-3">
+      <div className="glass-card rounded-3xl border border-[#F38C2B]/40 p-5 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h3 className="text-lg sm:text-xl font-extrabold text-white">
             AI Coding Game Rounds Monitor & Control
@@ -377,8 +377,8 @@ export function AdminEscapeManager({
             onClick={() => setSection("monitor")}
             className={`rounded-xl px-3.5 py-2 text-xs font-bold transition ${
               section === "monitor"
-                ? "bg-gradient-to-r from-cyan-500 to-blue-600 text-white"
-                : "border border-slate-700 bg-slate-900 text-slate-300"
+                ? "bg-[#F38C2B] text-[#1B274A] font-black"
+                : "border border-[#E7D7BA]/25 bg-[#1B274A] text-slate-300"
             }`}
           >
             Team Performance Monitor
@@ -388,8 +388,8 @@ export function AdminEscapeManager({
             onClick={() => setSection("questions")}
             className={`rounded-xl px-3.5 py-2 text-xs font-bold transition ${
               section === "questions"
-                ? "bg-gradient-to-r from-purple-600 to-indigo-600 text-white"
-                : "border border-slate-700 bg-slate-900 text-slate-300"
+                ? "bg-[#F38C2B] text-white"
+                : "border border-[#E7D7BA]/25 bg-[#1B274A] text-slate-300"
             }`}
           >
             Questions ({questions.length})
@@ -400,7 +400,7 @@ export function AdminEscapeManager({
             className={`inline-flex items-center gap-1 rounded-xl px-3.5 py-2 text-xs font-bold transition ${
               section === "credits"
                 ? "bg-gradient-to-r from-amber-500 to-orange-600 text-slate-950"
-                : "border border-slate-700 bg-slate-900 text-slate-300"
+                : "border border-[#E7D7BA]/25 bg-[#1B274A] text-slate-300"
             }`}
           >
             <Trophy className="h-3.5 w-3.5" /> Scoring & Rules
@@ -454,23 +454,23 @@ export function AdminEscapeManager({
             return (
               <div
                 key={t.id}
-                className="glass-card rounded-3xl border border-slate-800 p-5 space-y-4"
+                className="glass-card rounded-3xl border border-[#E7D7BA]/25 p-5 space-y-4"
               >
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-mono-tech text-xs font-bold text-cyan-300">
+                    <span className="font-mono-tech text-xs font-bold text-[#F38C2B]">
                       {t.team_code}
                     </span>
                     <span className="text-sm font-extrabold text-white">
                       {t.team_name}
                     </span>
-                    <span className="rounded-full bg-cyan-500/15 border border-cyan-500/40 px-2.5 py-0.5 text-[11px] font-bold text-cyan-200">
+                    <span className="rounded-full bg-[#F38C2B]/15 border border-[#F38C2B]/40 px-2.5 py-0.5 text-[11px] font-bold text-[#E7D7BA]">
                       Overall: {overallPts} / 100
                     </span>
                     <span className="rounded-full bg-emerald-500/15 border border-emerald-500/40 px-2.5 py-0.5 text-[11px] font-bold text-emerald-300">
                       R4 Coding: {r4Pts} / 40
                     </span>
-                    <span className="rounded-full bg-slate-900 border border-slate-700 px-2.5 py-0.5 text-[10px] font-mono-tech text-amber-200">
+                    <span className="rounded-full bg-[#1B274A] border border-[#E7D7BA]/25 px-2.5 py-0.5 text-[10px] font-mono-tech text-amber-200">
                       Bridge: {tStates.find((s) => s.round_number === 1)?.score_points ?? 0}/10 • Snakes: {tStates.find((s) => s.round_number === 2)?.score_points ?? 0}/10 • Bomb: {tStates.find((s) => s.round_number === 3)?.score_points ?? 0}/20
                     </span>
                     <span className="rounded-full bg-amber-500/15 border border-amber-500/40 px-2.5 py-0.5 text-[11px] font-bold text-amber-200">
@@ -491,7 +491,7 @@ export function AdminEscapeManager({
                 </div>
 
                 {/* Competition 4-Round Score Strip (/100) */}
-                <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 rounded-2xl border border-slate-800 bg-slate-950/60 px-3.5 py-2 text-[11px] font-mono-tech">
+                <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 rounded-2xl border border-[#E7D7BA]/25 bg-[#121B36] px-3.5 py-2 text-[11px] font-mono-tech">
                   <div>
                     <span className="text-slate-400">R1 Meme: </span>
                     <span className="font-bold text-white">{r1Pts}/10</span>
@@ -510,7 +510,7 @@ export function AdminEscapeManager({
                   </div>
                   <div>
                     <span className="text-slate-400">Total: </span>
-                    <span className="font-bold text-cyan-300">{overallPts}/100</span>
+                    <span className="font-bold text-[#F38C2B]">{overallPts}/100</span>
                   </div>
                 </div>
 
@@ -533,7 +533,7 @@ export function AdminEscapeManager({
                     return (
                       <div
                         key={cfg.round_number}
-                        className="rounded-2xl border border-slate-800 bg-slate-950/75 p-3.5 space-y-2.5"
+                        className="rounded-2xl border border-[#E7D7BA]/25 bg-[#121B36] p-3.5 space-y-2.5"
                       >
                         <div className="flex items-center justify-between text-xs">
                           <span className="font-bold text-white truncate">
@@ -546,7 +546,7 @@ export function AdminEscapeManager({
                                 : statusLabel === "timed_out" || statusLabel === "out_of_credits"
                                 ? "bg-rose-500/20 text-rose-300"
                                 : statusLabel === "in_progress"
-                                ? "bg-cyan-500/20 text-cyan-200"
+                                ? "bg-[#F38C2B]/20 text-[#E7D7BA]"
                                 : "bg-slate-800 text-slate-400"
                             }`}
                           >
@@ -554,7 +554,7 @@ export function AdminEscapeManager({
                           </span>
                         </div>
 
-                        <div className="grid grid-cols-3 gap-1.5 text-center rounded-xl bg-slate-900/80 p-2 text-[11px]">
+                        <div className="grid grid-cols-3 gap-1.5 text-center rounded-xl bg-[#1B274A] p-2 text-[11px]">
                           <div>
                             <span className="text-slate-400 block text-[10px]">Score</span>
                             <span className="font-mono-tech font-bold text-emerald-300">
@@ -569,7 +569,7 @@ export function AdminEscapeManager({
                           </div>
                           <div>
                             <span className="text-slate-400 block text-[10px]">Solved</span>
-                            <span className="font-mono-tech font-bold text-cyan-300">
+                            <span className="font-mono-tech font-bold text-[#F38C2B]">
                               {solvedCount}/{qRows.length}
                             </span>
                           </div>
@@ -592,7 +592,7 @@ export function AdminEscapeManager({
                                     ? "border-emerald-500/50 bg-emerald-500/20 text-emerald-200"
                                     : (qp?.attempts ?? 0) > 0
                                     ? "border-amber-500/40 bg-amber-500/15 text-amber-200"
-                                    : "border-slate-800 bg-slate-900 text-slate-500"
+                                    : "border-[#E7D7BA]/25 bg-[#1B274A] text-slate-500"
                                 }`}
                               >
                                 Q{q.question_order}
@@ -614,7 +614,7 @@ export function AdminEscapeManager({
                                 onClick={() =>
                                   runTeamAction("unlock_round", t.id, cfg.round_number)
                                 }
-                                className="inline-flex items-center gap-1 rounded bg-purple-600/30 border border-purple-400/40 px-2 py-0.5 text-[10px] font-bold text-purple-200"
+                                className="inline-flex items-center gap-1 rounded bg-[#F38C2B]/30 border border-[#F38C2B]/40 px-2 py-0.5 text-[10px] font-bold text-[#E7D7BA]"
                               >
                                 <Unlock className="h-3 w-3" /> Unlock
                               </button>
@@ -624,7 +624,7 @@ export function AdminEscapeManager({
                               onClick={() =>
                                 runTeamAction("reset_team_round", t.id, cfg.round_number)
                               }
-                              className="rounded border border-slate-700 bg-slate-900 px-2 py-0.5 text-[10px] text-slate-300 hover:border-rose-400"
+                              className="rounded border border-[#E7D7BA]/25 bg-[#1B274A] px-2 py-0.5 text-[10px] text-slate-300 hover:border-rose-400"
                             >
                               Reset R{cfg.round_number}
                             </button>
@@ -639,13 +639,13 @@ export function AdminEscapeManager({
           })}
 
           {recentAttempts.length > 0 && (
-            <div className="glass-card rounded-3xl border border-slate-800 p-5 space-y-3">
+            <div className="glass-card rounded-3xl border border-[#E7D7BA]/25 p-5 space-y-3">
               <h4 className="text-sm font-bold text-white">
                 Recent Answer & Penalty Log
               </h4>
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="border-b border-slate-800 text-[11px] uppercase text-slate-400">
+                  <thead className="border-b border-[#E7D7BA]/25 text-[11px] uppercase text-slate-400">
                     <tr>
                       <th className="py-2 pr-3">Team</th>
                       <th className="py-2 pr-3">Round / Q</th>
@@ -695,11 +695,11 @@ export function AdminEscapeManager({
         <div className="grid gap-6 lg:grid-cols-12 items-start">
           <form
             onSubmit={saveQuestion}
-            className="lg:col-span-5 glass-card rounded-3xl border border-purple-500/30 p-5 space-y-3"
+            className="lg:col-span-5 glass-card rounded-3xl border border-[#F38C2B]/40 p-5 space-y-3"
           >
             <div className="flex items-center justify-between">
               <h4 className="text-sm font-extrabold text-white flex items-center gap-1.5">
-                <Code2 className="h-4 w-4 text-cyan-400" />
+                <Code2 className="h-4 w-4 text-[#F38C2B]" />
                 {editingQ ? `Edit R${editingQ.round_number} Q${editingQ.question_order}` : "Add New Coding Question"}
               </h4>
               {editingQ && (
@@ -723,7 +723,7 @@ export function AdminEscapeManager({
                     if (rn === 1) setQLang("python");
                     if (rn === 2) setQLang("java");
                   }}
-                  className="rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white"
+                  className="rounded-xl border border-[#E7D7BA]/25 bg-[#121B36] px-3 py-2 text-xs text-white"
                 >
                   <option value={1}>Round 1: Bridge Builder</option>
                   <option value={2}>Round 2: Snakes & Ladders</option>
@@ -732,7 +732,7 @@ export function AdminEscapeManager({
                 <select
                   value={qLang}
                   onChange={(e) => setQLang(e.target.value as "python" | "java")}
-                  className="rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white"
+                  className="rounded-xl border border-[#E7D7BA]/25 bg-[#121B36] px-3 py-2 text-xs text-white"
                 >
                   <option value="python">Python</option>
                   <option value="java">Java</option>
@@ -746,7 +746,7 @@ export function AdminEscapeManager({
               value={qTitle}
               onChange={(e) => setQTitle(e.target.value)}
               placeholder="Question Title"
-              className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white"
+              className="w-full rounded-xl border border-[#E7D7BA]/25 bg-[#121B36] px-3 py-2 text-xs text-white"
             />
             <input
               type="text"
@@ -754,7 +754,7 @@ export function AdminEscapeManager({
               value={qPrompt}
               onChange={(e) => setQPrompt(e.target.value)}
               placeholder="Prompt (e.g. What will be the output?)"
-              className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white"
+              className="w-full rounded-xl border border-[#E7D7BA]/25 bg-[#121B36] px-3 py-2 text-xs text-white"
             />
             <textarea
               rows={4}
@@ -762,21 +762,21 @@ export function AdminEscapeManager({
               value={qCode}
               onChange={(e) => setQCode(e.target.value)}
               placeholder="Code Snippet"
-              className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 font-mono-tech text-xs text-cyan-200"
+              className="w-full rounded-xl border border-[#E7D7BA]/25 bg-[#121B36] px-3 py-2 font-mono-tech text-xs text-[#E7D7BA]"
             />
 
             <div className="grid grid-cols-2 gap-2">
-              <input required value={optA} onChange={(e) => setOptA(e.target.value)} placeholder="Option A" className="rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white" />
-              <input required value={optB} onChange={(e) => setOptB(e.target.value)} placeholder="Option B" className="rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white" />
-              <input required value={optC} onChange={(e) => setOptC(e.target.value)} placeholder="Option C" className="rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white" />
-              <input required value={optD} onChange={(e) => setOptD(e.target.value)} placeholder="Option D" className="rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white" />
+              <input required value={optA} onChange={(e) => setOptA(e.target.value)} placeholder="Option A" className="rounded-xl border border-[#E7D7BA]/25 bg-[#121B36] px-3 py-2 text-xs text-white" />
+              <input required value={optB} onChange={(e) => setOptB(e.target.value)} placeholder="Option B" className="rounded-xl border border-[#E7D7BA]/25 bg-[#121B36] px-3 py-2 text-xs text-white" />
+              <input required value={optC} onChange={(e) => setOptC(e.target.value)} placeholder="Option C" className="rounded-xl border border-[#E7D7BA]/25 bg-[#121B36] px-3 py-2 text-xs text-white" />
+              <input required value={optD} onChange={(e) => setOptD(e.target.value)} placeholder="Option D" className="rounded-xl border border-[#E7D7BA]/25 bg-[#121B36] px-3 py-2 text-xs text-white" />
             </div>
 
             <div className="grid grid-cols-3 gap-2">
               <select
                 value={qCorrect}
                 onChange={(e) => setQCorrect(e.target.value)}
-                className="rounded-xl border border-slate-700 bg-slate-950 px-2.5 py-2 text-xs text-white"
+                className="rounded-xl border border-[#E7D7BA]/25 bg-[#121B36] px-2.5 py-2 text-xs text-white"
               >
                 <option value="A">Ans: A</option>
                 <option value="B">Ans: B</option>
@@ -786,7 +786,7 @@ export function AdminEscapeManager({
               <select
                 value={qDiff}
                 onChange={(e) => setQDiff(e.target.value as "easy" | "tricky")}
-                className="rounded-xl border border-slate-700 bg-slate-950 px-2.5 py-2 text-xs text-white"
+                className="rounded-xl border border-[#E7D7BA]/25 bg-[#121B36] px-2.5 py-2 text-xs text-white"
               >
                 <option value="easy">Easy</option>
                 <option value="tricky">Slightly Tricky</option>
@@ -798,7 +798,7 @@ export function AdminEscapeManager({
                 value={qPoints}
                 onChange={(e) => setQPoints(e.target.value)}
                 placeholder="Points"
-                className="rounded-xl border border-slate-700 bg-slate-950 px-2.5 py-2 text-xs text-white"
+                className="rounded-xl border border-[#E7D7BA]/25 bg-[#121B36] px-2.5 py-2 text-xs text-white"
               />
             </div>
 
@@ -808,12 +808,12 @@ export function AdminEscapeManager({
               value={qHint}
               onChange={(e) => setQHint(e.target.value)}
               placeholder="Hint Clue (deducts 1 pt when revealed)"
-              className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white"
+              className="w-full rounded-xl border border-[#E7D7BA]/25 bg-[#121B36] px-3 py-2 text-xs text-white"
             />
 
             <button
               type="submit"
-              className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-purple-600 to-cyan-500 px-4 py-2.5 text-xs font-bold text-white"
+              className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#F38C2B] px-4 py-2.5 text-xs font-bold text-white"
             >
               {editingQ ? <Save className="h-3.5 w-3.5" /> : <Plus className="h-3.5 w-3.5" />}
               {editingQ ? "Save Question Changes" : "Add Coding Question"}
@@ -824,14 +824,14 @@ export function AdminEscapeManager({
             {questions.map((q) => (
               <div
                 key={q.id}
-                className="glass-card rounded-2xl border border-slate-800 p-4 flex items-start justify-between gap-3"
+                className="glass-card rounded-2xl border border-[#E7D7BA]/25 p-4 flex items-start justify-between gap-3"
               >
                 <div className="min-w-0 space-y-1">
                   <div className="flex flex-wrap items-center gap-2 text-[10px] font-bold uppercase">
-                    <span className="rounded-full bg-cyan-500/20 px-2 py-0.5 text-cyan-200">
+                    <span className="rounded-full bg-[#F38C2B]/20 px-2 py-0.5 text-[#E7D7BA]">
                       Round {q.round_number} • Q{q.question_order}
                     </span>
-                    <span className="rounded-full bg-purple-500/20 px-2 py-0.5 text-purple-200">
+                    <span className="rounded-full bg-[#F38C2B]/20 px-2 py-0.5 text-[#E7D7BA]">
                       {q.language}
                     </span>
                     <span className="text-emerald-300">
@@ -839,7 +839,7 @@ export function AdminEscapeManager({
                     </span>
                   </div>
                   <p className="text-xs font-bold text-white">{q.title}</p>
-                  <pre className="rounded-lg bg-slate-950 p-2 font-mono-tech text-[11px] text-cyan-200 overflow-x-auto">
+                  <pre className="rounded-lg bg-[#121B36] p-2 font-mono-tech text-[11px] text-[#E7D7BA] overflow-x-auto">
                     {q.code_snippet}
                   </pre>
                 </div>
@@ -848,7 +848,7 @@ export function AdminEscapeManager({
                   <button
                     type="button"
                     onClick={() => loadQuestionIntoForm(q)}
-                    className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1 text-[11px] font-bold text-slate-200 hover:border-cyan-400"
+                    className="inline-flex items-center gap-1 rounded-lg border border-[#E7D7BA]/25 bg-[#1B274A] px-2.5 py-1 text-[11px] font-bold text-slate-200 hover:border-[#F38C2B]/40"
                   >
                     <Edit3 className="h-3 w-3" /> Edit
                   </button>
@@ -858,7 +858,7 @@ export function AdminEscapeManager({
                     className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-bold ${
                       q.is_enabled
                         ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-200"
-                        : "border-slate-700 bg-slate-900 text-slate-400"
+                        : "border-[#E7D7BA]/25 bg-[#1B274A] text-slate-400"
                     }`}
                   >
                     {q.is_enabled ? <Eye className="h-3 w-3" /> : <EyeOff className="h-3 w-3" />}
@@ -894,7 +894,7 @@ export function AdminEscapeManager({
               return (
                 <div
                   key={c.round_number}
-                  className="glass-card rounded-3xl border border-slate-800 p-5 space-y-3"
+                  className="glass-card rounded-3xl border border-[#E7D7BA]/25 p-5 space-y-3"
                 >
                   <div className="flex items-center justify-between">
                     <h4 className="text-sm font-extrabold text-white">{c.title}</h4>
@@ -910,18 +910,18 @@ export function AdminEscapeManager({
                     </label>
                   </div>
 
-                  <div className="rounded-2xl border border-slate-800 bg-slate-950/70 p-3 text-[11px] text-slate-300 space-y-1">
+                  <div className="rounded-2xl border border-[#E7D7BA]/25 bg-[#121B36] p-3 text-[11px] text-slate-300 space-y-1">
                     {c.round_number === 3 ? (
                       <>
                         <p><strong className="text-emerald-300">Points:</strong> 4 pts/Q (20 max)</p>
                         <p><strong className="text-amber-300">Wrong:</strong> -1 (1st), -2 (2nd), 3rd closes Q</p>
-                        <p><strong className="text-cyan-300">Timer:</strong> Single shared 60s countdown (+5s on solve)</p>
+                        <p><strong className="text-[#F38C2B]">Timer:</strong> Single shared 60s countdown (+5s on solve)</p>
                       </>
                     ) : (
                       <>
                         <p><strong className="text-emerald-300">Points:</strong> 2 pts/Q (10 max)</p>
                         <p><strong className="text-amber-300">Wrong:</strong> -0 (1st), -1 (2nd), 3rd closes Q</p>
-                        <p><strong className="text-cyan-300">Timer:</strong> No timer in Round {c.round_number}</p>
+                        <p><strong className="text-[#F38C2B]">Timer:</strong> No timer in Round {c.round_number}</p>
                       </>
                     )}
                   </div>
@@ -938,7 +938,7 @@ export function AdminEscapeManager({
                         onChange={(e) =>
                           updateField({ hint_cost: e.target.value })
                         }
-                        className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-white disabled:opacity-50"
+                        className="w-full rounded-xl border border-[#E7D7BA]/25 bg-[#121B36] px-3 py-1.5 text-white disabled:opacity-50"
                       />
                     </div>
                     <div>
@@ -954,7 +954,7 @@ export function AdminEscapeManager({
                           })
                         }
                         placeholder="None"
-                        className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-white"
+                        className="w-full rounded-xl border border-[#E7D7BA]/25 bg-[#121B36] px-3 py-1.5 text-white"
                       />
                     </div>
                   </div>
@@ -962,7 +962,7 @@ export function AdminEscapeManager({
                   <button
                     type="button"
                     onClick={() => saveRoundConfig(c)}
-                    className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-cyan-600 to-blue-600 px-4 py-2 text-xs font-bold text-white"
+                    className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#F38C2B] px-4 py-2 text-xs font-black text-[#1B274A] hover:bg-[#DF7B1C]"
                   >
                     <Save className="h-3.5 w-3.5" /> Save Round {c.round_number} Rules
                   </button>

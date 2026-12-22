@@ -179,7 +179,7 @@ export default function ParticipantPortalPage() {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <AiArenaBackground />
-        <div className="glass-card rounded-2xl px-6 py-4 text-sm text-cyan-300">
+        <div className="glass-card rounded-2xl px-6 py-4 text-sm font-semibold text-[#F38C2B]">
           Syncing Participant Arena Session...
         </div>
       </div>
@@ -270,20 +270,20 @@ export default function ParticipantPortalPage() {
     <div className="relative min-h-screen overflow-x-hidden">
       <AiArenaBackground />
 
-      {/* Participant Header */}
-      <header className="sticky top-0 z-40 border-b border-purple-500/25 bg-[#030712]/90 backdrop-blur-xl">
+      {/* Participant Header (Navy #1B274A) */}
+      <header className="sticky top-0 z-40 border-b border-[#F38C2B]/40 bg-[#1B274A] text-[#F5ECE0] shadow-lg shadow-[#1B274A]/25">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <div className="flex items-center gap-3">
             <ArenaLogo size="sm" />
             <div className="hidden md:flex items-center gap-2 text-xs">
-              <span className="inline-flex items-center gap-1 rounded-lg border border-cyan-500/30 bg-cyan-500/10 px-2.5 py-1 font-mono-tech font-bold text-cyan-200">
+              <span className="inline-flex items-center gap-1 rounded-lg border border-[#F38C2B]/50 bg-[#121B36] px-2.5 py-1 font-mono-tech font-bold text-[#F38C2B]">
                 <Hash className="h-3 w-3" /> {data.team.team_code}
               </span>
-              <span className="inline-flex items-center gap-1 rounded-lg border border-purple-500/30 bg-purple-500/10 px-2.5 py-1 font-semibold text-white">
-                <Users className="h-3 w-3 text-purple-300" />
+              <span className="inline-flex items-center gap-1 rounded-lg border border-[#E7D7BA]/30 bg-[#121B36] px-2.5 py-1 font-semibold text-white">
+                <Users className="h-3 w-3 text-[#F38C2B]" />
                 {data.team.team_name}
               </span>
-              <span className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1 text-slate-200">
+              <span className="inline-flex items-center gap-1 rounded-lg border border-[#E7D7BA]/25 bg-[#121B36] px-2.5 py-1 text-[#E7D7BA]">
                 <UserCheck className="h-3 w-3 text-emerald-400" />
                 {data.team.leader_name}
               </span>
@@ -299,7 +299,7 @@ export default function ParticipantPortalPage() {
             <button
               type="button"
               onClick={handleLogout}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-rose-500/30 bg-rose-950/40 px-3 py-1.5 text-xs font-semibold text-rose-200 hover:bg-rose-900/50"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-rose-400/50 bg-rose-950/60 px-3 py-1.5 text-xs font-semibold text-rose-100 hover:bg-rose-900"
             >
               <LogOut className="h-3.5 w-3.5" /> Logout
             </button>
@@ -319,17 +319,15 @@ export default function ParticipantPortalPage() {
                 onClick={() => !item.disabled && setActiveTab(item.id)}
                 title={
                   item.locked
-                    ? item.id === "vault"
-                      ? "Collect all 5 Security Keys to unlock Final Override Vault"
-                      : "Complete previous chapter first to unlock"
+                    ? "Complete previous main rounds first to unlock"
                     : undefined
                 }
-                className={`inline-flex shrink-0 items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
+                className={`inline-flex shrink-0 items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-bold transition ${
                   item.disabled
-                    ? "text-slate-500 bg-slate-950/40 border border-slate-800/70 cursor-not-allowed opacity-65"
+                    ? "text-[#E7D7BA]/40 bg-[#121B36]/50 border border-[#E7D7BA]/10 cursor-not-allowed opacity-70"
                     : active
-                    ? "bg-gradient-to-r from-purple-600 to-cyan-500 text-white shadow-lg"
-                    : "text-slate-300 hover:bg-slate-900/80 hover:text-white"
+                    ? "bg-[#F38C2B] text-[#1B274A] shadow-md"
+                    : "text-[#E7D7BA] bg-[#121B36] hover:bg-[#263663] hover:text-white"
                 }`}
               >
                 <Icon className="h-4 w-4" />
@@ -344,28 +342,27 @@ export default function ParticipantPortalPage() {
       </header>
 
       <main className="animate-page-enter mx-auto max-w-7xl px-4 py-5 sm:px-6 space-y-5">
-        {/* Futuristic 3D Participant Hero Deck */}
-        <section className="glass-card glass-card-hover relative overflow-hidden rounded-3xl border border-purple-500/35 p-5 sm:p-6">
-          <div className="pointer-events-none absolute -top-24 -right-24 h-64 w-64 rounded-full bg-purple-600/20 blur-3xl" />
-          <div className="pointer-events-none absolute -bottom-24 left-1/4 h-56 w-56 rounded-full bg-cyan-500/15 blur-3xl" />
+        {/* Participant Hero Deck */}
+        <section className="glass-card glass-card-hover relative overflow-hidden rounded-3xl border border-[#F38C2B]/45 p-5 sm:p-6">
+          <div className="pointer-events-none absolute -top-24 -right-24 h-64 w-64 rounded-full bg-[#F38C2B]/15 blur-3xl" />
           <div className="relative z-10 grid gap-5 lg:grid-cols-12 items-center">
             <div className="lg:col-span-8 space-y-3">
-              <div className="inline-flex items-center gap-2 rounded-full border border-purple-400/35 bg-purple-500/15 px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-purple-200">
-                <Sparkles className="h-3.5 w-3.5 text-cyan-300" />
-                TEAM GUARDIANS • THE NEXUS CONSPIRACY
+              <div className="inline-flex items-center gap-2 rounded-full border border-[#F38C2B]/50 bg-[#121B36] px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-[#E7D7BA]">
+                <Sparkles className="h-3.5 w-3.5 text-[#F38C2B]" />
+                TEAM GUARDIANS • ORBIT AI VS NEXUS
               </div>
-              <h1 className="text-2xl sm:text-3xl font-black tracking-tight bg-gradient-to-r from-white via-purple-200 to-cyan-200 bg-clip-text text-transparent">
+              <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white">
                 {data.team.team_name}
               </h1>
-              <p className="text-xs sm:text-sm text-slate-300">
-                Welcome <span className="font-semibold text-white">{data.team.leader_name}</span> • Team Code{" "}
-                <span className="font-mono-tech text-cyan-300">{data.team.team_code}</span> •{" "}
+              <p className="text-xs sm:text-sm text-[#E7D7BA]">
+                Welcome <span className="font-bold text-white">{data.team.leader_name}</span> • Team Code{" "}
+                <span className="font-mono-tech font-bold text-[#F38C2B]">{data.team.team_code}</span> •{" "}
                 {enabledRounds.length} competition round(s) live in arena.
               </p>
               <div className="flex flex-wrap items-center gap-2.5 pt-1">
-                <div className="rounded-xl border border-purple-500/30 bg-slate-950/60 px-3.5 py-2 text-xs">
-                  <span className="text-slate-400">Active Focus: </span>
-                  <span className="font-bold text-cyan-300">
+                <div className="rounded-xl border border-[#E7D7BA]/25 bg-[#121B36] px-3.5 py-2 text-xs">
+                  <span className="text-[#E7D7BA]/75">Active Focus: </span>
+                  <span className="font-bold text-[#F38C2B]">
                     {activeRound ? `Round ${activeRound.round_number} (${activeRound.title.replace(/^Round \d+:\s*/i, "")})` : "All Rounds Overview"}
                   </span>
                 </div>
@@ -373,7 +370,7 @@ export default function ParticipantPortalPage() {
                   <button
                     type="button"
                     onClick={() => setActiveTab(`round:${activeRound.round_number}`)}
-                    className="btn-arena-glow rounded-xl bg-gradient-to-r from-purple-600 to-cyan-500 px-4 py-2 text-xs font-extrabold text-white"
+                    className="btn-arena-glow rounded-xl bg-[#F38C2B] px-4 py-2 text-xs font-black text-[#1B274A] hover:bg-[#DF7B1C]"
                   >
                     Jump to Active Round →
                   </button>
@@ -381,7 +378,7 @@ export default function ParticipantPortalPage() {
               </div>
             </div>
             <div className="lg:col-span-4">
-              <div className="rounded-2xl border border-purple-500/25 bg-slate-950/45 p-2">
+              <div className="rounded-2xl border border-[#F38C2B]/35 bg-[#121B36] p-2">
                 <Arena3DStage variant="participant_crystal" className="h-44 sm:h-52 w-full" />
               </div>
             </div>
@@ -405,8 +402,8 @@ export default function ParticipantPortalPage() {
         {/* Admin-Controlled Announcement Banner */}
         {portalConfig?.show_banner !== false &&
           (portalConfig?.banner_title || portalConfig?.banner_message) && (
-            <section className="glass-card rounded-2xl border border-cyan-500/30 bg-gradient-to-r from-purple-950/40 via-slate-950/70 to-cyan-950/40 p-4 flex items-start gap-3">
-              <Megaphone className="h-5 w-5 shrink-0 mt-0.5 text-cyan-300" />
+            <section className="glass-card rounded-2xl border border-[#F38C2B]/45 p-4 flex items-start gap-3">
+              <Megaphone className="h-5 w-5 shrink-0 mt-0.5 text-[#F38C2B]" />
               <div>
                 {portalConfig?.banner_title && (
                   <h2 className="text-sm font-bold text-white">
@@ -414,7 +411,7 @@ export default function ParticipantPortalPage() {
                   </h2>
                 )}
                 {portalConfig?.banner_message && (
-                  <p className="text-xs sm:text-sm text-slate-300 mt-0.5">
+                  <p className="text-xs sm:text-sm text-[#E7D7BA] mt-0.5">
                     {portalConfig.banner_message}
                   </p>
                 )}
@@ -425,39 +422,39 @@ export default function ParticipantPortalPage() {
         {/* Personalized Team Identity & Progress Summary Card */}
         {(portalConfig?.show_team_card !== false ||
           portalConfig?.show_progress_strip !== false) && (
-          <section className="glass-card rounded-3xl border border-purple-500/25 p-5 sm:p-6 space-y-4">
+          <section className="glass-card rounded-3xl border border-[#F38C2B]/35 p-5 sm:p-6 space-y-4">
             {portalConfig?.show_team_card !== false && (
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                <div className="rounded-2xl border border-slate-800 bg-slate-950/60 p-3.5">
-                  <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">
+                <div className="rounded-2xl border border-[#E7D7BA]/20 bg-[#121B36] p-3.5">
+                  <p className="text-[10px] font-bold uppercase tracking-widest text-[#E7D7BA]/70">
                     Team & Registration ID
                   </p>
                   <p className="mt-1 text-base font-bold text-white truncate">
                     {data.team.team_name}
                   </p>
-                  <p className="text-xs font-mono-tech text-cyan-300">
+                  <p className="text-xs font-mono-tech text-[#F38C2B]">
                     {data.team.registration_number || data.team.team_code}
                   </p>
                 </div>
 
-                <div className="rounded-2xl border border-slate-800 bg-slate-950/60 p-3.5">
-                  <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">
+                <div className="rounded-2xl border border-[#E7D7BA]/20 bg-[#121B36] p-3.5">
+                  <p className="text-[10px] font-bold uppercase tracking-widest text-[#E7D7BA]/70">
                     Team Leader & Email
                   </p>
                   <p className="mt-1 text-sm font-bold text-white flex items-center gap-1.5">
-                    <UserCheck className="h-3.5 w-3.5 text-purple-400" />
+                    <UserCheck className="h-3.5 w-3.5 text-[#F38C2B]" />
                     {data.team.leader_name}
                   </p>
                   {data.team.leader_email && (
-                    <p className="text-xs text-cyan-300 flex items-center gap-1 mt-0.5 truncate">
+                    <p className="text-xs text-[#E7D7BA] flex items-center gap-1 mt-0.5 truncate">
                       <Mail className="h-3 w-3 shrink-0" />
                       {data.team.leader_email}
                     </p>
                   )}
                 </div>
 
-                <div className="rounded-2xl border border-slate-800 bg-slate-950/60 p-3.5">
-                  <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">
+                <div className="rounded-2xl border border-[#E7D7BA]/20 bg-[#121B36] p-3.5">
+                  <p className="text-[10px] font-bold uppercase tracking-widest text-[#E7D7BA]/70">
                     Active Round Status
                   </p>
                   <p className="mt-1 text-sm font-bold text-white truncate">
@@ -470,8 +467,8 @@ export default function ParticipantPortalPage() {
                   </p>
                 </div>
 
-                <div className="rounded-2xl border border-slate-800 bg-slate-950/60 p-3.5">
-                  <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">
+                <div className="rounded-2xl border border-[#E7D7BA]/20 bg-[#121B36] p-3.5">
+                  <p className="text-[10px] font-bold uppercase tracking-widest text-[#E7D7BA]/70">
                     Team Members ({data.team.participants.length})
                   </p>
                   <div className="mt-1.5 flex flex-wrap gap-1.5">
@@ -480,8 +477,8 @@ export default function ParticipantPortalPage() {
                         key={p.id}
                         className={`rounded-lg px-2 py-0.5 text-[11px] border ${
                           p.is_leader
-                            ? "border-purple-500/40 bg-purple-500/15 text-purple-200 font-semibold"
-                            : "border-slate-700 bg-slate-900 text-slate-300"
+                            ? "border-[#F38C2B]/60 bg-[#F38C2B]/20 text-[#F38C2B] font-semibold"
+                            : "border-[#E7D7BA]/25 bg-[#1B274A] text-[#E7D7BA]"
                         }`}
                       >
                         {p.full_name}
@@ -511,21 +508,21 @@ export default function ParticipantPortalPage() {
                       onClick={() => unlocked && setActiveTab(`round:${r.round_number}`)}
                       className={`rounded-xl border px-3 py-2 flex items-center justify-between text-xs text-left transition ${
                         !unlocked
-                          ? "border-slate-800/80 bg-slate-950/35 opacity-60 cursor-not-allowed"
+                          ? "border-[#E7D7BA]/15 bg-[#121B36]/45 opacity-60 cursor-not-allowed"
                           : r.is_active
-                          ? "border-cyan-400/50 bg-cyan-950/25"
-                          : "border-slate-800 bg-slate-950/50 hover:border-purple-500/40"
+                          ? "border-[#F38C2B] bg-[#F38C2B]/15"
+                          : "border-[#E7D7BA]/25 bg-[#121B36] hover:border-[#F38C2B]"
                       }`}
                     >
-                      <span className="font-semibold text-slate-200 truncate">
+                      <span className="font-semibold text-white truncate">
                         R{r.round_number}: {r.title.replace(/^Round \d+:\s*/i, "")}
                       </span>
                       {!unlocked ? (
-                        <Lock className="h-3.5 w-3.5 text-slate-500 shrink-0" />
+                        <Lock className="h-3.5 w-3.5 text-[#E7D7BA]/50 shrink-0" />
                       ) : isDone ? (
                         <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400 shrink-0" />
                       ) : (
-                        <span className="text-[10px] font-bold text-cyan-300 shrink-0">
+                        <span className="text-[10px] font-bold text-[#F38C2B] shrink-0">
                           {r.is_active ? "Live" : "Open"}
                         </span>
                       )}
@@ -543,10 +540,10 @@ export default function ParticipantPortalPage() {
             {customSections.map((sec) => (
               <section
                 key={sec.id}
-                className="glass-card rounded-2xl border border-purple-500/25 p-5 space-y-1.5"
+                className="glass-card rounded-2xl border border-[#F38C2B]/35 p-5 space-y-1.5"
               >
                 <h3 className="text-sm font-bold text-white">{sec.title}</h3>
-                <p className="text-xs sm:text-sm text-slate-300 whitespace-pre-line">
+                <p className="text-xs sm:text-sm text-[#E7D7BA] whitespace-pre-line">
                   {sec.content}
                 </p>
               </section>
@@ -602,7 +599,7 @@ export default function ParticipantPortalPage() {
                       className="rounded-2xl border border-slate-800 bg-slate-950/70 p-4 space-y-3"
                     >
                       <div className="flex items-center justify-between text-xs">
-                        <span className="font-bold text-cyan-300">
+                        <span className="font-bold text-[#F38C2B]">
                           Round {sub.round_number}: {sub.round_title}
                         </span>
                         <span
@@ -685,14 +682,14 @@ export default function ParticipantPortalPage() {
                   {data.released_scores.map((sc) => (
                     <div
                       key={sc.round_id}
-                      className="rounded-2xl border border-purple-500/30 bg-slate-950/60 p-4"
+                      className="rounded-2xl border border-[#F38C2B]/40 bg-[#121B36] p-4"
                     >
-                      <p className="text-xs text-purple-300 font-semibold">
+                      <p className="text-xs text-[#E7D7BA] font-semibold">
                         Round {sc.round_number}: {sc.round_title}
                       </p>
-                      <p className="mt-1 font-mono-tech text-2xl font-bold text-cyan-300">
+                      <p className="mt-1 font-mono-tech text-2xl font-bold text-[#F38C2B]">
                         {Number(sc.points)}{" "}
-                        <span className="text-xs text-slate-400">
+                        <span className="text-xs text-[#E7D7BA]/70">
                           / {Number(sc.max_points)}
                         </span>
                       </p>

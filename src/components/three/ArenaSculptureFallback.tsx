@@ -16,37 +16,37 @@ const VARIANT_PALETTES: Record<
   organic_torus: {
     glowA: "from-purple-600/45 via-violet-500/30 to-cyan-400/35",
     glowB: "from-fuchsia-500/35 to-indigo-500/30",
-    ringBorder: "border-purple-400/45",
+    ringBorder: "border-[#F38C2B]/40",
     label: "AI Neural Core",
   },
   participant_crystal: {
     glowA: "from-violet-600/45 via-cyan-500/30 to-purple-500/35",
     glowB: "from-cyan-400/35 to-purple-500/35",
-    ringBorder: "border-cyan-400/45",
+    ringBorder: "border-[#F38C2B]/40",
     label: "Participant Core",
   },
   admin_command: {
     glowA: "from-indigo-600/45 via-purple-500/35 to-cyan-400/35",
     glowB: "from-purple-500/35 to-blue-500/35",
-    ringBorder: "border-indigo-400/50",
+    ringBorder: "border-[#F38C2B]/40",
     label: "Command Gyro",
   },
   meme_prism: {
     glowA: "from-fuchsia-600/45 via-purple-500/35 to-amber-400/30",
     glowB: "from-amber-400/35 to-purple-500/35",
-    ringBorder: "border-fuchsia-400/45",
+    ringBorder: "border-[#F38C2B]/40",
     label: "Creative Prism",
   },
   movie_reel: {
     glowA: "from-cyan-500/45 via-indigo-600/35 to-purple-500/35",
     glowB: "from-purple-600/35 to-cyan-400/35",
-    ringBorder: "border-cyan-400/50",
+    ringBorder: "border-[#F38C2B]/40",
     label: "Cinema Optics",
   },
   image_sculpture: {
     glowA: "from-violet-500/45 via-fuchsia-500/35 to-cyan-400/35",
     glowB: "from-pink-500/30 to-violet-600/35",
-    ringBorder: "border-violet-400/50",
+    ringBorder: "border-[#F38C2B]/40",
     label: "Prompt Muse",
   },
   trophy_podium: {
@@ -89,7 +89,7 @@ export function ArenaSculptureFallback({
           style={{ transform: "rotateX(64deg) rotateY(18deg)" }}
         />
         <div
-          className={`absolute inset-6 rounded-full border border-cyan-300/40 ${
+          className={`absolute inset-6 rounded-full border border-[#F38C2B]/40 ${
             reducedMotion ? "" : "animate-[spin_18s_linear_infinite_reverse]"
           }`}
           style={{ transform: "rotateX(-54deg) rotateY(32deg)" }}

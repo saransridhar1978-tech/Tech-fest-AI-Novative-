@@ -34,7 +34,7 @@ const LazyNexusComicStoryPlayer = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="glass-card rounded-3xl border border-purple-500/35 p-10 text-center text-xs font-mono-tech text-cyan-300">
+      <div className="glass-card rounded-3xl border border-[#F38C2B]/40 p-10 text-center text-xs font-mono-tech text-[#F38C2B]">
         Loading Comic Cinema Sequence...
       </div>
     ),
@@ -122,13 +122,13 @@ function ChamberVisualStage({
             ? "border-emerald-400/60 bg-gradient-to-b from-slate-900 via-cyan-950/60 to-slate-950"
             : justErrored
             ? "border-rose-500/70 bg-gradient-to-b from-rose-950/50 via-slate-950 to-black animate-[pulse_0.4s_ease-in-out_2]"
-            : "border-purple-500/40 bg-gradient-to-b from-slate-950 via-purple-950/35 to-black"
+            : "border-[#F38C2B]/40 bg-gradient-to-b from-slate-950 via-purple-950/35 to-black"
         }`}
       >
         <svg viewBox="0 0 800 260" className="h-full w-full" preserveAspectRatio="xMidYMid slice">
           <defs>
             <radialGradient id="labGlow" cx="50%" cy="20%" r="70%">
-              <stop offset="0%" stopColor={solved ? "#22d3ee" : "#a855f7"} stopOpacity={solved ? "0.45" : "0.2"} />
+              <stop offset="0%" stopColor={solved ? "#F38C2B" : "#F38C2B"} stopOpacity={solved ? "0.45" : "0.2"} />
               <stop offset="100%" stopColor="#020617" stopOpacity="0" />
             </radialGradient>
           </defs>
@@ -138,18 +138,18 @@ function ChamberVisualStage({
             <g key={x}>
               <rect x={x - 36} y="8" width="72" height="10" rx="4" fill={solved ? "#67e8f9" : "#334155"} />
               {solved && (
-                <polygon points={`${x - 32},18 ${x + 32},18 ${x + 95},235 ${x - 95},235`} fill="#22d3ee" opacity="0.1" />
+                <polygon points={`${x - 32},18 ${x + 32},18 ${x + 95},235 ${x - 95},235`} fill="#F38C2B" opacity="0.1" />
               )}
             </g>
           ))}
           {/* Abandoned monitors & cryo pods */}
-          <rect x="48" y="96" width="120" height="82" rx="8" fill="#0f172a" stroke={solved ? "#22d3ee" : "#475569"} strokeWidth="2" />
+          <rect x="48" y="96" width="120" height="82" rx="8" fill="#0f172a" stroke={solved ? "#F38C2B" : "#475569"} strokeWidth="2" />
           <path d="M62 135 L86 120 L108 148 L132 115 L154 130" fill="none" stroke={solved ? "#34d399" : "#f43f5e"} strokeWidth="2.5" strokeDasharray={solved ? "0" : "5 4"} />
           <rect x="195" y="75" width="70" height="145" rx="35" fill="#0f172a" stroke={solved ? "#38bdf8" : "#6d28d9"} strokeWidth="2" />
-          <circle cx="230" cy="145" r="18" fill={solved ? "#22d3ee" : "#7c3aed"} opacity="0.35" />
+          <circle cx="230" cy="145" r="18" fill={solved ? "#F38C2B" : "#F38C2B"} opacity="0.35" />
 
           {/* Secret Compartment */}
-          <rect x="330" y="102" width="140" height="90" rx="10" fill="#090d16" stroke={solved ? "#34d399" : "#a855f7"} strokeWidth="2.5" />
+          <rect x="330" y="102" width="140" height="90" rx="10" fill="#090d16" stroke={solved ? "#34d399" : "#F38C2B"} strokeWidth="2.5" />
           {solved ? (
             <g>
               <circle cx="400" cy="147" r="28" fill="#10b981" opacity="0.22" />
@@ -186,7 +186,7 @@ function ChamberVisualStage({
           </text>
           <rect x="0" y="232" width="800" height="28" fill="#0f172a" />
         </svg>
-        <div className="absolute bottom-3 left-3 rounded-lg border border-white/10 bg-black/70 px-3 py-1 text-[11px] font-mono-tech text-cyan-200 backdrop-blur">
+        <div className="absolute bottom-3 left-3 rounded-lg border border-white/10 bg-black/70 px-3 py-1 text-[11px] font-mono-tech text-[#E7D7BA] backdrop-blur">
           CHAMBER 01 // {solved ? "LIGHTS RESTORED • SYMBOL ⟨Δ⟩ UNLOCKED" : "SYSTEM POWER OFFLINE • SOLVE TO OPEN DOOR"}
         </div>
       </div>
@@ -198,23 +198,23 @@ function ChamberVisualStage({
       <div
         className={`relative h-56 sm:h-64 w-full overflow-hidden rounded-2xl border transition-all duration-700 ${
           solved
-            ? "border-cyan-400/70 bg-gradient-to-r from-cyan-950/60 via-slate-950 to-emerald-950/50"
+            ? "border-[#F38C2B]/40 bg-gradient-to-r from-cyan-950/60 via-slate-950 to-emerald-950/50"
             : justErrored
             ? "border-rose-500/70 bg-rose-950/40"
-            : "border-cyan-500/40 bg-slate-950"
+            : "border-[#F38C2B]/40 bg-[#121B36]"
         }`}
       >
         <svg viewBox="0 0 800 260" className="h-full w-full" preserveAspectRatio="xMidYMid slice">
           {/* Corridor perspective walls */}
           <polygon points="0,0 240,55 240,205 0,260" fill="#091326" stroke="#1e293b" />
           <polygon points="800,0 560,55 560,205 800,260" fill="#091326" stroke="#1e293b" />
-          <text x="36" y="75" fill="#22d3ee" opacity="0.45" fontSize="14" fontFamily="monospace">01001000</text>
-          <text x="36" y="115" fill="#a855f7" opacity="0.45" fontSize="14" fontFamily="monospace">01000101</text>
-          <text x="645" y="75" fill="#22d3ee" opacity="0.45" fontSize="14" fontFamily="monospace">01010010</text>
-          <text x="645" y="115" fill="#a855f7" opacity="0.45" fontSize="14" fontFamily="monospace">01001111</text>
+          <text x="36" y="75" fill="#F38C2B" opacity="0.45" fontSize="14" fontFamily="monospace">01001000</text>
+          <text x="36" y="115" fill="#F38C2B" opacity="0.45" fontSize="14" fontFamily="monospace">01000101</text>
+          <text x="645" y="75" fill="#F38C2B" opacity="0.45" fontSize="14" fontFamily="monospace">01010010</text>
+          <text x="645" y="115" fill="#F38C2B" opacity="0.45" fontSize="14" fontFamily="monospace">01001111</text>
 
           {/* Center Binary Transformation Gate */}
-          <rect x="260" y="42" width="280" height="175" rx="14" fill="#030712" stroke={solved ? "#34d399" : "#22d3ee"} strokeWidth="3" />
+          <rect x="260" y="42" width="280" height="175" rx="14" fill="#1B274A" stroke={solved ? "#34d399" : "#F38C2B"} strokeWidth="3" />
           {!solved ? (
             <g>
               <text x="400" y="96" textAnchor="middle" fill="#67e8f9" fontSize="18" fontFamily="monospace" fontWeight="bold">
@@ -238,7 +238,7 @@ function ChamberVisualStage({
             </g>
           )}
         </svg>
-        <div className="absolute bottom-3 left-3 rounded-lg border border-white/10 bg-black/70 px-3 py-1 text-[11px] font-mono-tech text-cyan-200 backdrop-blur">
+        <div className="absolute bottom-3 left-3 rounded-lg border border-white/10 bg-black/70 px-3 py-1 text-[11px] font-mono-tech text-[#E7D7BA] backdrop-blur">
           CHAMBER 02 // {solved ? "BINARY TRANSFORMED → HERO • DOOR UNLOCKED" : "ASCII CIPHER STREAM ACTIVE"}
         </div>
       </div>
@@ -253,7 +253,7 @@ function ChamberVisualStage({
             ? "border-emerald-400/70 bg-gradient-to-b from-slate-900 via-indigo-950/60 to-slate-950"
             : justErrored
             ? "border-rose-500/70 bg-rose-950/40"
-            : "border-purple-500/45 bg-slate-950"
+            : "border-[#F38C2B]/40 bg-[#121B36]"
         }`}
       >
         <svg viewBox="0 0 800 260" className="h-full w-full" preserveAspectRatio="xMidYMid slice">
@@ -274,7 +274,7 @@ function ChamberVisualStage({
             cy="158"
             r="52"
             fill="none"
-            stroke={solved ? "#22d3ee" : "#a855f7"}
+            stroke={solved ? "#F38C2B" : "#F38C2B"}
             strokeWidth="6"
             strokeDasharray="12 8"
             opacity="0.75"
@@ -293,7 +293,7 @@ function ChamberVisualStage({
           </text>
           <rect x="0" y="232" width="800" height="28" fill="#0f172a" />
         </svg>
-        <div className="absolute bottom-3 left-3 rounded-lg border border-white/10 bg-black/70 px-3 py-1 text-[11px] font-mono-tech text-cyan-200 backdrop-blur">
+        <div className="absolute bottom-3 left-3 rounded-lg border border-white/10 bg-black/70 px-3 py-1 text-[11px] font-mono-tech text-[#E7D7BA] backdrop-blur">
           CHAMBER 03 // {solved ? "GEARS LOCKED AT 42 • LOGIC GATE OPEN" : "INTELLIGENCE CHAMBER • ROTATING GEARS ACTIVE"}
         </div>
       </div>
@@ -308,7 +308,7 @@ function ChamberVisualStage({
             ? "border-emerald-400/70 bg-gradient-to-b from-slate-900 via-emerald-950/35 to-slate-950"
             : justErrored
             ? "border-rose-500/70 bg-rose-950/40"
-            : "border-indigo-500/45 bg-slate-950"
+            : "border-[#F38C2B]/40 bg-[#121B36]"
         }`}
       >
         <svg viewBox="0 0 800 260" className="h-full w-full" preserveAspectRatio="xMidYMid slice">
@@ -357,7 +357,7 @@ function ChamberVisualStage({
             );
           })}
         </svg>
-        <div className="absolute bottom-3 left-3 rounded-lg border border-white/10 bg-black/70 px-3 py-1 text-[11px] font-mono-tech text-cyan-200 backdrop-blur">
+        <div className="absolute bottom-3 left-3 rounded-lg border border-white/10 bg-black/70 px-3 py-1 text-[11px] font-mono-tech text-[#E7D7BA] backdrop-blur">
           CHAMBER 04 // {solved ? "ASSISTANT A ISOLATED • SECRET PASSAGE OPENED" : "FORENSICS INTERROGATION MATRIX"}
         </div>
       </div>
@@ -377,8 +377,8 @@ function ChamberVisualStage({
     >
       <svg viewBox="0 0 800 260" className="h-full w-full" preserveAspectRatio="xMidYMid slice">
         {/* Left Python Screen */}
-        <rect x="28" y="42" width="195" height="142" rx="10" fill="#030712" stroke="#22d3ee" strokeWidth="2" />
-        <text x="44" y="70" fill="#22d3ee" fontSize="12" fontFamily="monospace">PYTHON MODULE</text>
+        <rect x="28" y="42" width="195" height="142" rx="10" fill="#1B274A" stroke="#F38C2B" strokeWidth="2" />
+        <text x="44" y="70" fill="#F38C2B" fontSize="12" fontFamily="monospace">PYTHON MODULE</text>
         <text x="44" y="98" fill="#cbd5e1" fontSize="13" fontFamily="monospace">x = 5; y = 3</text>
         <text x="44" y="124" fill="#cbd5e1" fontSize="13" fontFamily="monospace">core = x * y + 2</text>
         <text x="44" y="156" fill={solved ? "#34d399" : "#94a3b8"} fontSize="12" fontFamily="monospace">
@@ -386,8 +386,8 @@ function ChamberVisualStage({
         </text>
 
         {/* Center 5-Ring Vault Door */}
-        <circle cx="400" cy="130" r="96" fill="none" stroke={solved ? "#34d399" : "#a855f7"} strokeWidth="4" strokeDasharray="18 8" />
-        <circle cx="400" cy="130" r="76" fill="none" stroke={solved ? "#22d3ee" : "#c084fc"} strokeWidth="3" strokeDasharray="12 6" />
+        <circle cx="400" cy="130" r="96" fill="none" stroke={solved ? "#34d399" : "#F38C2B"} strokeWidth="4" strokeDasharray="18 8" />
+        <circle cx="400" cy="130" r="76" fill="none" stroke={solved ? "#F38C2B" : "#c084fc"} strokeWidth="3" strokeDasharray="12 6" />
         <circle cx="400" cy="130" r="56" fill="none" stroke={solved ? "#6ee7b7" : "#fb7185"} strokeWidth="3" strokeDasharray="8 4" />
         <circle cx="400" cy="130" r="38" fill={solved ? "#064e3b" : "#1e1b4b"} stroke={solved ? "#34d399" : "#fbbf24"} strokeWidth="3" />
         <text x="400" y="127" textAnchor="middle" fill="#ffffff" fontSize="13" fontWeight="900">
@@ -398,7 +398,7 @@ function ChamberVisualStage({
         </text>
 
         {/* Right Java Screen */}
-        <rect x="576" y="42" width="195" height="142" rx="10" fill="#030712" stroke="#c084fc" strokeWidth="2" />
+        <rect x="576" y="42" width="195" height="142" rx="10" fill="#1B274A" stroke="#c084fc" strokeWidth="2" />
         <text x="592" y="70" fill="#c084fc" fontSize="12" fontFamily="monospace">JAVA OUTPUT NODE</text>
         <text x="592" y="98" fill="#cbd5e1" fontSize="13" fontFamily="monospace">int bonus = 10;</text>
         <text x="592" y="124" fill="#cbd5e1" fontSize="12" fontFamily="monospace">println(core + bonus);</text>
@@ -406,7 +406,7 @@ function ChamberVisualStage({
           {solved ? "→ 17 + 10 = 27" : "→ awaiting input"}
         </text>
       </svg>
-      <div className="absolute bottom-3 left-3 rounded-lg border border-white/10 bg-black/70 px-3 py-1 text-[11px] font-mono-tech text-cyan-200 backdrop-blur">
+      <div className="absolute bottom-3 left-3 rounded-lg border border-white/10 bg-black/70 px-3 py-1 text-[11px] font-mono-tech text-[#E7D7BA] backdrop-blur">
         CHAMBER 05 // {solved ? "DUAL RUNTIME OVERRIDDEN (27) • MASTER ACCESS + CIPHER KEY UNLOCKED" : "FINAL OVERRIDE CHAMBER • PYTHON + JAVA CORE"}
       </div>
     </div>
@@ -661,7 +661,7 @@ export function NexusBlacksiteWorld({
   // Cinematic Opening Breach Screen before entering Blacksite
   if (!blacksite.started) {
     return (
-      <div className="glass-card relative overflow-hidden rounded-3xl border border-rose-500/40 bg-slate-950/90 p-6 sm:p-10 space-y-6">
+      <div className="glass-card relative overflow-hidden rounded-3xl border border-rose-500/40 bg-[#121B36] p-6 sm:p-10 space-y-6">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-rose-600/20 blur-3xl"
@@ -671,14 +671,14 @@ export function NexusBlacksiteWorld({
             <ShieldAlert className="h-4 w-4" />
             ORBIT AI SYSTEM BREACH DETECTED
           </div>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-cyan-500/40 bg-cyan-500/10 px-3 py-1 font-mono-tech text-xs font-bold text-cyan-200">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#F38C2B]/40 bg-[#F38C2B]/10 px-3 py-1 font-mono-tech text-xs font-bold text-[#E7D7BA]">
             <Clock className="h-3.5 w-3.5" /> Duration: 50:00
           </span>
         </div>
 
         <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr] items-center">
           <div className="space-y-4">
-            <p className="font-mono-tech text-xs uppercase tracking-[0.25em] text-purple-300">
+            <p className="font-mono-tech text-xs uppercase tracking-[0.25em] text-[#E7D7BA]">
               Chapter 4 • DECODE – AI ESCAPE RIDDLE ROOM
             </p>
             <h2 className="font-orbitron text-2xl sm:text-4xl font-black text-white leading-tight">
@@ -709,7 +709,7 @@ export function NexusBlacksiteWorld({
               ].map((lbl) => (
                 <div
                   key={lbl}
-                  className="rounded-xl border border-slate-800 bg-slate-900/80 px-2.5 py-2 text-center text-xs font-semibold text-slate-300 flex items-center justify-center gap-1"
+                  className="rounded-xl border border-[#E7D7BA]/25 bg-[#1B274A] px-2.5 py-2 text-center text-xs font-semibold text-slate-300 flex items-center justify-center gap-1"
                 >
                   <Lock className="h-3 w-3 text-rose-400 shrink-0" />
                   <span className="truncate">{lbl}</span>
@@ -736,7 +736,7 @@ export function NexusBlacksiteWorld({
             </button>
           </div>
 
-          <div className="rounded-2xl border border-purple-500/35 bg-black/70 p-5 space-y-4">
+          <div className="rounded-2xl border border-[#F38C2B]/40 bg-black/70 p-5 space-y-4">
             <div className="flex items-center justify-between text-xs font-mono-tech text-slate-400">
               <span>OBJECTIVE KEY REWARD</span>
               <span className="text-emerald-300 font-bold">MAX 40 PTS</span>
@@ -764,13 +764,13 @@ export function NexusBlacksiteWorld({
   return (
     <div className="space-y-5">
       {/* Top HUD Bar */}
-      <div className="glass-card rounded-3xl border border-purple-500/35 p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
+      <div className="glass-card rounded-3xl border border-[#F38C2B]/40 p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-purple-600 to-cyan-500 text-white shadow-lg">
+          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#1B274A] text-white shadow-lg">
             <Cpu className="h-6 w-6" />
           </div>
           <div>
-            <p className="font-mono-tech text-[10px] uppercase tracking-[0.2em] text-cyan-300">
+            <p className="font-mono-tech text-[10px] uppercase tracking-[0.2em] text-[#F38C2B]">
               NEXUS BLACKSITE – THE FIVE LOCKS
             </p>
             <h3 className="font-orbitron text-base sm:text-lg font-black text-white">
@@ -786,7 +786,7 @@ export function NexusBlacksiteWorld({
                 ? "border-rose-500 bg-rose-950/60 text-rose-200 animate-pulse"
                 : isLowTime
                 ? "border-amber-400/70 bg-amber-950/40 text-amber-200"
-                : "border-cyan-400/50 bg-slate-950/80 text-cyan-200"
+                : "border-[#F38C2B]/40 bg-[#121B36] text-[#E7D7BA]"
             }`}
           >
             <p className="text-[9px] font-bold uppercase tracking-widest opacity-80">
@@ -814,7 +814,7 @@ export function NexusBlacksiteWorld({
             type="button"
             onClick={() => setMuted((m) => !m)}
             title={muted ? "Unmute sound effects" : "Mute sound effects"}
-            className="rounded-xl border border-slate-700 bg-slate-900/80 p-2.5 text-slate-300 hover:border-cyan-400"
+            className="rounded-xl border border-[#E7D7BA]/25 bg-[#1B274A] p-2.5 text-slate-300 hover:border-[#F38C2B]/40"
           >
             {muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
           </button>
@@ -822,9 +822,9 @@ export function NexusBlacksiteWorld({
       </div>
 
       {/* Sequential 5-Chamber Progress Stepper & Chamber Keys HUD */}
-      <div className="glass-card rounded-2xl border border-purple-500/25 p-3.5 space-y-2.5">
+      <div className="glass-card rounded-2xl border border-[#F38C2B]/40 p-3.5 space-y-2.5">
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-          <span className="font-mono-tech font-bold uppercase tracking-wider text-cyan-300 flex items-center gap-1.5">
+          <span className="font-mono-tech font-bold uppercase tracking-wider text-[#F38C2B] flex items-center gap-1.5">
             <KeyRound className="h-3.5 w-3.5" />
             Blacksite 5-Key Collection ({blacksite.completed_levels.length} / 5 Acquired)
           </span>
@@ -840,8 +840,8 @@ export function NexusBlacksiteWorld({
                 key={ck.level}
                 className={`rounded-xl border px-3 py-2 flex items-center justify-between gap-2 text-xs transition ${
                   acquired
-                    ? `${ck.border} bg-slate-900/90 text-white shadow`
-                    : "border-slate-800/80 bg-slate-950/50 text-slate-500"
+                    ? `${ck.border} bg-[#1B274A] text-white shadow`
+                    : "border-[#E7D7BA]/25 bg-[#121B36] text-slate-500"
                 }`}
               >
                 <div className="min-w-0">
@@ -881,12 +881,12 @@ export function NexusBlacksiteWorld({
               }}
               className={`rounded-2xl border p-3 text-left transition-all ${
                 isCurrent
-                  ? "border-cyan-400 bg-cyan-950/35 shadow-[0_0_20px_rgba(34,211,238,0.25)]"
+                  ? "border-[#F38C2B]/40 bg-[#121B36] shadow-[0_0_20px_rgba(34,211,238,0.25)]"
                   : lvl.completed
                   ? "border-emerald-500/45 bg-emerald-950/20 hover:border-emerald-400"
                   : lvl.unlocked
-                  ? "border-purple-500/40 bg-slate-900/80"
-                  : "border-slate-800 bg-slate-950/50 opacity-50 cursor-not-allowed"
+                  ? "border-[#F38C2B]/40 bg-[#1B274A]"
+                  : "border-[#E7D7BA]/25 bg-[#121B36] opacity-50 cursor-not-allowed"
               }`}
             >
               <div className="flex items-center justify-between text-[10px] font-mono-tech font-bold uppercase">
@@ -894,7 +894,7 @@ export function NexusBlacksiteWorld({
                 {lvl.completed ? (
                   <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
                 ) : lvl.unlocked ? (
-                  <Unlock className="h-3.5 w-3.5 text-cyan-300" />
+                  <Unlock className="h-3.5 w-3.5 text-[#F38C2B]" />
                 ) : (
                   <Lock className="h-3.5 w-3.5 text-slate-500" />
                 )}
@@ -984,10 +984,10 @@ export function NexusBlacksiteWorld({
 
       {/* Active Chamber Interactive Scene + Riddle Interface (Paused cleanly while comic cinema plays) */}
       {activeLevel && !activeClip && (
-        <div className="glass-card rounded-3xl border border-purple-500/35 p-5 sm:p-7 space-y-5">
+        <div className="glass-card rounded-3xl border border-[#F38C2B]/40 p-5 sm:p-7 space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <p className="font-mono-tech text-xs text-cyan-300 uppercase tracking-wider">
+              <p className="font-mono-tech text-xs text-[#F38C2B] uppercase tracking-wider">
                 {activeLevel.subtitle}
               </p>
               <h4 className="font-orbitron text-lg sm:text-xl font-black text-white mt-0.5">
@@ -1003,7 +1003,7 @@ export function NexusBlacksiteWorld({
                     level: activeLevel.level_number,
                   })
                 }
-                className="inline-flex items-center gap-1.5 rounded-full border border-cyan-500/40 bg-cyan-500/10 px-3 py-1 text-[11px] font-bold text-cyan-200 hover:bg-cyan-500/20"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#F38C2B]/40 bg-[#F38C2B]/10 px-3 py-1 text-[11px] font-bold text-[#E7D7BA] hover:bg-[#F38C2B]/20"
               >
                 <Film className="h-3.5 w-3.5" /> Watch Briefing Comic
               </button>
@@ -1021,7 +1021,7 @@ export function NexusBlacksiteWorld({
                   <KeyRound className="h-3.5 w-3.5" /> Replay Transition
                 </button>
               )}
-              <span className="rounded-full border border-purple-400/40 bg-purple-500/15 px-3 py-1 font-mono-tech text-xs font-bold text-purple-200">
+              <span className="rounded-full border border-[#F38C2B]/40 bg-[#F38C2B]/15 px-3 py-1 font-mono-tech text-xs font-bold text-[#E7D7BA]">
                 Reward: {activeLevel.max_points} pts
               </span>
             </div>
@@ -1037,13 +1037,13 @@ export function NexusBlacksiteWorld({
             {activeLevel.story_intro}
           </p>
 
-          <div className="rounded-2xl border border-cyan-500/30 bg-slate-950/85 p-4 sm:p-5 space-y-4">
+          <div className="rounded-2xl border border-[#F38C2B]/40 bg-[#121B36] p-4 sm:p-5 space-y-4">
             <p className="text-base sm:text-lg font-bold text-white whitespace-pre-line">
               {activeLevel.question_prompt}
             </p>
 
             {activeLevel.code_snippet && (
-              <pre className="overflow-x-auto rounded-xl border border-slate-800 bg-black/90 p-4 font-mono-tech text-sm text-cyan-300">
+              <pre className="overflow-x-auto rounded-xl border border-[#E7D7BA]/25 bg-black/90 p-4 font-mono-tech text-sm text-[#F38C2B]">
                 {activeLevel.code_snippet}
               </pre>
             )}
@@ -1053,9 +1053,9 @@ export function NexusBlacksiteWorld({
                 {activeLevel.statements.map((st) => (
                   <div
                     key={st.speaker}
-                    className="rounded-xl border border-indigo-500/35 bg-indigo-950/30 p-3 text-xs space-y-1"
+                    className="rounded-xl border border-[#F38C2B]/40 bg-[#121B36] p-3 text-xs space-y-1"
                   >
-                    <p className="font-bold text-cyan-300">{st.speaker}</p>
+                    <p className="font-bold text-[#F38C2B]">{st.speaker}</p>
                     <p className="text-slate-200">{st.text}</p>
                   </div>
                 ))}
@@ -1095,9 +1095,9 @@ export function NexusBlacksiteWorld({
                     type="button"
                     disabled={submitting}
                     onClick={() => handleSubmitOption(opt.key)}
-                    className="group flex items-center gap-3 rounded-2xl border border-slate-700/80 bg-slate-900/85 px-4 py-3.5 text-left transition-all hover:border-cyan-400 hover:bg-cyan-950/40 disabled:opacity-50"
+                    className="group flex items-center gap-3 rounded-2xl border border-[#E7D7BA]/25 bg-[#1B274A] px-4 py-3.5 text-left transition-all hover:border-[#F38C2B]/40 hover:bg-[#121B36] disabled:opacity-50"
                   >
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-purple-600/30 border border-purple-400/40 font-orbitron text-xs font-black text-cyan-200 group-hover:bg-cyan-500 group-hover:text-slate-950">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#F38C2B]/30 border border-[#F38C2B]/40 font-orbitron text-xs font-black text-[#E7D7BA] group-hover:bg-[#F38C2B]/20 group-hover:text-slate-950">
                       {opt.key}
                     </span>
                     <span className="text-sm font-semibold text-white">

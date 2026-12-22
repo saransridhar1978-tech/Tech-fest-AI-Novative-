@@ -272,7 +272,7 @@ export function AdminSettingsManager({
                 rows={3}
                 value={introText}
                 onChange={(e) => setIntroText(e.target.value)}
-                className="w-full rounded-xl border border-slate-700 bg-slate-950/80 px-3 py-2 text-sm text-white"
+                className="w-full rounded-xl border border-[#E7D7BA]/25 bg-[#121B36] px-3 py-2 text-sm text-white"
               />
             </div>
 
@@ -284,7 +284,7 @@ export function AdminSettingsManager({
                 rows={5}
                 value={rulesText}
                 onChange={(e) => setRulesText(e.target.value)}
-                className="w-full rounded-xl border border-slate-700 bg-slate-950/80 px-3 py-2 text-xs text-white"
+                className="w-full rounded-xl border border-[#E7D7BA]/25 bg-[#121B36] px-3 py-2 text-xs text-white"
               />
             </div>
 
@@ -296,34 +296,34 @@ export function AdminSettingsManager({
                   setContact({ ...contact, coordinator_name: e.target.value })
                 }
                 placeholder="Coordinator Name"
-                className="rounded-xl border border-slate-700 bg-slate-950/80 px-3 py-2 text-xs text-white"
+                className="rounded-xl border border-[#E7D7BA]/25 bg-[#121B36] px-3 py-2 text-xs text-white"
               />
               <input
                 type="email"
                 value={contact.email || ""}
                 onChange={(e) => setContact({ ...contact, email: e.target.value })}
                 placeholder="Contact Email"
-                className="rounded-xl border border-slate-700 bg-slate-950/80 px-3 py-2 text-xs text-white"
+                className="rounded-xl border border-[#E7D7BA]/25 bg-[#121B36] px-3 py-2 text-xs text-white"
               />
               <input
                 type="text"
                 value={contact.phone || ""}
                 onChange={(e) => setContact({ ...contact, phone: e.target.value })}
                 placeholder="Phone"
-                className="rounded-xl border border-slate-700 bg-slate-950/80 px-3 py-2 text-xs text-white"
+                className="rounded-xl border border-[#E7D7BA]/25 bg-[#121B36] px-3 py-2 text-xs text-white"
               />
               <input
                 type="text"
                 value={contact.venue || ""}
                 onChange={(e) => setContact({ ...contact, venue: e.target.value })}
                 placeholder="Venue"
-                className="rounded-xl border border-slate-700 bg-slate-950/80 px-3 py-2 text-xs text-white"
+                className="rounded-xl border border-[#E7D7BA]/25 bg-[#121B36] px-3 py-2 text-xs text-white"
               />
             </div>
 
             <button
               type="submit"
-              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-purple-600 to-cyan-500 px-5 py-2.5 text-xs font-bold text-white"
+              className="inline-flex items-center gap-2 rounded-xl bg-[#F38C2B] px-5 py-2.5 text-xs font-bold text-white"
             >
               <Save className="h-4 w-4" /> Save Event Settings
             </button>
@@ -332,12 +332,12 @@ export function AdminSettingsManager({
           <div className="lg:col-span-5 glass-card rounded-3xl p-6 space-y-4">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <Shield className="h-5 w-5 text-purple-400" />
+                <Shield className="h-5 w-5 text-[#F38C2B]" />
                 <h3 className="text-lg font-bold text-white">
                   Administrator Accounts
                 </h3>
               </div>
-              <span className="rounded-full border border-purple-400/35 bg-purple-500/15 px-2.5 py-0.5 text-[11px] font-bold text-purple-200">
+              <span className="rounded-full border border-[#F38C2B]/40 bg-[#F38C2B]/15 px-2.5 py-0.5 text-[11px] font-bold text-[#E7D7BA]">
                 {additionalAdmins.length} / {MAX_ADDITIONAL_ADMINS} Additional
               </span>
             </div>
@@ -367,7 +367,7 @@ export function AdminSettingsManager({
                 value={newName}
                 onChange={(e) => setNewName(e.target.value)}
                 placeholder="Administrator Full Name"
-                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white disabled:opacity-50"
+                className="w-full rounded-xl border border-[#E7D7BA]/25 bg-[#121B36] px-3 py-2 text-xs text-white disabled:opacity-50"
               />
               <input
                 type="email"
@@ -376,7 +376,7 @@ export function AdminSettingsManager({
                 value={newEmail}
                 onChange={(e) => setNewEmail(e.target.value)}
                 placeholder="Email Address"
-                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white disabled:opacity-50"
+                className="w-full rounded-xl border border-[#E7D7BA]/25 bg-[#121B36] px-3 py-2 text-xs text-white disabled:opacity-50"
               />
               <div className="grid grid-cols-2 gap-2">
                 <input
@@ -387,7 +387,7 @@ export function AdminSettingsManager({
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
                   placeholder="Password (min 8 chars)"
-                  className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white disabled:opacity-50"
+                  className="w-full rounded-xl border border-[#E7D7BA]/25 bg-[#121B36] px-3 py-2 text-xs text-white disabled:opacity-50"
                 />
                 <input
                   type="password"
@@ -397,7 +397,7 @@ export function AdminSettingsManager({
                   value={newConfirmPassword}
                   onChange={(e) => setNewConfirmPassword(e.target.value)}
                   placeholder="Confirm Password"
-                  className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white disabled:opacity-50"
+                  className="w-full rounded-xl border border-[#E7D7BA]/25 bg-[#121B36] px-3 py-2 text-xs text-white disabled:opacity-50"
                 />
               </div>
               <div className="grid grid-cols-2 gap-2">
@@ -407,7 +407,7 @@ export function AdminSettingsManager({
                   onChange={(e) =>
                     setNewRole(e.target.value as "admin" | "evaluator")
                   }
-                  className="rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white disabled:opacity-50"
+                  className="rounded-xl border border-[#E7D7BA]/25 bg-[#121B36] px-3 py-2 text-xs text-white disabled:opacity-50"
                 >
                   <option value="admin">Administrator</option>
                   <option value="evaluator">Evaluator / Moderator</option>
@@ -416,7 +416,7 @@ export function AdminSettingsManager({
                   disabled={capReached}
                   value={newRoomId}
                   onChange={(e) => setNewRoomId(e.target.value)}
-                  className="rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white disabled:opacity-50"
+                  className="rounded-xl border border-[#E7D7BA]/25 bg-[#121B36] px-3 py-2 text-xs text-white disabled:opacity-50"
                 >
                   <option value="">All Rooms</option>
                   {rooms.map((rm) => (
@@ -429,7 +429,7 @@ export function AdminSettingsManager({
               <button
                 type="submit"
                 disabled={creatingUser || capReached}
-                className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-purple-600 px-4 py-2 text-xs font-bold text-white hover:bg-purple-500 disabled:opacity-50"
+                className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#F38C2B] px-4 py-2 text-xs font-bold text-white hover:bg-[#F38C2B]/20 disabled:opacity-50"
               >
                 <UserPlus className="h-3.5 w-3.5" />{" "}
                 {capReached
@@ -444,7 +444,7 @@ export function AdminSettingsManager({
               {adminUsers.map((au) => (
                 <div
                   key={au.id}
-                  className="flex items-center justify-between gap-2 rounded-xl border border-slate-800 bg-slate-950/60 px-3 py-2 text-xs"
+                  className="flex items-center justify-between gap-2 rounded-xl border border-[#E7D7BA]/25 bg-[#121B36] px-3 py-2 text-xs"
                 >
                   <div className="min-w-0">
                     <p className="font-semibold text-white truncate">{au.name}</p>
@@ -455,7 +455,7 @@ export function AdminSettingsManager({
                       className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase ${
                         au.role === "super_admin"
                           ? "bg-amber-500/20 text-amber-300"
-                          : "bg-purple-500/20 text-purple-200"
+                          : "bg-[#F38C2B]/20 text-[#E7D7BA]"
                       }`}
                     >
                       {au.role === "super_admin" ? "Owner" : au.role}
@@ -496,7 +496,7 @@ export function AdminSettingsManager({
         className="glass-card rounded-3xl p-6 space-y-4 max-w-xl"
       >
         <div className="flex items-center gap-2">
-          <KeyRound className="h-5 w-5 text-cyan-400" />
+          <KeyRound className="h-5 w-5 text-[#F38C2B]" />
           <h3 className="text-lg font-bold text-white">
             Account Security — Change My Password
           </h3>
@@ -524,7 +524,7 @@ export function AdminSettingsManager({
             value={currentPassword}
             onChange={(e) => setCurrentPassword(e.target.value)}
             placeholder="Current Password"
-            className="rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white"
+            className="rounded-xl border border-[#E7D7BA]/25 bg-[#121B36] px-3 py-2 text-xs text-white"
           />
           <input
             type="password"
@@ -533,7 +533,7 @@ export function AdminSettingsManager({
             value={nextPassword}
             onChange={(e) => setNextPassword(e.target.value)}
             placeholder="New Password (8+)"
-            className="rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white"
+            className="rounded-xl border border-[#E7D7BA]/25 bg-[#121B36] px-3 py-2 text-xs text-white"
           />
           <input
             type="password"
@@ -542,14 +542,14 @@ export function AdminSettingsManager({
             value={confirmNextPassword}
             onChange={(e) => setConfirmNextPassword(e.target.value)}
             placeholder="Confirm New Password"
-            className="rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white"
+            className="rounded-xl border border-[#E7D7BA]/25 bg-[#121B36] px-3 py-2 text-xs text-white"
           />
         </div>
 
         <button
           type="submit"
           disabled={updatingPw}
-          className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-cyan-600 to-blue-600 px-5 py-2.5 text-xs font-bold text-white disabled:opacity-50"
+          className="inline-flex items-center gap-2 rounded-xl bg-[#F38C2B] px-5 py-2.5 text-xs font-black text-[#1B274A] hover:bg-[#DF7B1C] disabled:opacity-50"
         >
           <KeyRound className="h-3.5 w-3.5" />
           {updatingPw ? "Updating..." : "Update My Password"}

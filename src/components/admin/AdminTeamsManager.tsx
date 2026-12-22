@@ -158,7 +158,7 @@ export function AdminTeamsManager({
         className="glass-card rounded-3xl p-6 space-y-4"
       >
         <div className="flex items-center gap-2">
-          <Users className="h-5 w-5 text-cyan-400" />
+          <Users className="h-5 w-5 text-[#F38C2B]" />
           <h3 className="text-lg font-bold text-white">
             Add Registered Team
           </h3>
@@ -171,7 +171,7 @@ export function AdminTeamsManager({
             value={teamName}
             onChange={(e) => setTeamName(e.target.value)}
             placeholder="Team Name *"
-            className="rounded-xl border border-slate-700 bg-slate-950/80 px-3 py-2 text-sm text-white"
+            className="rounded-xl border border-[#E7D7BA]/25 bg-[#121B36] px-3 py-2 text-sm text-white"
           />
           <input
             type="text"
@@ -179,7 +179,7 @@ export function AdminTeamsManager({
             value={leaderName}
             onChange={(e) => setLeaderName(e.target.value)}
             placeholder="Team Leader Name *"
-            className="rounded-xl border border-slate-700 bg-slate-950/80 px-3 py-2 text-sm text-white"
+            className="rounded-xl border border-[#E7D7BA]/25 bg-[#121B36] px-3 py-2 text-sm text-white"
           />
           <input
             type="email"
@@ -187,7 +187,7 @@ export function AdminTeamsManager({
             value={leaderEmail}
             onChange={(e) => setLeaderEmail(e.target.value)}
             placeholder="Team Email ID *"
-            className="rounded-xl border border-slate-700 bg-slate-950/80 px-3 py-2 text-sm text-white"
+            className="rounded-xl border border-[#E7D7BA]/25 bg-[#121B36] px-3 py-2 text-sm text-white"
           />
           <input
             type="password"
@@ -195,27 +195,27 @@ export function AdminTeamsManager({
             value={teamPassword}
             onChange={(e) => setTeamPassword(e.target.value)}
             placeholder="Team Login Password (min 8 chars)"
-            className="rounded-xl border border-slate-700 bg-slate-950/80 px-3 py-2 text-sm text-white"
+            className="rounded-xl border border-[#E7D7BA]/25 bg-[#121B36] px-3 py-2 text-sm text-white"
           />
           <input
             type="text"
             value={leaderPhone}
             onChange={(e) => setLeaderPhone(e.target.value)}
             placeholder="Leader Contact Number (optional)"
-            className="rounded-xl border border-slate-700 bg-slate-950/80 px-3 py-2 text-sm text-white"
+            className="rounded-xl border border-[#E7D7BA]/25 bg-[#121B36] px-3 py-2 text-sm text-white"
           />
           <input
             type="text"
             value={membersText}
             onChange={(e) => setMembersText(e.target.value)}
             placeholder="Additional Members (comma separated)"
-            className="rounded-xl border border-slate-700 bg-slate-950/80 px-3 py-2 text-sm text-white"
+            className="rounded-xl border border-[#E7D7BA]/25 bg-[#121B36] px-3 py-2 text-sm text-white"
           />
         </div>
 
         <button
           type="submit"
-          className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-purple-600 to-cyan-500 px-5 py-2.5 text-xs font-bold text-white hover:brightness-110"
+          className="inline-flex items-center gap-2 rounded-xl bg-[#F38C2B] px-5 py-2.5 text-xs font-bold text-white hover:brightness-110"
         >
           <Plus className="h-4 w-4" /> Register Team
         </button>
@@ -223,7 +223,7 @@ export function AdminTeamsManager({
 
       {/* Searchable Registered Teams Table */}
       <div className="glass-card rounded-3xl overflow-hidden">
-        <div className="p-5 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3">
+        <div className="p-5 border-b border-[#E7D7BA]/25 flex flex-wrap items-center justify-between gap-3">
           <h3 className="text-lg font-bold text-white">
             Registered Teams ({filteredTeams.length})
           </h3>
@@ -234,7 +234,7 @@ export function AdminTeamsManager({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search team, leader, email..."
-              className="w-64 rounded-xl border border-slate-700 bg-slate-950 pl-8 pr-3 py-1.5 text-xs text-white"
+              className="w-64 rounded-xl border border-[#E7D7BA]/25 bg-[#121B36] pl-8 pr-3 py-1.5 text-xs text-white"
             />
           </div>
         </div>
@@ -242,7 +242,7 @@ export function AdminTeamsManager({
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-slate-800 bg-slate-950/60 uppercase tracking-wider text-slate-400">
+              <tr className="border-b border-[#E7D7BA]/25 bg-[#121B36] uppercase tracking-wider text-slate-400">
                 <th className="px-4 py-3">Reg ID</th>
                 <th className="px-4 py-3">Team Name & Leader</th>
                 <th className="px-4 py-3">Team Email ID</th>
@@ -263,9 +263,9 @@ export function AdminTeamsManager({
                 filteredTeams.map((t) => {
                   const isEditing = editingTeamId === t.id;
                   return (
-                    <tr key={t.id} className="hover:bg-purple-500/5">
+                    <tr key={t.id} className="hover:bg-[#F38C2B]/5">
                       <td className="px-4 py-3 font-mono-tech">
-                        <span className="font-bold text-cyan-300 block">
+                        <span className="font-bold text-[#F38C2B] block">
                           {t.registration_number || t.team_code}
                         </span>
                         <span className="text-[10px] text-slate-400">
@@ -279,13 +279,13 @@ export function AdminTeamsManager({
                               value={editTeamName}
                               onChange={(e) => setEditTeamName(e.target.value)}
                               placeholder="Team Name"
-                              className="w-full rounded border border-slate-700 bg-slate-900 px-2 py-1 text-xs text-white"
+                              className="w-full rounded border border-[#E7D7BA]/25 bg-[#1B274A] px-2 py-1 text-xs text-white"
                             />
                             <input
                               value={editLeader}
                               onChange={(e) => setEditLeader(e.target.value)}
                               placeholder="Leader Name"
-                              className="w-full rounded border border-slate-700 bg-slate-900 px-2 py-1 text-xs text-white"
+                              className="w-full rounded border border-[#E7D7BA]/25 bg-[#1B274A] px-2 py-1 text-xs text-white"
                             />
                           </div>
                         ) : (
@@ -307,18 +307,18 @@ export function AdminTeamsManager({
                               value={editEmail}
                               onChange={(e) => setEditEmail(e.target.value)}
                               placeholder="Team Email ID"
-                              className="w-full rounded border border-slate-700 bg-slate-900 px-2 py-1 text-xs text-white"
+                              className="w-full rounded border border-[#E7D7BA]/25 bg-[#1B274A] px-2 py-1 text-xs text-white"
                             />
                             <input
                               type="password"
                               value={editPassword}
                               onChange={(e) => setEditPassword(e.target.value)}
                               placeholder="New password (optional)"
-                              className="w-full rounded border border-slate-700 bg-slate-900 px-2 py-1 text-xs text-white"
+                              className="w-full rounded border border-[#E7D7BA]/25 bg-[#1B274A] px-2 py-1 text-xs text-white"
                             />
                           </div>
                         ) : (
-                          <span className="text-cyan-300">
+                          <span className="text-[#F38C2B]">
                             {t.leader_email || "—"}
                           </span>
                         )}
@@ -344,7 +344,7 @@ export function AdminTeamsManager({
                         <button
                           type="button"
                           onClick={() => setDetailTeam(t)}
-                          className="rounded-lg border border-cyan-500/30 p-1.5 text-cyan-300 hover:bg-cyan-950/40"
+                          className="rounded-lg border border-[#F38C2B]/40 p-1.5 text-[#F38C2B] hover:bg-[#121B36]"
                           title="View Team Details"
                         >
                           <Eye className="h-3.5 w-3.5" />
@@ -395,7 +395,7 @@ export function AdminTeamsManager({
                               setEditEmail(t.leader_email || "");
                               setEditPassword("");
                             }}
-                            className="rounded-lg border border-slate-700 p-1.5 text-slate-300 hover:border-cyan-400"
+                            className="rounded-lg border border-[#E7D7BA]/25 p-1.5 text-slate-300 hover:border-[#F38C2B]/40"
                             title="Edit Team"
                           >
                             <Edit3 className="h-3.5 w-3.5" />
@@ -404,7 +404,7 @@ export function AdminTeamsManager({
                         <button
                           type="button"
                           onClick={() => deleteTeam(t.id)}
-                          className="rounded-lg border border-slate-700 p-1.5 text-rose-400 hover:border-rose-500"
+                          className="rounded-lg border border-[#E7D7BA]/25 p-1.5 text-rose-400 hover:border-rose-500"
                           title="Delete Team"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
@@ -422,13 +422,13 @@ export function AdminTeamsManager({
       {/* Individual Team Details Modal */}
       {detailTeam && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
-          <div className="glass-card w-full max-w-xl rounded-3xl border border-purple-500/40 p-6 space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+          <div className="glass-card w-full max-w-xl rounded-3xl border border-[#F38C2B]/40 p-6 space-y-4">
+            <div className="flex items-center justify-between border-b border-[#E7D7BA]/25 pb-3">
               <div>
                 <h4 className="text-lg font-bold text-white">
                   {detailTeam.team_name}
                 </h4>
-                <p className="font-mono-tech text-xs text-cyan-300">
+                <p className="font-mono-tech text-xs text-[#F38C2B]">
                   {detailTeam.registration_number || detailTeam.team_code}
                 </p>
               </div>
@@ -442,13 +442,13 @@ export function AdminTeamsManager({
             </div>
 
             <div className="grid grid-cols-2 gap-3 text-xs">
-              <div className="rounded-xl bg-slate-950/70 p-3">
+              <div className="rounded-xl bg-[#121B36] p-3">
                 <span className="text-slate-400 block">Leader</span>
                 <span className="font-semibold text-white">
                   {detailTeam.leader_name}
                 </span>
                 {detailTeam.leader_email && (
-                  <span className="block text-cyan-300">
+                  <span className="block text-[#F38C2B]">
                     {detailTeam.leader_email}
                   </span>
                 )}
@@ -458,7 +458,7 @@ export function AdminTeamsManager({
                   </span>
                 )}
               </div>
-              <div className="rounded-xl bg-slate-950/70 p-3">
+              <div className="rounded-xl bg-[#121B36] p-3">
                 <span className="text-slate-400 block">Account & Login</span>
                 <span className="font-semibold text-emerald-300 uppercase">
                   {detailTeam.is_active ? "Active" : "Disabled"}
@@ -480,7 +480,7 @@ export function AdminTeamsManager({
                 {(detailTeam.participants || []).map((p) => (
                   <span
                     key={p.id}
-                    className="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1 text-xs text-slate-200"
+                    className="rounded-lg border border-[#E7D7BA]/25 bg-[#1B274A] px-2.5 py-1 text-xs text-slate-200"
                   >
                     {p.full_name} {p.is_leader ? "(Leader)" : ""}
                   </span>

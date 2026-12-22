@@ -19,15 +19,15 @@ export function AiArenaBackground() {
 
     const isMobile = width < 768;
     const nodeCount = isMobile
-      ? 18
-      : Math.min(44, Math.max(22, Math.floor(width / 36)));
+      ? 16
+      : Math.min(38, Math.max(20, Math.floor(width / 40)));
 
     const nodes = Array.from({ length: nodeCount }, () => ({
       x: Math.random() * width,
       y: Math.random() * height,
-      vx: (Math.random() - 0.5) * 0.36,
-      vy: (Math.random() - 0.5) * 0.36,
-      r: Math.random() * 1.9 + 1.1,
+      vx: (Math.random() - 0.5) * 0.3,
+      vy: (Math.random() - 0.5) * 0.3,
+      r: Math.random() * 1.8 + 1.1,
     }));
 
     const handleResize = () => {
@@ -54,8 +54,8 @@ export function AiArenaBackground() {
         ctx.beginPath();
         ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
         ctx.fillStyle = isLight
-          ? "rgba(109, 40, 217, 0.32)"
-          : "rgba(192, 132, 252, 0.58)";
+          ? "rgba(27, 39, 74, 0.24)"
+          : "rgba(243, 140, 43, 0.34)";
         ctx.fill();
 
         for (let j = i + 1; j < nodes.length; j++) {
@@ -67,10 +67,8 @@ export function AiArenaBackground() {
             ctx.beginPath();
             ctx.moveTo(n.x, n.y);
             ctx.lineTo(m.x, m.y);
-            const alpha = (1 - dist / 145) * (isLight ? 0.14 : 0.2);
-            ctx.strokeStyle = isLight
-              ? `rgba(79, 70, 229, ${alpha})`
-              : `rgba(56, 189, 248, ${alpha})`;
+            const alpha = (1 - dist / 145) * (isLight ? 0.12 : 0.16);
+            ctx.strokeStyle = `rgba(27, 39, 74, ${alpha})`;
             ctx.lineWidth = 1;
             ctx.stroke();
           }
@@ -86,11 +84,11 @@ export function AiArenaBackground() {
   }, []);
 
   return (
-    <div className="arena-void-bg pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-gradient-to-br from-[#040312] via-[#0b0724] to-[#06091f]">
-      <div className="cyber-grid absolute inset-0 opacity-65" />
-      <div className="animate-float-slow absolute -top-44 -left-36 h-[560px] w-[560px] rounded-full bg-purple-700/25 blur-[140px]" />
-      <div className="animate-float-slow absolute top-1/4 -right-32 h-[500px] w-[500px] rounded-full bg-violet-600/20 blur-[140px]" />
-      <div className="absolute -bottom-44 left-1/3 h-[460px] w-[460px] rounded-full bg-cyan-500/14 blur-[135px]" />
+    <div className="arena-void-bg pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-gradient-to-br from-[#E7D7BA] via-[#EFE2CB] to-[#DEC8A2]">
+      <div className="cyber-grid absolute inset-0 opacity-75" />
+      <div className="animate-float-slow absolute -top-44 -left-36 h-[520px] w-[520px] rounded-full bg-[#F38C2B]/14 blur-[130px]" />
+      <div className="animate-float-slow absolute top-1/3 -right-32 h-[480px] w-[480px] rounded-full bg-[#1B274A]/12 blur-[130px]" />
+      <div className="absolute -bottom-44 left-1/3 h-[440px] w-[440px] rounded-full bg-[#F38C2B]/12 blur-[125px]" />
       <canvas ref={canvasRef} className="absolute inset-0 opacity-85" />
     </div>
   );

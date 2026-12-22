@@ -97,8 +97,8 @@ export function BuzzerAlertSystem({
             audioBlocked
               ? "border-amber-500/60 bg-amber-500/15 text-amber-200 animate-pulse"
               : muted
-              ? "border-slate-700 bg-slate-900/70 text-slate-400"
-              : "border-cyan-500/30 bg-cyan-500/10 text-cyan-200 hover:bg-cyan-500/20"
+              ? "border-[#E7D7BA]/30 bg-[#121B36] text-[#E7D7BA]/70"
+              : "border-[#F38C2B]/50 bg-[#121B36] text-[#E7D7BA] hover:border-[#F38C2B] hover:bg-[#263663]"
           }`}
           title="Toggle Buzzer Audio"
         >

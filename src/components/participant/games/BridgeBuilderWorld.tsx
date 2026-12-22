@@ -294,7 +294,7 @@ export function BridgeBuilderWorld({
 
   if (state.status === "completed") {
     return (
-      <div className="mx-auto max-w-3xl rounded-3xl border border-amber-400/50 bg-slate-950/90 p-8 text-center space-y-5 shadow-2xl">
+      <div className="mx-auto max-w-3xl rounded-3xl border border-amber-400/50 bg-[#121B36] p-8 text-center space-y-5 shadow-2xl">
         <CheckCircle2 className="mx-auto h-16 w-16 text-emerald-400 animate-bounce" />
         <h2 className="text-2xl sm:text-3xl font-extrabold text-white">
           Mountain Journey Complete! Bridge Builder Conquered!
@@ -342,7 +342,7 @@ export function BridgeBuilderWorld({
   return (
     <div className="mx-auto max-w-6xl space-y-5">
       {/* Continuous Mountain Journey Progress Bar */}
-      <div className="rounded-2xl border border-amber-400/35 bg-slate-950/85 p-3 shadow-xl">
+      <div className="rounded-2xl border border-amber-400/35 bg-[#121B36] p-3 shadow-xl">
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs">
           <span className="inline-flex items-center gap-1.5 font-extrabold text-amber-300">
             <Flag className="h-3.5 w-3.5" />
@@ -365,7 +365,7 @@ export function BridgeBuilderWorld({
                     ? "border-slate-600 bg-slate-800/80 text-slate-400"
                     : cur
                     ? "border-amber-400 bg-amber-500/25 text-white ring-1 ring-amber-400/60"
-                    : "border-slate-800 bg-slate-900/70 text-slate-500"
+                    : "border-[#E7D7BA]/25 bg-[#1B274A] text-slate-500"
                 }`}
               >
                 {q.is_solved
@@ -385,14 +385,14 @@ export function BridgeBuilderWorld({
         className="relative overflow-hidden rounded-3xl border-2 border-amber-400/45 bg-gradient-to-b from-[#0b1332] via-[#1b295e] to-[#23325b] shadow-2xl h-[290px] sm:h-[360px]"
       >
         {/* Top Overlay HUD Badges (Stay Fixed in Camera Window) */}
-        <div className="absolute top-3 left-3 z-30 rounded-full border border-white/20 bg-slate-950/85 px-3.5 py-1 text-[11px] sm:text-xs font-bold text-amber-200 backdrop-blur-md">
+        <div className="absolute top-3 left-3 z-30 rounded-full border border-white/20 bg-[#121B36] px-3.5 py-1 text-[11px] sm:text-xs font-bold text-amber-200 backdrop-blur-md">
           {activeMeta.name}
         </div>
         <div
           className={`absolute top-3 right-3 z-30 max-w-[60%] truncate rounded-full border px-3.5 py-1 text-[11px] sm:text-xs font-bold backdrop-blur-md transition ${
             currentResolvingOrCleared
               ? "border-emerald-400/60 bg-emerald-950/90 text-emerald-200"
-              : "border-amber-400/50 bg-slate-950/85 text-amber-200"
+              : "border-amber-400/50 bg-[#121B36] text-amber-200"
           }`}
         >
           {currentResolvingOrCleared ? activeMeta.clearBadge : activeMeta.waitBadge}
@@ -436,9 +436,9 @@ export function BridgeBuilderWorld({
                 <stop offset="100%" stopColor="#0369a1" />
               </linearGradient>
               <linearGradient id="carBodyGrad" x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0%" stopColor="#06b6d4" />
+                <stop offset="0%" stopColor="#F38C2B" />
                 <stop offset="55%" stopColor="#3b82f6" />
-                <stop offset="100%" stopColor="#a855f7" />
+                <stop offset="100%" stopColor="#F38C2B" />
               </linearGradient>
             </defs>
 
@@ -446,7 +446,7 @@ export function BridgeBuilderWorld({
             <rect width="3600" height="460" fill="url(#skyGrad)" />
             <circle cx="520" cy="86" r="34" fill="#fde68a" opacity="0.22" />
             <circle cx="520" cy="86" r="22" fill="#fef08a" opacity="0.9" />
-            <circle cx="2980" cy="78" r="42" fill="#a855f7" opacity="0.16" />
+            <circle cx="2980" cy="78" r="42" fill="#F38C2B" opacity="0.16" />
 
             {/* Soft Drifting Clouds */}
             {[260, 740, 1320, 1980, 2580, 3160].map((cx, idx) => (

@@ -27,7 +27,7 @@ export default function RootLayout({
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
-      <body className="min-h-screen bg-[#030712] text-slate-100 antialiased selection:bg-purple-600/40 selection:text-white transition-colors duration-200">
+      <body className="min-h-screen bg-[#E7D7BA] text-[#1B274A] antialiased selection:bg-[#F38C2B]/40 selection:text-[#1B274A] transition-colors duration-200">
         {children}
       </body>
     </html>

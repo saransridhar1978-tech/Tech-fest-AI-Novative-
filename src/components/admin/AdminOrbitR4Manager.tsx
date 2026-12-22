@@ -153,7 +153,7 @@ export function AdminOrbitR4Manager({
   return (
     <div className="space-y-6">
       {notice && (
-        <div className="rounded-2xl border border-cyan-500/40 bg-cyan-950/40 px-4 py-3 text-xs font-semibold text-cyan-200">
+        <div className="rounded-2xl border border-[#F38C2B]/40 bg-[#121B36] px-4 py-3 text-xs font-semibold text-[#E7D7BA]">
           {notice}
         </div>
       )}
@@ -167,12 +167,12 @@ export function AdminOrbitR4Manager({
             onClick={() => selectSubroundTab(sr.subround_number)}
             className={`rounded-2xl border p-3.5 text-left transition ${
               activeSr === sr.subround_number
-                ? "border-[#D34BBE] bg-[#241044]/90"
-                : "border-slate-800 bg-slate-950/70 hover:border-purple-500/40"
+                ? "border-[#F38C2B] bg-[#1B274A]/90"
+                : "border-[#E7D7BA]/25 bg-[#121B36] hover:border-[#F38C2B]/40"
             }`}
           >
             <div className="flex items-center justify-between text-[10px] font-mono-tech font-bold">
-              <span className="text-[#C99BFA]">SUB-ROUND {sr.subround_number}</span>
+              <span className="text-[#E7D7BA]">SUB-ROUND {sr.subround_number}</span>
               <span
                 className={
                   sr.is_active ? "text-emerald-300" : "text-amber-300"
@@ -209,11 +209,11 @@ export function AdminOrbitR4Manager({
             `Sub-Round ${activeSr} configuration saved!`
           );
         }}
-        className="glass-card rounded-3xl border border-purple-500/35 p-6 space-y-4"
+        className="glass-card rounded-3xl border border-[#F38C2B]/40 p-6 space-y-4"
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-base font-bold text-white flex items-center gap-2">
-            <KeyRound className="h-4 w-4 text-[#D34BBE]" />
+            <KeyRound className="h-4 w-4 text-[#F38C2B]" />
             Configure Sub-Round {activeSr} & Barrier Key
           </h3>
           <label className="inline-flex items-center gap-2 text-xs font-semibold text-white">
@@ -221,7 +221,7 @@ export function AdminOrbitR4Manager({
               type="checkbox"
               checked={srActive}
               onChange={(e) => setSrActive(e.target.checked)}
-              className="rounded border-slate-700"
+              className="rounded border-[#E7D7BA]/25"
             />
             Sub-Round Active for Participants
           </label>
@@ -233,21 +233,21 @@ export function AdminOrbitR4Manager({
             value={srTitle}
             onChange={(e) => setSrTitle(e.target.value)}
             placeholder="Sub-round title"
-            className="rounded-xl border border-slate-700 bg-slate-950/80 px-3 py-2 text-xs text-white"
+            className="rounded-xl border border-[#E7D7BA]/25 bg-[#121B36] px-3 py-2 text-xs text-white"
           />
           <input
             type="text"
             value={srKeyName}
             onChange={(e) => setSrKeyName(e.target.value)}
             placeholder="Key Name"
-            className="rounded-xl border border-slate-700 bg-slate-950/80 px-3 py-2 text-xs text-white"
+            className="rounded-xl border border-[#E7D7BA]/25 bg-[#121B36] px-3 py-2 text-xs text-white"
           />
           <input
             type="text"
             value={srKeyFragment}
             onChange={(e) => setSrKeyFragment(e.target.value)}
             placeholder="Key Fragment (e.g. O)"
-            className="rounded-xl border border-slate-700 bg-slate-950/80 px-3 py-2 text-xs font-mono-tech text-amber-300"
+            className="rounded-xl border border-[#E7D7BA]/25 bg-[#121B36] px-3 py-2 text-xs font-mono-tech text-amber-300"
           />
         </div>
 
@@ -257,21 +257,21 @@ export function AdminOrbitR4Manager({
             value={srDesc}
             onChange={(e) => setSrDesc(e.target.value)}
             placeholder="Barrier Description"
-            className="rounded-xl border border-slate-700 bg-slate-950/80 px-3 py-2 text-xs text-white"
+            className="rounded-xl border border-[#E7D7BA]/25 bg-[#121B36] px-3 py-2 text-xs text-white"
           />
           <input
             type="text"
             value={srDialogue}
             onChange={(e) => setSrDialogue(e.target.value)}
             placeholder="NEXUS Intro Clip Dialogue"
-            className="rounded-xl border border-slate-700 bg-slate-950/80 px-3 py-2 text-xs text-white"
+            className="rounded-xl border border-[#E7D7BA]/25 bg-[#121B36] px-3 py-2 text-xs text-white"
           />
         </div>
 
         <button
           type="submit"
           disabled={busy}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#923CCB] to-[#D34BBE] px-4 py-2 text-xs font-bold text-white"
+          className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#F38C2B] to-[#F38C2B] px-4 py-2 text-xs font-bold text-white"
         >
           <Save className="h-3.5 w-3.5" /> Save Sub-Round {activeSr} Settings
         </button>
@@ -293,7 +293,7 @@ export function AdminOrbitR4Manager({
               {srQuestions.map((q) => (
                 <div
                   key={q.id}
-                  className="rounded-2xl border border-slate-800 bg-slate-950/75 p-3.5 space-y-1.5 text-xs"
+                  className="rounded-2xl border border-[#E7D7BA]/25 bg-[#121B36] p-3.5 space-y-1.5 text-xs"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-bold text-white">
@@ -303,7 +303,7 @@ export function AdminOrbitR4Manager({
                       <button
                         type="button"
                         onClick={() => loadQuestionIntoForm(q)}
-                        className="rounded-lg border border-slate-700 p-1 text-slate-300 hover:border-cyan-400"
+                        className="rounded-lg border border-[#E7D7BA]/25 p-1 text-slate-300 hover:border-[#F38C2B]/40"
                       >
                         <Edit3 className="h-3.5 w-3.5" />
                       </button>
@@ -315,7 +315,7 @@ export function AdminOrbitR4Manager({
                             "Question deleted."
                           )
                         }
-                        className="rounded-lg border border-slate-700 p-1 text-rose-300 hover:border-rose-400"
+                        className="rounded-lg border border-[#E7D7BA]/25 p-1 text-rose-300 hover:border-rose-400"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
@@ -363,7 +363,7 @@ export function AdminOrbitR4Manager({
           className="lg:col-span-5 glass-card rounded-3xl p-5 space-y-3"
         >
           <h3 className="text-base font-bold text-white flex items-center gap-2">
-            <Plus className="h-4 w-4 text-cyan-300" />
+            <Plus className="h-4 w-4 text-[#F38C2B]" />
             {editingId ? "Edit Question" : `Add Question to Sub-Round ${activeSr}`}
           </h3>
 
@@ -374,7 +374,7 @@ export function AdminOrbitR4Manager({
               value={qOrder}
               onChange={(e) => setQOrder(e.target.value)}
               placeholder="Order"
-              className="rounded-xl border border-slate-700 bg-slate-950/80 px-3 py-2 text-xs text-white"
+              className="rounded-xl border border-[#E7D7BA]/25 bg-[#121B36] px-3 py-2 text-xs text-white"
             />
             <input
               type="number"
@@ -382,7 +382,7 @@ export function AdminOrbitR4Manager({
               value={qPoints}
               onChange={(e) => setQPoints(e.target.value)}
               placeholder="Points"
-              className="rounded-xl border border-slate-700 bg-slate-950/80 px-3 py-2 text-xs text-white"
+              className="rounded-xl border border-[#E7D7BA]/25 bg-[#121B36] px-3 py-2 text-xs text-white"
             />
           </div>
 
@@ -392,7 +392,7 @@ export function AdminOrbitR4Manager({
             value={qTitle}
             onChange={(e) => setQTitle(e.target.value)}
             placeholder="Question Title"
-            className="w-full rounded-xl border border-slate-700 bg-slate-950/80 px-3 py-2 text-xs text-white"
+            className="w-full rounded-xl border border-[#E7D7BA]/25 bg-[#121B36] px-3 py-2 text-xs text-white"
           />
           <textarea
             rows={2}
@@ -400,14 +400,14 @@ export function AdminOrbitR4Manager({
             value={qPrompt}
             onChange={(e) => setQPrompt(e.target.value)}
             placeholder="Question Prompt"
-            className="w-full rounded-xl border border-slate-700 bg-slate-950/80 px-3 py-2 text-xs text-white"
+            className="w-full rounded-xl border border-[#E7D7BA]/25 bg-[#121B36] px-3 py-2 text-xs text-white"
           />
           <input
             type="text"
             value={qClue}
             onChange={(e) => setQClue(e.target.value)}
             placeholder="Participant Clue (optional)"
-            className="w-full rounded-xl border border-slate-700 bg-slate-950/80 px-3 py-2 text-xs text-white"
+            className="w-full rounded-xl border border-[#E7D7BA]/25 bg-[#121B36] px-3 py-2 text-xs text-white"
           />
           <input
             type="text"
@@ -415,27 +415,27 @@ export function AdminOrbitR4Manager({
             value={qAnswer}
             onChange={(e) => setQAnswer(e.target.value)}
             placeholder="Exact Correct Answer (Admin-Only)"
-            className="w-full rounded-xl border border-emerald-500/40 bg-slate-950/80 px-3 py-2 text-xs font-mono-tech text-emerald-200"
+            className="w-full rounded-xl border border-emerald-500/40 bg-[#121B36] px-3 py-2 text-xs font-mono-tech text-emerald-200"
           />
           <input
             type="text"
             value={qAliases}
             onChange={(e) => setQAliases(e.target.value)}
             placeholder="Accepted aliases (comma separated)"
-            className="w-full rounded-xl border border-slate-700 bg-slate-950/80 px-3 py-2 text-xs text-white"
+            className="w-full rounded-xl border border-[#E7D7BA]/25 bg-[#121B36] px-3 py-2 text-xs text-white"
           />
           <input
             type="text"
             value={qExplanation}
             onChange={(e) => setQExplanation(e.target.value)}
             placeholder="Admin-Only Answer Explanation"
-            className="w-full rounded-xl border border-slate-700 bg-slate-950/80 px-3 py-2 text-xs text-white"
+            className="w-full rounded-xl border border-[#E7D7BA]/25 bg-[#121B36] px-3 py-2 text-xs text-white"
           />
 
           <button
             type="submit"
             disabled={busy}
-            className="w-full rounded-xl bg-gradient-to-r from-[#923CCB] to-[#D34BBE] py-2.5 text-xs font-bold text-white"
+            className="w-full rounded-xl bg-gradient-to-r from-[#F38C2B] to-[#F38C2B] py-2.5 text-xs font-bold text-white"
           >
             {editingId ? "Update Question" : "Save Question"}
           </button>
@@ -443,8 +443,8 @@ export function AdminOrbitR4Manager({
       </div>
 
       {/* Live Participant Round 4 Progress & Master Key Submissions Table */}
-      <div className="glass-card rounded-3xl overflow-hidden border border-purple-500/30">
-        <div className="p-5 border-b border-slate-800 flex items-center justify-between">
+      <div className="glass-card rounded-3xl overflow-hidden border border-[#F38C2B]/40">
+        <div className="p-5 border-b border-[#E7D7BA]/25 flex items-center justify-between">
           <h3 className="text-base font-bold text-white flex items-center gap-2">
             <Trophy className="h-4 w-4 text-amber-300" />
             Live Round 4 Progress, Keys & Master Key Submissions
@@ -453,7 +453,7 @@ export function AdminOrbitR4Manager({
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-slate-800 bg-slate-950/60 uppercase tracking-wider text-slate-400">
+              <tr className="border-b border-[#E7D7BA]/25 bg-[#121B36] uppercase tracking-wider text-slate-400">
                 <th className="px-4 py-3">Team</th>
                 <th className="px-4 py-3">Barriers Cleared</th>
                 <th className="px-4 py-3">Keys Earned</th>
@@ -474,10 +474,10 @@ export function AdminOrbitR4Manager({
                   ? Object.keys(st.earned_keys).length
                   : 0;
                 return (
-                  <tr key={t.id} className="hover:bg-purple-500/5">
+                  <tr key={t.id} className="hover:bg-[#F38C2B]/5">
                     <td className="px-4 py-3">
                       <p className="font-bold text-white">{t.team_name}</p>
-                      <p className="font-mono-tech text-[11px] text-cyan-300">
+                      <p className="font-mono-tech text-[11px] text-[#F38C2B]">
                         {t.team_code}
                       </p>
                     </td>
@@ -487,7 +487,7 @@ export function AdminOrbitR4Manager({
                     <td className="px-4 py-3 font-mono-tech text-emerald-300">
                       {keyCount} Key(s)
                     </td>
-                    <td className="px-4 py-3 font-mono-tech font-bold text-cyan-300">
+                    <td className="px-4 py-3 font-mono-tech font-bold text-[#F38C2B]">
                       {Number(st?.total_score ?? 0)} / 40
                     </td>
                     <td className="px-4 py-3">
@@ -509,7 +509,7 @@ export function AdminOrbitR4Manager({
                             `Reset Round 4 state for ${t.team_name}.`
                           )
                         }
-                        className="rounded-lg border border-slate-700 px-2.5 py-1 text-[11px] text-slate-300 hover:border-rose-400 hover:text-rose-200"
+                        className="rounded-lg border border-[#E7D7BA]/25 px-2.5 py-1 text-[11px] text-slate-300 hover:border-rose-400 hover:text-rose-200"
                       >
                         <RefreshCw className="inline h-3 w-3 mr-1" /> Reset R4
                       </button>
@@ -549,14 +549,14 @@ export function AdminOrbitR4Manager({
             value={vaultTitle}
             onChange={(e) => setVaultTitle(e.target.value)}
             placeholder="Vault Title"
-            className="rounded-xl border border-slate-700 bg-slate-950/80 px-3 py-2 text-xs text-white"
+            className="rounded-xl border border-[#E7D7BA]/25 bg-[#121B36] px-3 py-2 text-xs text-white"
           />
           <input
             type="text"
             value={newMasterAnswer}
             onChange={(e) => setNewMasterAnswer(e.target.value)}
             placeholder="Set New Master Answer (leave blank to keep)"
-            className="rounded-xl border border-slate-700 bg-slate-950/80 px-3 py-2 text-xs font-mono-tech text-white uppercase"
+            className="rounded-xl border border-[#E7D7BA]/25 bg-[#121B36] px-3 py-2 text-xs font-mono-tech text-white uppercase"
           />
         </div>
         <input
@@ -564,7 +564,7 @@ export function AdminOrbitR4Manager({
           value={masterHint}
           onChange={(e) => setMasterHint(e.target.value)}
           placeholder="Master Key Hint"
-          className="w-full rounded-xl border border-slate-700 bg-slate-950/80 px-3 py-2 text-xs text-white"
+          className="w-full rounded-xl border border-[#E7D7BA]/25 bg-[#121B36] px-3 py-2 text-xs text-white"
         />
         <button
           type="submit"

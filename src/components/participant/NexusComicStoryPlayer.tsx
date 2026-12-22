@@ -60,13 +60,13 @@ export const CHAMBER_KEYS: Array<{
     level: 1,
     name: "Intelligence Key",
     color: "from-cyan-400 to-blue-500",
-    border: "border-cyan-400/60",
+    border: "border-[#F38C2B]/40",
   },
   {
     level: 2,
     name: "Wisdom Key",
     color: "from-purple-400 to-fuchsia-500",
-    border: "border-purple-400/60",
+    border: "border-[#F38C2B]/40",
   },
   {
     level: 3,
@@ -78,7 +78,7 @@ export const CHAMBER_KEYS: Array<{
     level: 4,
     name: "Detective Key",
     color: "from-indigo-400 to-cyan-400",
-    border: "border-indigo-400/60",
+    border: "border-[#F38C2B]/40",
   },
   {
     level: 5,
@@ -104,7 +104,7 @@ const INTRO_STORIES: Record<1 | 2 | 3 | 4 | 5, ComicStorySpec> = {
         subtitle:
           "Guardian-01 breaches the outer perimeter and steps into the shadowed Mystery Chamber.",
         cameraClass: "scale-[1.03] translate-x-1",
-        accentHex: "#22d3ee",
+        accentHex: "#F38C2B",
       },
       {
         id: "1b",
@@ -124,7 +124,7 @@ const INTRO_STORIES: Record<1 | 2 | 3 | 4 | 5, ComicStorySpec> = {
         subtitle:
           '"Your first challenge begins. Discover the identities hidden inside my fortress!"',
         cameraClass: "scale-100",
-        accentHex: "#a855f7",
+        accentHex: "#F38C2B",
       },
     ],
   },
@@ -143,7 +143,7 @@ const INTRO_STORIES: Record<1 | 2 | 3 | 4 | 5, ComicStorySpec> = {
         subtitle:
           "Animated binary digits and cipher streams cascade across the Encrypted Data Chamber entrance.",
         cameraClass: "scale-[1.04] translate-y-0.5",
-        accentHex: "#22d3ee",
+        accentHex: "#F38C2B",
       },
       {
         id: "2b",
@@ -202,7 +202,7 @@ const INTRO_STORIES: Record<1 | 2 | 3 | 4 | 5, ComicStorySpec> = {
         subtitle:
           '"Intelligence is not about guessing. Prove that you can think logically!"',
         cameraClass: "scale-100",
-        accentHex: "#22d3ee",
+        accentHex: "#F38C2B",
       },
     ],
   },
@@ -241,7 +241,7 @@ const INTRO_STORIES: Record<1 | 2 | 3 | 4 | 5, ComicStorySpec> = {
         subtitle:
           '"Every mystery has clues. But can you distinguish the truth from deception?"',
         cameraClass: "scale-100",
-        accentHex: "#22d3ee",
+        accentHex: "#F38C2B",
       },
     ],
   },
@@ -303,7 +303,7 @@ const TRANSITION_STORIES: Record<1 | 2 | 3 | 4 | 5, ComicStorySpec> = {
         subtitle:
           "Chamber security powers down! The rotating Intelligence Key locks cleanly into your Blacksite array.",
         cameraClass: "scale-[1.05]",
-        accentHex: "#22d3ee",
+        accentHex: "#F38C2B",
       },
       {
         id: "t1b",
@@ -353,7 +353,7 @@ const TRANSITION_STORIES: Record<1 | 2 | 3 | 4 | 5, ComicStorySpec> = {
         subtitle:
           "The decoded binary folds into a 3D tactical map pinpointing the Intelligence Chamber.",
         cameraClass: "scale-[1.08] -translate-x-1",
-        accentHex: "#22d3ee",
+        accentHex: "#F38C2B",
       },
       {
         id: "t2c",
@@ -403,7 +403,7 @@ const TRANSITION_STORIES: Record<1 | 2 | 3 | 4 | 5, ComicStorySpec> = {
         subtitle:
           '"You survived the intelligence test. Now discover what really happened inside ORBIT AI!"',
         cameraClass: "scale-100",
-        accentHex: "#22d3ee",
+        accentHex: "#F38C2B",
       },
     ],
   },
@@ -483,7 +483,7 @@ const TRANSITION_STORIES: Record<1 | 2 | 3 | 4 | 5, ComicStorySpec> = {
         subtitle:
           '"All five barriers have been challenged. It is time for the final override!"',
         cameraClass: "scale-100",
-        accentHex: "#22d3ee",
+        accentHex: "#F38C2B",
       },
     ],
   },
@@ -495,12 +495,12 @@ function GuardianHeroSVG({ x = 140, y = 145, scale = 1 }: { x?: number; y?: numb
       {/* Flowing Cyber Cape */}
       <path d="M-24 -18 L-48 56 L0 44 L40 56 L22 -18 Z" fill="#1e1b4b" stroke="#6366f1" strokeWidth="1.5" opacity="0.85" />
       {/* Armored Torso */}
-      <polygon points="-20,-22 20,-22 14,28 -14,28" fill="#0f172a" stroke="#22d3ee" strokeWidth="2" />
+      <polygon points="-20,-22 20,-22 14,28 -14,28" fill="#0f172a" stroke="#F38C2B" strokeWidth="2" />
       {/* Glowing Chest Core */}
-      <polygon points="0,-11 7,0 0,11 -7,0" fill="#22d3ee" />
+      <polygon points="0,-11 7,0 0,11 -7,0" fill="#F38C2B" />
       {/* Helmet + Cyan Visor */}
       <circle cx="0" cy="-42" r="16" fill="#0f172a" stroke="#38bdf8" strokeWidth="2.2" />
-      <rect x="-11" y="-46" width="22" height="7" rx="3.5" fill="#22d3ee" />
+      <rect x="-11" y="-46" width="22" height="7" rx="3.5" fill="#F38C2B" />
       {/* Label */}
       <text x="0" y="68" textAnchor="middle" fill="#67e8f9" fontSize="10" fontWeight="bold" letterSpacing="1">
         GUARDIAN-01
@@ -525,7 +525,7 @@ function NexusHologramSVG({ x = 590, y = 115, glitch = false }: { x?: number; y?
       <polygon points="-24,-10 -6,-4 -18,2" fill="#f43f5e" />
       <polygon points="24,-10 6,-4 18,2" fill="#f43f5e" />
       {/* Core Voice Waveform */}
-      <path d="M-20 18 L-10 12 L0 22 L10 10 L20 18" fill="none" stroke="#22d3ee" strokeWidth="2" />
+      <path d="M-20 18 L-10 12 L0 22 L10 10 L20 18" fill="none" stroke="#F38C2B" strokeWidth="2" />
       <text x="0" y="74" textAnchor="middle" fill="#fda4af" fontSize="11" fontWeight="900" letterSpacing="2">
         NEXUS AI
       </text>
@@ -550,7 +550,7 @@ function ShotArtwork({ shot }: { shot: ComicShot }) {
       {shot.sceneKind === "chamber_entry" && (
         <g>
           <rect x="280" y="34" width="200" height="190" rx="8" fill="#090d1b" stroke="#334155" strokeWidth="2" />
-          <text x="380" y="95" textAnchor="middle" fill="#22d3ee" fontSize="18" fontFamily="monospace">
+          <text x="380" y="95" textAnchor="middle" fill="#F38C2B" fontSize="18" fontFamily="monospace">
             ? ⟨Δ⟩ ? ⌘ ?
           </text>
           <GuardianHeroSVG x={220} y={158} />
@@ -578,13 +578,13 @@ function ShotArtwork({ shot }: { shot: ComicShot }) {
 
       {shot.sceneKind === "encrypted_stream" && (
         <g>
-          <text x="275" y="70" fill="#22d3ee" opacity="0.65" fontSize="16" fontFamily="monospace">
+          <text x="275" y="70" fill="#F38C2B" opacity="0.65" fontSize="16" fontFamily="monospace">
             01001000 01000101 01010010 01001111
           </text>
           <text x="275" y="102" fill="#c084fc" opacity="0.55" fontSize="14" fontFamily="monospace">
             [ENCRYPTED MACHINE CORE // STREAM 0x02]
           </text>
-          <rect x="300" y="120" width="380" height="82" rx="12" fill="#030712" stroke="#22d3ee" strokeWidth="2" />
+          <rect x="300" y="120" width="380" height="82" rx="12" fill="#1B274A" stroke="#F38C2B" strokeWidth="2" />
           <text x="490" y="166" textAnchor="middle" fill="#67e8f9" fontSize="18" fontFamily="monospace" fontWeight="bold">
             01001000 01000101 ...
           </text>
@@ -595,7 +595,7 @@ function ShotArtwork({ shot }: { shot: ComicShot }) {
       {shot.sceneKind === "gears_matrix" && (
         <g>
           <circle cx="490" cy="118" r="68" fill="none" stroke="#fbbf24" strokeWidth="8" strokeDasharray="16 10" opacity="0.7" />
-          <circle cx="595" cy="155" r="46" fill="none" stroke="#22d3ee" strokeWidth="6" strokeDasharray="12 8" opacity="0.7" />
+          <circle cx="595" cy="155" r="46" fill="none" stroke="#F38C2B" strokeWidth="6" strokeDasharray="12 8" opacity="0.7" />
           <text x="490" y="124" textAnchor="middle" fill="#fde68a" fontSize="18" fontWeight="900">
             2 → 6 → 12 → 20 → 30 → ?
           </text>
@@ -623,10 +623,10 @@ function ShotArtwork({ shot }: { shot: ComicShot }) {
 
       {shot.sceneKind === "code_vault" && (
         <g>
-          <rect x="260" y="34" width="215" height="145" rx="10" fill="#030712" stroke="#10b981" strokeWidth="2" />
+          <rect x="260" y="34" width="215" height="145" rx="10" fill="#1B274A" stroke="#10b981" strokeWidth="2" />
           <text x="278" y="64" fill="#34d399" fontSize="12" fontFamily="monospace">PYTHON MODULE:</text>
           <text x="278" y="92" fill="#e2e8f0" fontSize="13" fontFamily="monospace">core = x * y + 2</text>
-          <text x="278" y="130" fill="#22d3ee" fontSize="12" fontFamily="monospace">JAVA NODE:</text>
+          <text x="278" y="130" fill="#F38C2B" fontSize="12" fontFamily="monospace">JAVA NODE:</text>
           <text x="278" y="156" fill="#e2e8f0" fontSize="13" fontFamily="monospace">println(core + bonus);</text>
           <NexusHologramSVG x={610} y={115} />
           <GuardianHeroSVG x={140} y={162} />
@@ -822,19 +822,19 @@ export function NexusComicStoryPlayer({
       className={`glass-card relative overflow-hidden rounded-3xl border p-5 sm:p-6 space-y-4 ${
         mode === "transition"
           ? "border-emerald-400/60 bg-gradient-to-br from-emerald-950/50 via-slate-950 to-purple-950/45"
-          : "border-cyan-500/45 bg-gradient-to-br from-slate-950 via-purple-950/35 to-black"
+          : "border-[#F38C2B]/40 bg-gradient-to-br from-slate-950 via-purple-950/35 to-black"
       }`}
     >
       {/* Header + Audio/Caption Controls */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-purple-400/45 bg-purple-500/15 px-3 py-0.5 font-mono-tech text-[10px] font-bold uppercase tracking-widest text-purple-200">
-            <Sparkles className="h-3 w-3 text-cyan-300" /> {story.badge}
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#F38C2B]/40 bg-[#F38C2B]/15 px-3 py-0.5 font-mono-tech text-[10px] font-bold uppercase tracking-widest text-[#E7D7BA]">
+            <Sparkles className="h-3 w-3 text-[#F38C2B]" /> {story.badge}
           </span>
           <h3 className="font-orbitron text-lg sm:text-xl font-black text-white mt-1">
             {story.heading}
           </h3>
-          <p className="text-xs text-cyan-300 font-semibold">{story.location}</p>
+          <p className="text-xs text-[#F38C2B] font-semibold">{story.location}</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -844,24 +844,24 @@ export function NexusComicStoryPlayer({
             title="Toggle dialogue captions"
             className={`inline-flex items-center gap-1 rounded-xl border px-2.5 py-1.5 text-xs font-bold ${
               captionsOn
-                ? "border-cyan-400/60 bg-cyan-500/20 text-cyan-200"
-                : "border-slate-700 bg-slate-900 text-slate-400"
+                ? "border-[#F38C2B]/40 bg-[#F38C2B]/20 text-[#E7D7BA]"
+                : "border-[#E7D7BA]/25 bg-[#1B274A] text-slate-400"
             }`}
           >
             <Captions className="h-3.5 w-3.5" /> CC
           </button>
 
-          <div className="flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900/90 px-2.5 py-1.5">
+          <div className="flex items-center gap-1.5 rounded-xl border border-[#E7D7BA]/25 bg-[#1B274A] px-2.5 py-1.5">
             <button
               type="button"
               onClick={onToggleMute}
               title={muted ? "Unmute story audio" : "Mute story audio"}
-              className="text-slate-200 hover:text-cyan-300"
+              className="text-slate-200 hover:text-[#F38C2B]"
             >
               {muted ? (
                 <VolumeX className="h-4 w-4 text-rose-300" />
               ) : (
-                <Volume2 className="h-4 w-4 text-cyan-300" />
+                <Volume2 className="h-4 w-4 text-[#F38C2B]" />
               )}
             </button>
             <input
@@ -879,7 +879,7 @@ export function NexusComicStoryPlayer({
             type="button"
             onClick={() => setPlaying((p) => !p)}
             title={playing ? "Pause comic sequence" : "Resume comic sequence"}
-            className="rounded-xl border border-slate-700 bg-slate-900 p-1.5 text-slate-200 hover:border-cyan-400"
+            className="rounded-xl border border-[#E7D7BA]/25 bg-[#1B274A] p-1.5 text-slate-200 hover:border-[#F38C2B]/40"
           >
             {playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
           </button>
@@ -892,7 +892,7 @@ export function NexusComicStoryPlayer({
               setPlaying(true);
             }}
             title="Replay story clip"
-            className="rounded-xl border border-slate-700 bg-slate-900 p-1.5 text-slate-200 hover:border-cyan-400"
+            className="rounded-xl border border-[#E7D7BA]/25 bg-[#1B274A] p-1.5 text-slate-200 hover:border-[#F38C2B]/40"
           >
             <RotateCcw className="h-4 w-4" />
           </button>
@@ -901,8 +901,8 @@ export function NexusComicStoryPlayer({
 
       {/* Reduced-motion accessible comic strip OR Animated Cinema Stage */}
       {loadingClip ? (
-        <div className="flex h-60 w-full flex-col items-center justify-center gap-2 rounded-2xl border border-slate-800 bg-slate-950/90 text-xs text-cyan-300">
-          <Loader2 className="h-7 w-7 animate-spin text-purple-400" />
+        <div className="flex h-60 w-full flex-col items-center justify-center gap-2 rounded-2xl border border-[#E7D7BA]/25 bg-[#121B36] text-xs text-[#F38C2B]">
+          <Loader2 className="h-7 w-7 animate-spin text-[#F38C2B]" />
           <span className="font-mono-tech">Streaming Comic Story Clip...</span>
         </div>
       ) : reducedMotion ? (
@@ -910,14 +910,14 @@ export function NexusComicStoryPlayer({
           {story.shots.map((s) => (
             <div
               key={s.id}
-              className="overflow-hidden rounded-2xl border border-purple-500/35 bg-slate-950"
+              className="overflow-hidden rounded-2xl border border-[#F38C2B]/40 bg-[#121B36]"
             >
               <div className="h-36 w-full">
                 <ShotArtwork shot={s} />
               </div>
               {captionsOn && (
-                <div className="border-t border-slate-800 p-2.5 text-[11px] text-slate-200">
-                  <span className="font-mono-tech font-bold text-cyan-300">
+                <div className="border-t border-[#E7D7BA]/25 p-2.5 text-[11px] text-slate-200">
+                  <span className="font-mono-tech font-bold text-[#F38C2B]">
                     {s.speaker}:{" "}
                   </span>
                   {s.subtitle}
@@ -927,7 +927,7 @@ export function NexusComicStoryPlayer({
           ))}
         </div>
       ) : (
-        <div className="relative overflow-hidden rounded-2xl border-2 border-purple-500/45 bg-black">
+        <div className="relative overflow-hidden rounded-2xl border-2 border-[#F38C2B]/40 bg-black">
           <div
             className={`relative h-60 sm:h-72 w-full transition-transform duration-1000 ease-out ${activeShot.cameraClass}`}
           >
@@ -957,14 +957,14 @@ export function NexusComicStoryPlayer({
 
           {/* Dialogue Subtitles / Closed Captions */}
           {captionsOn && (
-            <div className="border-t border-purple-500/35 bg-slate-950/95 px-4 py-3 text-xs sm:text-sm text-slate-100">
+            <div className="border-t border-[#F38C2B]/40 bg-[#121B36] px-4 py-3 text-xs sm:text-sm text-slate-100">
               <span
                 className={`font-mono-tech text-xs font-black uppercase mr-2 ${
                   activeShot.speaker === "NEXUS"
                     ? "text-rose-400"
                     : activeShot.speaker === "ORBIT SYSTEM"
                     ? "text-emerald-300"
-                    : "text-cyan-300"
+                    : "text-[#F38C2B]"
                 }`}
               >
                 [{activeShot.speaker}]

@@ -92,7 +92,7 @@ export function AdminActivityRecords({
       <div className="glass-card rounded-3xl p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <ClipboardList className="h-5 w-5 text-cyan-400" />
+            <ClipboardList className="h-5 w-5 text-[#F38C2B]" />
             <div>
               <h3 className="text-lg font-bold text-white">
                 Daily Activity Records & Audit Trail
@@ -107,7 +107,7 @@ export function AdminActivityRecords({
             <button
               type="button"
               onClick={fetchLogs}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-semibold text-slate-200 hover:border-cyan-400"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#E7D7BA]/25 bg-[#1B274A] px-3 py-2 text-xs font-semibold text-slate-200 hover:border-[#F38C2B]/40"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
               Refresh
@@ -115,7 +115,7 @@ export function AdminActivityRecords({
             <a
               href={exportCsvUrl}
               download
-              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-emerald-600 to-cyan-600 px-4 py-2 text-xs font-bold text-white hover:brightness-110"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#F38C2B] px-4 py-2 text-xs font-black text-[#1B274A] hover:bg-[#DF7B1C]"
             >
               <Download className="h-3.5 w-3.5" />
               Export CSV
@@ -131,7 +131,7 @@ export function AdminActivityRecords({
               setDateFilter(e.target.value);
               setPage(1);
             }}
-            className="rounded-xl border border-slate-700 bg-slate-950/80 px-3 py-2 text-xs text-white"
+            className="rounded-xl border border-[#E7D7BA]/25 bg-[#121B36] px-3 py-2 text-xs text-white"
             title="Filter by IST Date"
           />
 
@@ -141,7 +141,7 @@ export function AdminActivityRecords({
               setTeamFilter(e.target.value);
               setPage(1);
             }}
-            className="rounded-xl border border-slate-700 bg-slate-950/80 px-3 py-2 text-xs text-white"
+            className="rounded-xl border border-[#E7D7BA]/25 bg-[#121B36] px-3 py-2 text-xs text-white"
           >
             <option value="all">All Teams</option>
             {teams.map((t) => (
@@ -157,7 +157,7 @@ export function AdminActivityRecords({
               setRoundFilter(e.target.value);
               setPage(1);
             }}
-            className="rounded-xl border border-slate-700 bg-slate-950/80 px-3 py-2 text-xs text-white"
+            className="rounded-xl border border-[#E7D7BA]/25 bg-[#121B36] px-3 py-2 text-xs text-white"
           >
             <option value="all">All Rounds</option>
             {[1, 2, 3, 4].map((rn) => (
@@ -173,7 +173,7 @@ export function AdminActivityRecords({
               setTypeFilter(e.target.value);
               setPage(1);
             }}
-            className="rounded-xl border border-slate-700 bg-slate-950/80 px-3 py-2 text-xs text-white"
+            className="rounded-xl border border-[#E7D7BA]/25 bg-[#121B36] px-3 py-2 text-xs text-white"
           >
             {ACTIVITY_TYPES.map((t) => (
               <option key={t} value={t}>
@@ -192,7 +192,7 @@ export function AdminActivityRecords({
                 setPage(1);
               }}
               placeholder="Search actor, details..."
-              className="w-full rounded-xl border border-slate-700 bg-slate-950/80 pl-8 pr-3 py-2 text-xs text-white"
+              className="w-full rounded-xl border border-[#E7D7BA]/25 bg-[#121B36] pl-8 pr-3 py-2 text-xs text-white"
             />
           </div>
         </div>
@@ -203,7 +203,7 @@ export function AdminActivityRecords({
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-slate-800 bg-slate-950/60 uppercase tracking-wider text-slate-400">
+              <tr className="border-b border-[#E7D7BA]/25 bg-[#121B36] uppercase tracking-wider text-slate-400">
                 <th className="px-4 py-3">Timestamp (IST)</th>
                 <th className="px-4 py-3">Activity</th>
                 <th className="px-4 py-3">Team</th>
@@ -222,11 +222,11 @@ export function AdminActivityRecords({
                 </tr>
               ) : (
                 logs.map((l) => (
-                  <tr key={l.id} className="hover:bg-purple-500/5">
+                  <tr key={l.id} className="hover:bg-[#F38C2B]/5">
                     <td className="px-4 py-3 font-mono-tech text-[11px] text-slate-300 whitespace-nowrap">
                       {formatISTDateTime(l.created_at)}
                     </td>
-                    <td className="px-4 py-3 font-mono-tech font-bold text-cyan-300">
+                    <td className="px-4 py-3 font-mono-tech font-bold text-[#F38C2B]">
                       {l.activity_type}
                     </td>
                     <td className="px-4 py-3 text-slate-200">
@@ -244,7 +244,7 @@ export function AdminActivityRecords({
                       )}
                     </td>
                     <td className="px-4 py-3 text-slate-300">
-                      <span className="uppercase text-[10px] text-purple-300 mr-1">
+                      <span className="uppercase text-[10px] text-[#E7D7BA] mr-1">
                         [{l.actor_type}]
                       </span>
                       {l.actor_identity}
@@ -275,7 +275,7 @@ export function AdminActivityRecords({
           </table>
         </div>
 
-        <div className="p-4 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400">
+        <div className="p-4 border-t border-[#E7D7BA]/25 flex items-center justify-between text-xs text-slate-400">
           <span>
             Showing page {page} of {totalPages} ({total} total records)
           </span>
@@ -284,7 +284,7 @@ export function AdminActivityRecords({
               type="button"
               disabled={page <= 1}
               onClick={() => setPage((p) => Math.max(1, p - 1))}
-              className="rounded-lg border border-slate-700 px-3 py-1 disabled:opacity-40"
+              className="rounded-lg border border-[#E7D7BA]/25 px-3 py-1 disabled:opacity-40"
             >
               Prev
             </button>
@@ -292,7 +292,7 @@ export function AdminActivityRecords({
               type="button"
               disabled={page >= totalPages}
               onClick={() => setPage((p) => p + 1)}
-              className="rounded-lg border border-slate-700 px-3 py-1 disabled:opacity-40"
+              className="rounded-lg border border-[#E7D7BA]/25 px-3 py-1 disabled:opacity-40"
             >
               Next
             </button>

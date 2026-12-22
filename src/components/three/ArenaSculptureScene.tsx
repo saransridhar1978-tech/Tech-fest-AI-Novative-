@@ -30,13 +30,13 @@ function buildSculptureRig(
   const segMain = lowPower ? 72 : 136;
   const segTube = lowPower ? 16 : 30;
 
-  const ambient = new THREE.AmbientLight(isLight ? 0xf5f3ff : 0x2e1065, isLight ? 1.55 : 1.15);
-  const keyLight = new THREE.DirectionalLight(isLight ? 0x7c3aed : 0xc084fc, isLight ? 2.4 : 2.9);
+  const ambient = new THREE.AmbientLight(isLight ? 0xf5ece0 : 0xe7d7ba, isLight ? 1.55 : 1.15);
+  const keyLight = new THREE.DirectionalLight(0xf38c2b, isLight ? 2.4 : 2.9);
   keyLight.position.set(4, 5, 5);
-  const cyanRim = new THREE.PointLight(isLight ? 0x0284c7 : 0x22d3ee, isLight ? 18 : 26, 18);
+  const cyanRim = new THREE.PointLight(0xe7d7ba, isLight ? 18 : 26, 18);
   cyanRim.position.set(-4.2, -2.5, 3.6);
   const warmAccent = new THREE.PointLight(
-    variant === "trophy_podium" || variant === "meme_prism" ? 0xfbbf24 : 0xe879f9,
+    variant === "trophy_podium" || variant === "meme_prism" ? 0xf38c2b : 0x1b274a,
     variant === "trophy_podium" ? 26 : 16,
     18
   );
@@ -44,50 +44,48 @@ function buildSculptureRig(
 
   lights.push(ambient, keyLight, cyanRim, warmAccent);
 
-  const glassColor = isLight ? 0x5b21b6 : 0x4c1d95;
+  const glassColor = 0x1b274a;
   const emissiveCore =
     variant === "trophy_podium"
-      ? 0xd97706
+      ? 0xf38c2b
       : variant === "movie_reel"
-      ? 0x0e7490
+      ? 0x1b274a
       : variant === "meme_prism"
-      ? 0x9333ea
-      : isLight
-      ? 0x6d28d9
-      : 0x7c3aed;
+      ? 0xdf7b1c
+      : 0x1b274a;
 
   const primaryMat = new THREE.MeshPhysicalMaterial({
-    color: variant === "trophy_podium" ? 0xf59e0b : glassColor,
+    color: variant === "trophy_podium" ? 0xf38c2b : glassColor,
     emissive: emissiveCore,
     emissiveIntensity: isLight ? 0.28 : 0.42,
     metalness: variant === "admin_command" || variant === "trophy_podium" ? 0.68 : 0.35,
     roughness: 0.16,
     clearcoat: 0.9,
     clearcoatRoughness: 0.12,
-    iridescence: 0.85,
+    iridescence: 0.6,
     iridescenceIOR: 1.35,
   });
 
   const wireMat = new THREE.MeshBasicMaterial({
-    color: variant === "trophy_podium" ? 0xfde047 : isLight ? 0x4f46e5 : 0x38bdf8,
+    color: 0xf38c2b,
     wireframe: true,
     transparent: true,
-    opacity: isLight ? 0.32 : 0.24,
+    opacity: isLight ? 0.34 : 0.26,
   });
 
   const ringMat = new THREE.MeshStandardMaterial({
-    color: isLight ? 0x4338ca : 0xa855f7,
-    emissive: isLight ? 0x3730a3 : 0x6d28d9,
-    emissiveIntensity: 0.4,
+    color: 0xf38c2b,
+    emissive: 0xb85a0a,
+    emissiveIntensity: 0.35,
     metalness: 0.78,
     roughness: 0.22,
     transparent: true,
-    opacity: 0.85,
+    opacity: 0.9,
   });
 
   const cyanRingMat = new THREE.MeshStandardMaterial({
-    color: isLight ? 0x0284c7 : 0x22d3ee,
-    emissive: isLight ? 0x0369a1 : 0x06b6d4,
+    color: 0xe7d7ba,
+    emissive: 0x1b274a,
     emissiveIntensity: 0.5,
     metalness: 0.75,
     roughness: 0.2,
